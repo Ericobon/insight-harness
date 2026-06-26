@@ -1,0 +1,84 @@
+{
+  "_readme": "Catálogo de MCPs InsightEsfera. Copie os servers que precisar para seu ~/.claude.json ou .mcp.json do projeto. Substitua placeholders YOUR_*_HERE por valores reais via Secret Manager.",
+  "_usage": "Mantenha menos de 10 MCPs ativos por sessão para preservar a janela de contexto.",
+  "mcpServers": {
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "description": "Memória persistente entre sessões — útil para contexto de projeto longo",
+      "priority": "high",
+      "tags": ["core", "memory"]
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "description": "Raciocínio em cadeia — melhora qualidade de análises complexas",
+      "priority": "high",
+      "tags": ["core", "reasoning"]
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"],
+      "description": "Lookup de documentação live — Firebase, GCP, Next.js, etc.",
+      "priority": "high",
+      "tags": ["core", "docs"]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "YOUR_GITHUB_PAT_HERE"
+      },
+      "description": "GitHub — PRs, issues, repos InsightEsfera",
+      "priority": "high",
+      "tags": ["core", "vcs"]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp", "--browser", "chrome"],
+      "description": "Browser automation — testes E2E, scraping, verificação de UI",
+      "priority": "medium",
+      "tags": ["testing", "browser"]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:/Users/Erico/Desktop/Insight-esfera"],
+      "description": "Operações de filesystem — acesso aos projetos InsightEsfera",
+      "priority": "medium",
+      "tags": ["core", "filesystem"]
+    },
+    "vercel": {
+      "type": "http",
+      "url": "https://mcp.vercel.com",
+      "description": "Deploy e gerenciamento de projetos Vercel (landing page)",
+      "priority": "medium",
+      "tags": ["deploy", "frontend"]
+    },
+    "exa-web-search": {
+      "command": "npx",
+      "args": ["-y", "exa-mcp-server"],
+      "env": {
+        "EXA_API_KEY": "YOUR_EXA_API_KEY_HERE"
+      },
+      "description": "Pesquisa web avançada — research e documentação",
+      "priority": "medium",
+      "tags": ["research", "web"]
+    },
+    "magic-ui": {
+      "command": "npx",
+      "args": ["-y", "@magicuidesign/mcp@latest"],
+      "description": "Componentes Magic UI — útil para landing page e dashboard",
+      "priority": "low",
+      "tags": ["ui", "components"]
+    },
+    "omega-memory": {
+      "command": "uvx",
+      "args": ["omega-memory", "serve"],
+      "description": "Memória persistente com busca semântica e knowledge graphs (mais rico que memory básico)",
+      "priority": "low",
+      "tags": ["memory", "semantic"]
+    }
+  },
+  "_gcp_note": "Para MCPs GCP (Cloud Run, Firestore, BigQuery), use gcloud CLI diretamente — mais confiável que MCPs em beta.",
+  "_security_note": "NUNCA commite este arquivo com tokens reais. Use .gitignore para mcp-servers-local.json com valores reais."
+}

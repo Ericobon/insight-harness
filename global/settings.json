@@ -1,0 +1,74 @@
+{
+  "model": "claude-sonnet-4-5",
+  "customInstructions": "Siga as regras do harness InsightEsfera. Use execução concorrente para todas as operações. Leia PROJECT.md antes de qualquer ação relevante. Damage-control sempre ativo.",
+  "env": {
+    "INSIGHT_HARNESS_VERSION": "1.0.0",
+    "INSIGHT_HARNESS_PATH": "$HOME/Desktop/Insight-esfera/insight-harness"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git push)",
+      "Bash(git checkout*)",
+      "Bash(git branch*)",
+      "Bash(git stash*)",
+      "Bash(npm run*)",
+      "Bash(npm test*)",
+      "Bash(npm install*)",
+      "Bash(npx*)",
+      "Bash(pnpm*)",
+      "Bash(node*)",
+      "Bash(python*)",
+      "Bash(gcloud*)",
+      "Bash(firebase*)",
+      "Bash(ls*)",
+      "Bash(pwd)",
+      "Bash(which*)",
+      "Bash(cat*)",
+      "Bash(echo*)",
+      "Bash(jq*)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf .)",
+      "Bash(DROP DATABASE*)",
+      "Bash(TRUNCATE*)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(*secret*)",
+      "Read(*.pem)",
+      "Read(*.key)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\" -Phase pre -Command \"$TOOL_INPUT\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\" -Phase post-edit -File \"$TOOL_OUTPUT\"",
+            "timeout": 8000
+          }
+        ]
+      }
+    ]
+  }
+}

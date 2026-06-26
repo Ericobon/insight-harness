@@ -1,0 +1,107 @@
+---
+name: git-workflow
+description: Skill de workflow Git para o ecossistema InsightEsfera. Convenções de commit, branch strategy e PR workflow.
+---
+
+# Git Workflow Skill
+
+## Convenção de Commits (Conventional Commits)
+
+```
+<tipo>(<escopo>): <descrição curta>
+
+[corpo opcional]
+
+[footer opcional]
+```
+
+### Tipos
+
+| Tipo | Quando usar |
+|------|-------------|
+| `feat` | Nova feature |
+| `fix` | Bug fix |
+| `refactor` | Refactoring sem mudança de comportamento |
+| `docs` | Apenas documentação |
+| `test` | Adição ou correção de testes |
+| `chore` | Manutenção, deps, configs |
+| `perf` | Melhoria de performance |
+| `ci` | Mudanças em CI/CD |
+| `security` | Fix de segurança |
+
+### Exemplos
+
+```bash
+feat(esferazap-api): add lead creation endpoint with LGPD validation
+fix(firestore-rules): prevent cross-org data access in leads collection
+refactor(dashboard): extract useOrg hook from auth context
+test(esferazap-api): add integration tests for campaign worker
+security: rotate exposed API key in production
+```
+
+## Branch Strategy
+
+```
+main                    ← Produção sempre estável
+├── develop             ← Integração (opcional)
+├── feat/nome-feature   ← Feature branches
+├── fix/nome-bug        ← Bug fix branches
+└── hotfix/urgente      ← Hotfix direto em main
+```
+
+## PR Workflow
+
+### Antes do PR
+```bash
+# 1. Garantir testes passando
+npm test
+
+# 2. Build verde
+npm run build
+
+# 3. Smoke test do motor (se mudou infra)
+curl -s https://[motor-url]/health
+
+# 4. Security check
+# Usar security-sentinel agent
+```
+
+### PR Description Template
+
+```markdown
+## O que muda?
+[Descrição clara da mudança]
+
+## Por que?
+[Contexto e motivação]
+
+## Como testar?
+1. [Passo 1]
+2. [Passo 2]
+
+## Checklist
+- [ ] Testes passando
+- [ ] Build verde
+- [ ] Sem secrets hardcoded
+- [ ] Motor não afetado (se infra mudou)
+- [ ] Firestore rules testadas no emulador (se aplicável)
+```
+
+## Comandos Úteis
+
+```bash
+# Status rápido
+git status && git diff --stat
+
+# Log bonito
+git log --oneline --graph --decorate -20
+
+# Stash com mensagem
+git stash push -m "WIP: nome-da-feature"
+
+# Undo último commit (manter mudanças)
+git reset --soft HEAD~1
+
+# Ver mudanças de um arquivo no tempo
+git log --follow -p -- path/to/file
+```

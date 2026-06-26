@@ -1,0 +1,165 @@
+# =============================================================================
+# InsightEsfera Harness — Agent Executor Config
+# =============================================================================
+# Compatível com: OpenAI Codex CLI (.agents/config.toml), Kiro, outros executores
+# Para Claude Code: use .claude/settings.json
+# Para Gemini/Antigravity: configuração via IDE
+
+# =============================================================================
+# Core Settings
+# =============================================================================
+
+# Modelo padrão (override por projeto)
+model = "claude-sonnet-4-5"
+
+# Política de aprovação
+# - untrusted: sempre pede aprovação
+# - on-request: pede para mudanças significativas
+# - on-failure: pede só após falhas
+# - never: auto-aprova (cuidado!)
+approval_policy = "on-request"
+
+# Modo sandbox
+# - read-only: só leitura
+# - workspace-write: escreve dentro do workspace
+# - danger-full-access: acesso total (nunca em prod)
+sandbox_mode = "workspace-write"
+
+# Busca web
+# - disabled: sem acesso
+# - cached: usa cache quando disponível
+# - live: sempre busca fresh
+web_search = "cached"
+
+# =============================================================================
+# Project Documentation
+# =============================================================================
+
+project_doc_max_bytes = 65536
+
+project_doc_fallback_filenames = [
+  "AGENTS.md",
+  "CLAUDE.md",
+  "PROJECT.md"
+]
+
+[features]
+child_agents_md = true
+shell_snapshot = true
+request_rule = true
+
+# =============================================================================
+# MCP Servers (customize por projeto)
+# =============================================================================
+
+# Descomente e configure os MCPs que você precisa:
+
+# [mcp_servers.memory]
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-memory"]
+# enabled = true
+# description = "Persistent memory across sessions"
+
+# [mcp_servers.github]
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-github"]
+# env = { GITHUB_PERSONAL_ACCESS_TOKEN = "your-token-here" }
+# enabled = true
+
+# [mcp_servers.context7]
+# command = "npx"
+# args = ["-y", "@upstash/context7-mcp@latest"]
+# enabled = true
+# description = "Live documentation lookup"
+
+# [mcp_servers.sequential-thinking]
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+# enabled = true
+
+# =============================================================================
+# Skills
+# =============================================================================
+
+[[skills.config]]
+path = ".agents/skills"
+enabled = true
+
+[[skills.config]]
+path = ".claude/skills"
+enabled = true
+
+# =============================================================================
+# Profiles
+# =============================================================================
+
+# Desenvolvimento local — mais permissivo
+[profiles.dev]
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+web_search = "live"
+
+# Produção/CI — mais restritivo
+[profiles.ci]
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+web_search = "cached"
+
+# Auditoria/leitura segura
+[profiles.safe]
+approval_policy = "untrusted"
+sandbox_mode = "read-only"
+web_search = "disabled"
+
+# =============================================================================
+# Security
+# =============================================================================
+
+[security]
+input_validation = true
+path_traversal_prevention = true
+secret_scanning = true
+max_file_size = 10485760
+
+blocked_patterns = [
+  "\\.env$",
+  "credentials\\.json$",
+  "\\.pem$",
+  "\\.key$",
+  "service-account.*\\.json$"
+]
+
+# =============================================================================
+# Performance
+# =============================================================================
+
+[performance]
+max_agents = 6
+task_timeout = 300
+cache_enabled = true
+cache_ttl = 3600
+parallel_execution = true
+
+# =============================================================================
+# History
+# =============================================================================
+
+[history]
+persistence = "save-all"
+
+# =============================================================================
+# Shell Environment
+# =============================================================================
+
+[shell_environment_policy]
+inherit = "core"
+exclude = ["*_KEY", "*_SECRET", "*_TOKEN", "*_PASSWORD", "*_CREDENTIAL"]
+
+# =============================================================================
+# Logging
+# =============================================================================
+
+[logging]
+level = "info"
+format = "pretty"
+destination = "stdout"
