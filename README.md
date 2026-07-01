@@ -12,35 +12,50 @@ Um harness é a "constituição" que governa como agentes de IA (Claude, Gemini,
 - **Hooks automáticos** — guardrails que interceptam operações perigosas
 - **Pool multi-LLM** — roteamento inteligente entre modelos por complexidade
 - **Módulo de design** — sistema de design visual ativável por projeto
+- **Graphify (economia de tokens)** — uso obrigatório de graphs antes de Read (economia 77-99%)
+- **Obsidian (knowledge management)** — documentação persistente entre sessões
 
 ## Estrutura
 
 ```
 insight-harness/
-├── global/          ← Camada global (link para ~/.claude/ ou use diretamente)
-├── agents/          ← Agentes reutilizáveis cross-projeto
-├── rules/           ← Regras por linguagem/domínio
-├── skills/          ← Skills reutilizáveis
-├── design/          ← Módulo de design (ativar quando necessário)
-├── model-router/    ← Pool multi-LLM com roteamento 3-tier
-└── templates/       ← Templates para novos projetos
+├── global/
+│   ├── CLAUDE.md      ← Constituição global base
+│   ├── GRAPHIFY.md    ← Economia de tokens (uso obrigatório)
+│   ├── OBSIDIAN.md    ← Knowledge management (padrão ouro)
+│   └── AGENTS.md      ← Pool de agentes universal
+├── agents/            ← Agentes reutilizáveis cross-projeto
+├── rules/             ← Regras por linguagem/domínio
+├── skills/            ← Skills reutilizáveis
+├── design/            ← Módulo de design (ativar quando necessário)
+├── model-router/      ← Pool multi-LLM com roteamento 3-tier
+└── templates/         ← Templates para novos projetos
 ```
 
 ## Como usar em um novo projeto
 
+### Setup Rápido (< 5 minutos)
+
+Ver **[QUICKSTART.md](./QUICKSTART.md)** para guia completo.
+
+**TL;DR**:
+
 ```powershell
-# 1. Clone o harness
-git clone . C:\Users\Erico\Desktop\Insight-esfera\insight-harness
+# 1. Copiar template
+cp insight-harness/templates/CLAUDE.md.template ./CLAUDE.md
 
-# 2. Rode o setup para um novo projeto
+# 2. Setup Graphify (projetos TypeScript/JS)
+cd src && graphify scan .
+
+# 3. Criar pasta Obsidian
+mkdir "C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\Projects\{{PROJECT_NAME}}"
+```
+
+### Setup Automatizado (Futuro)
+
+```powershell
+# (Em desenvolvimento)
 .\insight-harness\templates\setup.ps1 -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto" -Stack "typescript,gcp"
-
-# 3. O setup vai criar automaticamente:
-#    - CLAUDE.md (customizado)
-#    - AGENTS.md (universal)
-#    - PROJECT.md (template)
-#    - .claude/ (skills, agents, settings.json com hooks)
-#    - damage-control-rules.yaml
 ```
 
 ## Camadas do Harness
@@ -80,6 +95,43 @@ Quando tarefas de UI/UX forem solicitadas, ative o módulo de design:
 @design/design-systems/insight-esfera/DESIGN.md
 ```
 
+## Padrões Ouro (Práticas Comprovadas)
+
+### ⚡ Graphify — Economia de Tokens
+
+**SEMPRE usar `graphify` ANTES de ler código TypeScript/JavaScript.**
+
+```bash
+cd apps/<projeto>/src
+graphify explain "ComponenteOuServiço"
+```
+
+**Resultado**: economia de **77-99% de tokens** (medido em 6 testes práticos).
+
+- ✅ Entender o que um componente faz
+- ✅ Ver quem usa uma função (impact analysis)
+- ✅ Path entre componentes
+- ✅ Descobrir god nodes e cycles
+- ❌ Só pular se já souber exatamente qual linha precisa ver
+
+**Docs**: `global/GRAPHIFY.md`
+
+### 🧠 Obsidian — Knowledge Management
+
+**Ao final de cada sessão relevante**, documentar no vault Obsidian.
+
+- **Nomenclatura**: Tema/Assunto (nunca data). Ex: `Arquitetura Multi-tenant.md`
+- **Template**: Frontmatter + Objetivo + O Que Foi Feito + Decisões + Wikilinks
+- **Vault**: `C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\`
+
+**Benefícios**:
+- Wikilinks conectam decisões de diferentes sessões
+- Tags filtram por projeto/domínio
+- Busca full-text funciona entre todas as notas
+- Graph view visualiza dependências
+
+**Docs**: `global/OBSIDIAN.md`
+
 ## Filosofia
 
 1. **Skills-first** — Skills são a superfície canônica de workflows. Commands são legacy.
@@ -87,3 +139,5 @@ Quando tarefas de UI/UX forem solicitadas, ative o módulo de design:
 3. **Projeto > Global** — Regras locais sempre vencem regras globais quando há conflito.
 4. **PROJECT.md como bíblia** — Fonte de verdade de cada projeto, nunca substituída pelo agente.
 5. **Segredos nunca no repo** — Sem hardcoded keys, sempre Secret Manager / `.env` local.
+6. **Graphify sempre primeiro** — Ler código só depois de consultar o graph (economia 77-99%).
+7. **Obsidian para sessões relevantes** — Knowledge base persistente entre sessões.

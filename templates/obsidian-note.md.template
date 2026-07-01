@@ -1,0 +1,46 @@
+---
+tags: [{{PROJECT_TAG}}, {{LAYER_TAG}}, {{DOMAIN_TAG}}]
+created: {{DATE_ISO}}
+updated: {{DATE_ISO}}
+project: {{PROJECT_NAME}}
+status: ativo
+---
+
+# {{TITLE}}
+
+## 🎯 Objetivo
+[Por que esta sessão aconteceu? Qual problema foi resolvido?]
+
+## 📋 O Que Foi Feito
+[Lista objetiva de entregas/mudanças]
+
+- Item 1
+- Item 2
+- ...
+
+## 🧭 Decisões Técnicas
+[Decisões relevantes tomadas e suas justificativas]
+
+### Decisão 1: [Título]
+**Contexto**: [Por quê?]
+**Solução**: [O quê?]
+**Trade-offs**: [Quais alternativas foram descartadas e por quê?]
+
+## 🔗 Links Relacionados
+[Wikilinks para outras notas do vault]
+
+- [[Nota Relacionada 1]]
+- [[Nota Relacionada 2]]
+
+## 📎 Referências
+[Links externos, PRs, commits, docs]
+
+- PR #{{PR_NUMBER}}
+- Commit {{COMMIT_HASH}}
+- Doc: https://...
+
+## ⏭️ Próximos Passos
+[O que ficou pendente ou próximo trabalho planejado]
+
+- [ ] Tarefa 1
+- [ ] Tarefa 2

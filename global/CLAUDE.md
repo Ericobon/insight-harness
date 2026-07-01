@@ -16,6 +16,28 @@
 - SEMPRE leia um arquivo antes de editá-lo.
 - Quando houver dúvida sobre escopo, pergunte — não assuma.
 
+### ⚡ Economia de Tokens (Graphify) — OBRIGATÓRIO
+
+**SEMPRE usar `graphify` ANTES de ler arquivos TypeScript/JavaScript** → economia de 77-99% de tokens.
+
+```bash
+# Antes de Read, perguntar:
+cd <projeto>/src && graphify explain "<Componente>"
+# Se info suficiente → usar diretamente
+# Se precisar mais → ENTÃO Read
+```
+
+**Documentação completa**: `@GRAPHIFY.md`
+
+### 🧠 Knowledge Management (Obsidian) — OBRIGATÓRIO
+
+Ao final de cada sessão **relevante**, documentar no vault Obsidian:
+
+- **Vault**: `C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\`
+- **Nomenclatura**: Tema/Assunto (NUNCA data). Ex: `Arquitetura Multi-tenant.md`
+- **Template**: Frontmatter + Objetivo + O Que Foi Feito + Decisões + Wikilinks
+- **Documentação completa**: `@OBSIDIAN.md`
+
 ---
 
 ## 🗂️ Organização de Arquivos
@@ -107,14 +129,26 @@ Para tarefas de UI/UX, ative as regras de design:
 
 ---
 
-## 🤖 Pool Multi-LLM
+## 🤖 Pool Multi-LLM — Delegação Autônoma
 
-O harness suporta múltiplos executores. Roteamento 3-tier:
-- **Tier 1** — Determinístico: transforms simples, regex, formatação ($0)
-- **Tier 2** — Modelo leve (Haiku/Flash): tasks simples, baixa complexidade
-- **Tier 3** — Modelo pesado (Sonnet/Opus/Pro): arquitetura, debugging, segurança
+O agente primário (Claude Code) **DEVE delegar autonomamente** — sem o usuário pedir — subtarefas de baixa complexidade / sem julgamento a modelos **gratuitos** da NVIDIA NIM. Os tokens são grátis: delegar economiza contexto/custo e ganha velocidade. O primário decide, delega o trabalho braçal e usa o resultado.
 
-Ver `@../model-router/router.md` para detalhes.
+**Mecanismo (via Bash):**
+```
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <glm|kimi|deepseek> -n <tokens> "<prompt>"
+```
+A chave vem de `insight-assistant/.env` (gitignored). No terminal do usuário existem os atalhos `glm` / `kimi` / `deepseek`.
+
+**Qual modelo (medido):**
+- `glm` (glm-5.1) — **workhorse padrão (~3s)**. Primeira escolha para subtarefa rápida.
+- `kimi` (kimi-k2.6) — ~4s, alternativa. Temperatura baixa é obrigatória (já é default 0.2); degenera em temp alta.
+- `deepseek` (v4-pro) — só para long-context / raciocínio de código pesado. É **lento (~90s)**; nunca para tarefa rápida.
+
+**DELEGUE** (leitura/transformação/rascunho, sem decisão): resumir log/PDF, extrair/normalizar dados, classificar, gerar boilerplate, rascunho de copy, explicar conceito, traduzir.
+
+**NÃO delegue** (julgamento ou efeito no repo): arquitetura, segurança, refactor multi-arquivo, edição direta de código de produção, decisões técnicas. Isso fica com o primário (Opus/Sonnet).
+
+Ver `@../model-router/router.md` para detalhes e roteamento 3-tier.
 
 ---
 
