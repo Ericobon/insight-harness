@@ -7,7 +7,7 @@ Repositório de setup padrão para todos os projetos InsightEsfera. Clone, perso
 Um harness é a "constituição" que governa como agentes de IA (Claude, Gemini, Codex, Cursor, etc.) se comportam dentro de um projeto. Ele define:
 
 - **Regras de comportamento** — o que o agente pode/não pode fazer
-- **Agentes especializados** — papéis como tech-lead, security-sentinel, planner
+- **Agentes especializados** — papéis como tech-lead, security-sentinel, planner, antagonist-reviewer (advogado do diabo)
 - **Skills reutilizáveis** — workflows encapsulados por domínio
 - **Hooks automáticos** — guardrails que interceptam operações perigosas
 - **Pool multi-LLM** — roteamento inteligente entre modelos por complexidade
@@ -21,54 +21,81 @@ Abaixo está o fluxo e organização dos componentes do **Insight-Harness** e co
 
 ```mermaid
 graph TD
-    %% Grupos e Áreas do Harness
-    subgraph Governança["Governança & Regras"]
+    %% Cores & Definições do Sistema
+    classDef layer fill:#2A2B3D,stroke:#89B4FA,stroke-width:2px,color:#89B4FA,rx:8px,ry:8px;
+    classDef agent fill:#1E2D3D,stroke:#A6E3A1,stroke-width:2px,color:#A6E3A1,rx:8px,ry:8px;
+    classDef tool fill:#2D1E2D,stroke:#F5C2E7,stroke-width:2px,color:#F5C2E7,rx:8px,ry:8px;
+    classDef nim fill:#2D2D1E,stroke:#F9E2AF,stroke-width:2px,color:#F9E2AF,rx:8px,ry:8px;
+    classDef flow fill:#1E2E2E,stroke:#94E2D5,stroke-width:2px,color:#94E2D5,rx:8px,ry:8px;
+
+    %% 1. Governança e Constituição
+    subgraph Gov["Governança (Hierarquia de Constituição)"]
         C1["Camada 1: Global Base<br>(~/.claude/CLAUDE.md)"]
-        C2["Camada 2: Harness Global<br>(insight-harness/global)"]
+        C2["Camada 2: Harness Global<br>(insight-harness/global/)"]
         C3["Camada 3: Projeto Local<br>({projeto}/CLAUDE.md)"]
-        C4["Camada 4: Sessão/Skills<br>({projeto}/.claude/skills)"]
-        
+        C4["Camada 4: Sessão/Skills<br>({projeto}/.claude/skills/)"]
         C1 --> C2 --> C3 --> C4
     end
 
-    subgraph Otimizacao["Otimização & Custos"]
-        GF["Graphify<br>(Economia de Tokens 77-99%)"]
-        MR["Model Router<br>(Pool Multi-LLM 3-Tier)"]
+    %% 2. Pool de Agentes Reutilizáveis
+    subgraph Agentes["Pool de Agentes (agents/)"]
+        PL["Planner<br>(Planejamento & Tasks)"]
+        TL["Tech Lead<br>(Arquitetura & Bounded Contexts)"]
+        SS["Security Sentinel<br>(Vulnerabilidades & LGPD)"]
+        CR["Code Reviewer<br>(Qualidade & Padrões)"]
+        DE["Deploy Engineer<br>(Cloud Run & Deploy GCP)"]
+        AR["Antagonist Reviewer<br>(Ceticismo & Parecer Independente)"]
+        MR["Market Researcher<br>(Pesquisa & ICP)"]
+        CM["Campaign Manager<br>(Outbound B2B)"]
+        CW["Copywriter<br>(Marketing & Landing Pages)"]
     end
 
-    subgraph Execucao["Execução & Segurança"]
-        SK["Skills Motor<br>(Intent-Based Discovery)"]
-        DC["Damage Control Guard<br>(Hooks de Proteção Ativa)"]
-    end
-
-    subgraph Outputs["Saídas & Artefatos"]
+    %% 3. Ferramentas Integradas
+    subgraph Ferramentas["Otimização & Guardrails"]
+        GF["Graphify CLI<br>(Análise AST - Economia 77-99% Tokens)"]
+        DC["Damage Control Guard<br>(Prevenção contra Perda de Dados)"]
+        OB["Obsidian Vault<br>(Knowledge Management Persistente)"]
         DS["Módulo de Design<br>(Craft & Design Systems)"]
-        OB["Obsidian Vault<br>(Knowledge Management)"]
     end
 
-    %% Fluxo de Trabalho do Agente de IA
-    AI[("Agente de IA<br>(Claude/Gemini/Codex)")]
-    
-    %% Conexões de Controle
-    Governança -.->|Governa o comportamento| AI
-    
-    %% Conexões de Fluxo
-    AI -->|1. Scan AST| GF
-    AI -->|2. Roteamento de Modelo| MR
-    AI -->|3. Executa Ações| SK
-    AI -->|4. Valida Execução| DC
-    AI -->|5. Cria UI Ricas| DS
-    AI -->|6. Salva Conhecimento| OB
+    %% 4. Roteamento Multi-LLM
+    subgraph Roteador["Model Router (NVIDIA NIM & Executores)"]
+        subgraph Executores["Executores Principais (Tier 3)"]
+            CC["Claude Code (Sonnet/Opus)"]
+            GA["Gemini / Antigravity (Pro/Flash)"]
+            CX["OpenAI Codex CLI"]
+            CU["Cursor Agent"]
+        end
+        subgraph NIM["Delegação Autônoma (NVIDIA NIM - Tier 2)"]
+            GLM["glm-5.1<br>(Workhorse Rápido)"]
+            KIMI["kimi-k2.6<br>(Logs & Long-Context)"]
+            DSK["deepseek-v4-pro<br>(Raciocínio Lento)"]
+        end
+    end
 
-    %% Estilização Avançada (Tema Dracula/Cyberpunk)
-    classDef default fill:#1E1E2E,stroke:#CDD6F4,stroke-width:2px,color:#CDD6F4,rx:8px,ry:8px;
-    classDef layer fill:#2A2B3D,stroke:#89B4FA,stroke-width:2px,color:#89B4FA,rx:8px,ry:8px;
-    classDef agent fill:#A6E3A1,stroke:#A6E3A1,stroke-width:3px,color:#11111B,font-weight:bold,rx:12px,ry:12px;
-    classDef tool fill:#1E1E2E,stroke:#FAB387,stroke-width:2px,color:#FAB387,rx:8px,ry:8px;
-    
+    %% 5. Setup & Inicialização
+    subgraph Setup["Templates & Setup (templates/)"]
+        ST["setup.ps1<br>(Automação de Projeto)"]
+        TMP["Templates (.claude, rules, rules.yaml)"]
+    end
+
+    %% Relacionamentos e Fluxo
+    C3 -->|Configura| Executores
+    Executores -->|Delega Subtarefas| NIM
+    Executores -->|Usa Agentes| Agentes
+    Executores -->|Consulta AST| GF
+    Executores -->|Interceptado por| DC
+    Executores -->|Gera Artefatos UI| DS
+    Executores -->|Documenta no final| OB
+    ST -->|Cria Estrutura do| C3
+    TMP -->|Gera base do| C4
+
+    %% Aplicando Estilos
     class C1,C2,C3,C4 layer;
-    class AI agent;
-    class GF,MR,SK,DC,DS,OB tool;
+    class PL,TL,SS,CR,DE,AR,MR,CM,CW agent;
+    class GF,DC,OB,DS tool;
+    class GLM,KIMI,DSK nim;
+    class CC,GA,CX,CU,ST,TMP flow;
 ```
 
 ## Estrutura
