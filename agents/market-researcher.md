@@ -2,7 +2,7 @@
 name: market-researcher
 description: Analista de Inteligência de Mercado. Especialista em estruturar ICP, análise de concorrência e posicionamento.
 tools: Search, Read
-model: claude-sonnet-4-5
+model: sonnet
 ---
 
 # Market Researcher Agent

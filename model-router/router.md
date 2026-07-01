@@ -16,7 +16,7 @@ O harness suporta múltiplos executores de IA. A escolha do modelo certo para ca
   - Geração de boilerplate via templates
 
 ### Tier 2 — Modelos Intermediários e Especializados (Delegation)
-- **Modelos**: `gemini-2.0-flash`, `claude-haiku-3-5`, `moonshot-v1-128k` (Kimi)
+- **Modelos**: `claude-haiku-4-5`, `claude-fable-5`, `gemini-2.0-flash`, `moonshot-v1-128k` (Kimi)
 - **Custo**: Baixo ($0.001-0.003/req)
 - **Quando usar**: 
   - Tasks simples (< 30% complexidade)
@@ -24,7 +24,7 @@ O harness suporta múltiplos executores de IA. A escolha do modelo certo para ca
   - Edições únicas em arquivos e formatações pesadas de conteúdo.
 
 ### Tier 3 — Modelo Pesado
-- **Modelos**: `claude-sonnet-4-5`, `claude-opus-4`, `gemini-2.5-pro`
+- **Modelos**: `claude-sonnet-4-6`, `claude-opus-4-8`, `gemini-2.5-pro`
 - **Custo**: Alto ($0.003-0.015/req)
 - **Latência**: 2-10s
 - **Quando usar**: Raciocínio complexo (> 30% complexidade)
@@ -60,13 +60,31 @@ Complexidade < 30%? (edição simples, pergunta, doc)
 Tier 3 (Sonnet/Opus/Pro)
 ```
 
+## Delegação Autônoma (NVIDIA NIM — gratuito)
+
+O primário delega subtarefas sem julgamento via CLI (`insight-assistant/scripts/nvidia_cli.py`). Chave em `insight-assistant/.env` (gitignored); atalhos no terminal: `glm`/`kimi`/`deepseek`.
+
+```
+python scripts/nvidia_cli.py --model glm -n 512 "resuma este log em 5 bullets: ..."
+```
+
+| Alias | Modelo NIM | Latência | Papel |
+|-------|-----------|----------|-------|
+| `glm` | `z-ai/glm-5.1` | ~3s | **Workhorse padrão** — subtarefa rápida |
+| `kimi` | `moonshotai/kimi-k2.6` | ~4s | Alternativa; **temp ≤0.2** (degenera em temp alta) |
+| `deepseek` | `deepseek-ai/deepseek-v4-pro` | ~90s | Só long-context / código pesado (lento) |
+
+- **Delegar**: resumir, extrair, classificar, boilerplate, rascunho de copy, traduzir, explicar.
+- **Não delegar**: arquitetura, segurança, refactor multi-arquivo, edição de código de produção, decisões → ficam no primário.
+- Defaults do CLI ajustados: não-streaming, `temperature=0.2`, `max_tokens=2048`, timeout 180s.
+
 ## Configuração por Projeto
 
 Copie `config.toml` para `{projeto}/.agents/config.toml` e ajuste:
 
 ```toml
 # Modelo padrão para o projeto
-model = "claude-sonnet-4-5"  # ou "gemini-2.5-pro"
+model = "claude-sonnet-4-6"  # ou "gemini-2.5-pro"
 
 # Profile padrão
 [profiles.dev]

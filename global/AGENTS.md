@@ -37,13 +37,16 @@
 | Agente | Propósito | Quando usar |
 |--------|-----------|-------------|
 | `planner` | Planejamento de implementação | Features complexas, refactoring |
-| `architect` | Design de sistema e escalabilidade | Decisões arquiteturais |
 | `tech-lead` | Guardião de arquitetura e bounded contexts | PRs, review de design |
 | `security-sentinel` | Detecção de vulnerabilidades + LGPD | Antes de commits, código sensível |
 | `code-reviewer` | Qualidade e manutenibilidade | Após escrever/modificar código |
-| `tdd-guide` | Test-driven development | Features novas, bug fixes |
 | `deploy-engineer` | Deploy GCP Cloud Run | Deploys, rollbacks |
-| `harness-optimizer` | Ajuste fino do harness | Quando o harness precisa evoluir |
+| `antagonist-reviewer` | Parecer independente e cético (approach + riscos + segurança) | Sob demanda; **sugerido** para tarefas complexas. Não bloqueia. |
+| `market-researcher` | Pesquisa de mercado e ICP | Validação de oportunidade, análise competitiva |
+| `campaign-manager` | Orquestração de campanhas outbound | Planejar/executar campanhas B2B |
+| `copywriter` | Copy de marketing e landing pages | Geração de copy, mensagens outbound |
+
+> Os `model:` dos agentes usam **aliases** (`sonnet`, `opus`), não ids fixos — assim não quebram quando o modelo evolui. Antagonista roda em `opus`; os demais em `sonnet`.
 
 ### Agentes Locais do Projeto (em `.claude/agents/`)
 
@@ -56,9 +59,19 @@ Consulte `.claude/README.md` do projeto para agentes específicos.
 Use agentes proativamente sem esperar o usuário pedir:
 - Request de feature complexa → **planner**
 - Código recém escrito/modificado → **code-reviewer**
-- Bug fix ou nova feature → **tdd-guide**
-- Decisão arquitetural → **architect**
+- Decisão arquitetural ou refactor multi-arquivo → **tech-lead**
 - Código sensível ou antes de commit → **security-sentinel**
+- Deploy / rollback → **deploy-engineer**
+
+### Gatilho do Antagonista (tarefas complexas)
+
+Para tarefas **complexas ou de alto impacto**, **sugira** um parecer do `antagonist-reviewer` antes de executar — é um segundo ponto de vista cético, **não um bloqueio**. A decisão final é sempre do usuário. Sugira quando a tarefa envolver:
+- Decisão de arquitetura ou troca de tecnologia
+- Refactor multi-arquivo / mudança em bounded contexts
+- Segurança, dados de usuários/leads (LGPD) ou multi-tenancy
+- Deploy em produção, migração de dados ou qualquer ação irreversível
+
+Para tarefas simples, **não** acione o antagonista — seria ruído.
 
 Use execução paralela para operações independentes — lance múltiplos agentes simultaneamente.
 

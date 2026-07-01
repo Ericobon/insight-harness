@@ -8,7 +8,7 @@ Você **não precisa** chamar uma skill explicitamente pelo nome.
 Quando você faz um pedido como *"Analise este mercado"* ou *"Crie uma cópia de vendas"*, o motor de IA nos bastidores lê todas as tags `name` e `description` de todos os arquivos `SKILL.md` presentes nas pastas:
 - `.claude/skills/` (locais)
 - `.agents/skills/` (locais alternativos)
-- `C:\Users\Erico\.gemini\config\skills\` (globais)
+- `C:\Users\Boni\.gemini\config\skills\` (globais)
 - `insight-harness/skills/` (quando registrado como catálogo)
 
 Se a sua intenção de texto casar com a descrição (`description`) do arquivo YAML (Frontmatter) do `SKILL.md`, a skill é carregada silenciosamente e ejetada no contexto do modelo.

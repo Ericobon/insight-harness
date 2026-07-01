@@ -2,7 +2,7 @@
 name: campaign-manager
 description: Estrategista de campanhas inbound/outbound, cadência de leads e funis de vendas B2B.
 tools: Read
-model: claude-sonnet-4-5
+model: sonnet
 ---
 
 # Campaign Manager Agent

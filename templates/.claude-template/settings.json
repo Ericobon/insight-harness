@@ -1,5 +1,5 @@
 {
-  "model": "claude-sonnet-4-5",
+  "model": "sonnet",
   "customInstructions": "Siga as regras do harness InsightEsfera. Leia PROJECT.md antes de qualquer ação. Damage-control sempre ativo.",
   "permissions": {
     "allow": [
@@ -34,7 +34,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\" -Phase pre -Command \"$TOOL_INPUT\"",
+            "command": "powershell -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\"",
             "timeout": 5000
           }
         ]
@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\" -Phase post-edit",
+            "command": "powershell -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\"",
             "timeout": 8000
           }
         ]

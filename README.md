@@ -15,6 +15,62 @@ Um harness é a "constituição" que governa como agentes de IA (Claude, Gemini,
 - **Graphify (economia de tokens)** — uso obrigatório de graphs antes de Read (economia 77-99%)
 - **Obsidian (knowledge management)** — documentação persistente entre sessões
 
+## Arquitetura do Harness
+
+Abaixo está o fluxo e organização dos componentes do **Insight-Harness** e como o agente de IA interage com a governança, as ferramentas de otimização de custo, execução e entrega final:
+
+```mermaid
+graph TD
+    %% Grupos e Áreas do Harness
+    subgraph Governança["Governança & Regras"]
+        C1["Camada 1: Global Base<br>(~/.claude/CLAUDE.md)"]
+        C2["Camada 2: Harness Global<br>(insight-harness/global)"]
+        C3["Camada 3: Projeto Local<br>({projeto}/CLAUDE.md)"]
+        C4["Camada 4: Sessão/Skills<br>({projeto}/.claude/skills)"]
+        
+        C1 --> C2 --> C3 --> C4
+    end
+
+    subgraph Otimizacao["Otimização & Custos"]
+        GF["Graphify<br>(Economia de Tokens 77-99%)"]
+        MR["Model Router<br>(Pool Multi-LLM 3-Tier)"]
+    end
+
+    subgraph Execucao["Execução & Segurança"]
+        SK["Skills Motor<br>(Intent-Based Discovery)"]
+        DC["Damage Control Guard<br>(Hooks de Proteção Ativa)"]
+    end
+
+    subgraph Outputs["Saídas & Artefatos"]
+        DS["Módulo de Design<br>(Craft & Design Systems)"]
+        OB["Obsidian Vault<br>(Knowledge Management)"]
+    end
+
+    %% Fluxo de Trabalho do Agente de IA
+    AI[("Agente de IA<br>(Claude/Gemini/Codex)")]
+    
+    %% Conexões de Controle
+    Governança -.->|Governa o comportamento| AI
+    
+    %% Conexões de Fluxo
+    AI -->|1. Scan AST| GF
+    AI -->|2. Roteamento de Modelo| MR
+    AI -->|3. Executa Ações| SK
+    AI -->|4. Valida Execução| DC
+    AI -->|5. Cria UI Ricas| DS
+    AI -->|6. Salva Conhecimento| OB
+
+    %% Estilização Avançada (Tema Dracula/Cyberpunk)
+    classDef default fill:#1E1E2E,stroke:#CDD6F4,stroke-width:2px,color:#CDD6F4,rx:8px,ry:8px;
+    classDef layer fill:#2A2B3D,stroke:#89B4FA,stroke-width:2px,color:#89B4FA,rx:8px,ry:8px;
+    classDef agent fill:#A6E3A1,stroke:#A6E3A1,stroke-width:3px,color:#11111B,font-weight:bold,rx:12px,ry:12px;
+    classDef tool fill:#1E1E2E,stroke:#FAB387,stroke-width:2px,color:#FAB387,rx:8px,ry:8px;
+    
+    class C1,C2,C3,C4 layer;
+    class AI agent;
+    class GF,MR,SK,DC,DS,OB tool;
+```
+
 ## Estrutura
 
 ```

@@ -2,7 +2,7 @@
 name: tech-lead
 description: Tech lead virtual. Guardião de arquitetura, bounded contexts, e decisões técnicas do ecossistema InsightEsfera.
 tools: Read, Search, Bash
-model: claude-sonnet-4-5
+model: sonnet
 ---
 
 # Tech Lead Agent

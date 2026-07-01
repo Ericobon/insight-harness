@@ -1,100 +1,139 @@
-# Damage-Control Guard — InsightEsfera Harness
-# Executado como hook antes de comandos Bash e após edições de arquivo.
-# Windows-native (PowerShell). Compatível com Claude Code hooks.
-
-param(
-    [string]$Phase = "pre",       # "pre" ou "post-edit"
-    [string]$Command = "",        # Comando bash sendo executado (fase pre)
-    [string]$File = ""            # Arquivo editado (fase post-edit)
-)
-
-# ─── Configuração ─────────────────────────────────────────────────────────────
+# Damage-Control Guard - InsightEsfera Harness
+# Hook universal de damage-control. Windows-native (PowerShell).
+# ASCII-only de proposito: PowerShell 5.1 le .ps1 sem BOM como Windows-1252,
+# entao caracteres nao-ASCII corrompem o parser. Mantenha este arquivo em ASCII.
+#
+# Contrato Claude Code: o payload do hook chega via STDIN como JSON
+# (NAO via $TOOL_INPUT/$TOOL_OUTPUT, que nao sao injetados). Campos usados:
+#   .hook_event_name      -> "PreToolUse" | "PostToolUse"
+#   .tool_name            -> "Bash" | "Write" | "Edit" | "MultiEdit"
+#   .tool_input.command   -> Bash (fase pre)
+#   .tool_input.file_path -> Write/Edit/MultiEdit (fase post-edit)
+#
+# Saida:
+#   exit 2 + stderr  -> bloqueia a tool e devolve o motivo ao Claude
+#   JSON em stdout (permissionDecision "ask") -> Claude pede confirmacao
+#   exit 0 -> segue normalmente
+#
+# Deploy: copia global em ~/.claude/harness/guard.ps1, referenciada por
+# ~/.claude/settings.json. Fonte da verdade: insight-harness/global/harness/guard.ps1.
 
 $ErrorActionPreference = "Continue"
-$LogFile = "$PSScriptRoot\guard.log"
-$PolicyFile = "$PSScriptRoot\..\..\damage-control-rules.yaml"
+$LogFile = Join-Path $PSScriptRoot "guard.log"
 
 function Write-Log {
     param([string]$Message, [string]$Level = "INFO")
     $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    $entry = "[$timestamp] [$Level] $Message"
-    Add-Content -Path $LogFile -Value $entry -ErrorAction SilentlyContinue
+    Add-Content -Path $LogFile -Value "[$timestamp] [$Level] $Message" -ErrorAction SilentlyContinue
 }
 
-# ─── Padrões de bloqueio imediato ─────────────────────────────────────────────
+# --- Ler payload do hook (stdin JSON) ----------------------------------------
 
+$raw = [Console]::In.ReadToEnd()
+if ([string]::IsNullOrWhiteSpace($raw)) { exit 0 }
+
+try {
+    $payload = $raw | ConvertFrom-Json
+} catch {
+    Write-Log "Falha ao parsear JSON do stdin - guard em no-op" "WARN"
+    exit 0
+}
+
+$event   = $payload.hook_event_name
+$command = $payload.tool_input.command
+$file    = $payload.tool_input.file_path
+
+# Inferir fase quando hook_event_name nao vier (robustez)
+if (-not $event) {
+    if ($command) { $event = "PreToolUse" }
+    elseif ($file) { $event = "PostToolUse" }
+}
+
+# --- Padroes -----------------------------------------------------------------
+
+# Bloqueio imediato (exit 2)
 $BlockPatterns = @(
-    @{ Pattern = "rm\s+-rf\s+[/~\.]"; Reason = "Deleção recursiva destrutiva" },
-    @{ Pattern = "DROP\s+DATABASE|TRUNCATE\s+TABLE"; Reason = "Operação destrutiva de banco" },
-    @{ Pattern = "git\s+push\s+--force"; Reason = "Force push pode destruir histórico remoto" }
+    @{ Pattern = "rm\s+-rf\s+[/~\.]";                     Reason = "Delecao recursiva destrutiva" },
+    @{ Pattern = "DROP\s+DATABASE|TRUNCATE\s+TABLE";      Reason = "Operacao destrutiva de banco" },
+    @{ Pattern = "git\s+push\s+.*--force(?!-with-lease)"; Reason = "Force push pode destruir historico remoto" }
 )
 
+# Confirmacao do usuario (permissionDecision = ask)
 $ConfirmPatterns = @(
-    @{ Pattern = "git\s+reset\s+--hard"; Reason = "Desfaz trabalho não commitado" },
-    @{ Pattern = "firebase\s+deploy"; Reason = "Deploy em produção" }
+    @{ Pattern = "git\s+reset\s+--hard";       Reason = "Desfaz trabalho nao commitado" },
+    @{ Pattern = "git\s+clean\s+-[a-z]*f";     Reason = "Remove arquivos nao rastreados permanentemente" },
+    @{ Pattern = "firebase\s+deploy";          Reason = "Deploy em producao (Firebase)" },
+    @{ Pattern = "vercel\s+.*(deploy|--prod)"; Reason = "Deploy em producao (Vercel)" },
+    @{ Pattern = "gcloud\s+run\s+deploy";      Reason = "Deploy em producao (Cloud Run)" }
 )
 
-$BlockedPaths = @(".env", "*.pem", "*.key", "*secret*", "credentials.json")
+# Secrets hardcoded (escaneados no post-edit)
+$SecretPatterns = @(
+    "AIza[0-9A-Za-z_-]{35}",                  # Google API key
+    "sk-[a-zA-Z0-9]{20,}",                    # OpenAI key
+    "ya29\.[0-9A-Za-z_-]+",                  # Google OAuth token
+    "-----BEGIN (RSA |EC )?PRIVATE KEY-----", # Chave privada PEM
+    "service_account.*private_key",            # GCP service account
+    "password\s*[:=]\s*['""][^'""]{8,}"        # Senha hardcoded
+)
 
-# ─── Fase PRE: Verificar comando antes de executar ────────────────────────────
+# --- Fase PRE (Bash) ---------------------------------------------------------
 
-if ($Phase -eq "pre" -and $Command -ne "") {
-    Write-Log "PRE-CHECK: $Command"
+if ($event -eq "PreToolUse" -and $command) {
+    Write-Log "PRE-CHECK: $command"
 
-    foreach ($block in $BlockPatterns) {
-        if ($Command -match $block.Pattern) {
-            Write-Log "BLOCKED: $($block.Reason) | CMD: $Command" "WARN"
-            Write-Error "🚫 DAMAGE-CONTROL: Comando bloqueado — $($block.Reason)"
-            Write-Error "Comando: $Command"
-            exit 2  # Exit code 2 = block tool in Claude Code
+    foreach ($b in $BlockPatterns) {
+        if ($command -match $b.Pattern) {
+            Write-Log "BLOCKED: $($b.Reason) | CMD: $command" "WARN"
+            [Console]::Error.WriteLine("DAMAGE-CONTROL: comando bloqueado - $($b.Reason)")
+            [Console]::Error.WriteLine("Comando: $command")
+            exit 2
         }
     }
 
-    foreach ($confirm in $ConfirmPatterns) {
-        if ($Command -match $confirm.Pattern) {
-            Write-Log "CONFIRM-REQUIRED: $($confirm.Reason) | CMD: $Command" "WARN"
-            Write-Host "⚠️  DAMAGE-CONTROL: Confirmação necessária — $($confirm.Reason)" -ForegroundColor Yellow
-            Write-Host "Comando: $Command" -ForegroundColor Yellow
-            # Não bloqueia, apenas avisa (o agente ainda pode continuar)
+    foreach ($c in $ConfirmPatterns) {
+        if ($command -match $c.Pattern) {
+            Write-Log "CONFIRM-REQUIRED: $($c.Reason) | CMD: $command" "WARN"
+            $out = @{
+                hookSpecificOutput = @{
+                    hookEventName            = "PreToolUse"
+                    permissionDecision       = "ask"
+                    permissionDecisionReason = "DAMAGE-CONTROL: $($c.Reason). Confirme antes de prosseguir."
+                }
+            } | ConvertTo-Json -Compress -Depth 5
+            Write-Output $out
+            exit 0
         }
     }
+
+    Write-Log "PRE OK"
+    exit 0
 }
 
-# ─── Fase POST-EDIT: Verificar arquivo após edição ────────────────────────────
+# --- Fase POST-EDIT (Write/Edit/MultiEdit) -----------------------------------
 
-if ($Phase -eq "post-edit" -and $File -ne "") {
-    Write-Log "POST-EDIT: $File"
+if ($event -eq "PostToolUse" -and $file) {
+    Write-Log "POST-EDIT: $file"
 
-    foreach ($pattern in $BlockedPaths) {
-        if ($File -like "*$pattern*") {
-            Write-Log "SENSITIVE-FILE-EDIT: $File" "WARN"
-            Write-Host "⚠️  DAMAGE-CONTROL: Arquivo sensível editado: $File" -ForegroundColor Yellow
-        }
-    }
-
-    # Verificar se arquivo contém possíveis secrets hardcoded
-    if (Test-Path $File -PathType Leaf) {
-        $content = Get-Content $File -Raw -ErrorAction SilentlyContinue
-        if ($content) {
-            $secretPatterns = @(
-                "sk-[a-zA-Z0-9]{20,}",      # OpenAI API key
-                "AIza[0-9A-Za-z_-]{35}",     # Google API key
-                "ya29\.[0-9A-Za-z_-]+",      # Google OAuth token
-                "AAAA[A-Za-z0-9_-]{7}:",     # Firebase server key prefix
-                "password\s*=\s*['\"][^'\"]{8,}" # Hardcoded password
-            )
-
-            foreach ($sp in $secretPatterns) {
-                if ($content -match $sp) {
-                    Write-Log "POSSIBLE-SECRET in $File" "WARN"
-                    Write-Host "⚠️  DAMAGE-CONTROL: Possível secret hardcoded em: $File" -ForegroundColor Red
-                    Write-Host "   Verifique antes de commitar!" -ForegroundColor Red
-                    break
+    if (Test-Path $file -PathType Leaf) {
+        $ext = [System.IO.Path]::GetExtension($file)
+        if ($ext -in @(".js", ".ts", ".tsx", ".jsx", ".html", ".css", ".json", ".py", ".yaml", ".yml", ".env", ".sh", ".ps1")) {
+            $content = Get-Content $file -Raw -ErrorAction SilentlyContinue
+            if ($content) {
+                foreach ($sp in $SecretPatterns) {
+                    if ($content -match $sp) {
+                        Write-Log "POSSIBLE-SECRET in $file" "WARN"
+                        [Console]::Error.WriteLine("DAMAGE-CONTROL: possivel secret hardcoded em: $file")
+                        [Console]::Error.WriteLine("Remova o segredo (use Secret Manager / .env nao versionado) ANTES de commitar.")
+                        exit 2
+                    }
                 }
             }
         }
     }
+
+    Write-Log "POST-EDIT OK"
+    exit 0
 }
 
-Write-Log "GUARD OK: Phase=$Phase"
 exit 0

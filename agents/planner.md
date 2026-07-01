@@ -2,7 +2,7 @@
 name: planner
 description: Agente de planejamento de implementação. Use para features complexas, refactoring e tarefas multi-etapa.
 tools: Read, Write, Edit, Bash, Search
-model: claude-sonnet-4-5
+model: sonnet
 ---
 
 # Planner Agent

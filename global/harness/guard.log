@@ -1,0 +1,16 @@
+[2026-06-27 03:18:06] [INFO] PRE-CHECK: rm -rf /
+[2026-06-27 03:18:06] [WARN] BLOCKED: Delecao recursiva destrutiva | CMD: rm -rf /
+[2026-06-27 03:18:07] [INFO] PRE-CHECK: git reset --hard HEAD~1
+[2026-06-27 03:18:07] [WARN] CONFIRM-REQUIRED: Desfaz trabalho nao commitado | CMD: git reset --hard HEAD~1
+[2026-06-27 03:18:08] [INFO] PRE-CHECK: ls -la
+[2026-06-27 03:18:08] [INFO] PRE OK
+[2026-06-27 03:18:09] [INFO] PRE-CHECK: git push origin main --force
+[2026-06-27 03:18:09] [WARN] BLOCKED: Force push pode destruir historico remoto | CMD: git push origin main --force
+[2026-06-27 03:18:10] [INFO] PRE-CHECK: git push --force-with-lease
+[2026-06-27 03:18:10] [INFO] PRE OK
+[2026-06-27 03:18:11] [INFO] PRE-CHECK: firebase deploy --only hosting
+[2026-06-27 03:18:11] [WARN] CONFIRM-REQUIRED: Deploy em producao (Firebase) | CMD: firebase deploy --only hosting
+[2026-06-27 03:44:21] [INFO] POST-EDIT: C:/Users/Boni/AppData/Local/Temp/claude/C--Users-Boni-Desktop-projects-Insight-esfera-insight-harness/453103b2-af87-4ae3-b476-81b3aec7ec32/scratchpad/leak.js
+[2026-06-27 03:44:21] [WARN] POSSIBLE-SECRET in C:/Users/Boni/AppData/Local/Temp/claude/C--Users-Boni-Desktop-projects-Insight-esfera-insight-harness/453103b2-af87-4ae3-b476-81b3aec7ec32/scratchpad/leak.js
+[2026-06-27 03:44:22] [INFO] POST-EDIT: C:/Users/Boni/AppData/Local/Temp/claude/C--Users-Boni-Desktop-projects-Insight-esfera-insight-harness/453103b2-af87-4ae3-b476-81b3aec7ec32/scratchpad/clean.js
+[2026-06-27 03:44:22] [INFO] POST-EDIT OK

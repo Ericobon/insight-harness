@@ -2,7 +2,7 @@
 name: deploy-engineer
 description: Especialista em deploy GCP Cloud Run e Firebase. Use para deploys, rollbacks e verificação de saúde dos serviços.
 tools: Bash, Read
-model: claude-sonnet-4-5
+model: sonnet
 ---
 
 # Deploy Engineer Agent

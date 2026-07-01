@@ -42,7 +42,7 @@
     },
     "filesystem": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:/Users/Erico/Desktop/Insight-esfera"],
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:/Users/Boni/Desktop/projects/Insight-esfera"],
       "description": "Operações de filesystem — acesso aos projetos InsightEsfera",
       "priority": "medium",
       "tags": ["core", "filesystem"]
