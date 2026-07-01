@@ -123,9 +123,11 @@ insight-harness/global/      ← Camada 2: Harness (este repo — regras compart
 {projeto}/.claude/skills/    ← Camada 4: Local (skills e agentes do projeto)
 ```
 
-## Pool Multi-LLM
+## Pool Multi-LLM & Delegação Autônoma
 
-O harness suporta múltiplos executores via `model-router/config.toml`:
+O harness suporta múltiplos executores e modelos. A escolha do modelo certo otimiza custo e qualidade:
+
+### 1. Executores Suportados (via `model-router/config.toml`)
 
 | Executor | Uso ideal |
 |---|---|
@@ -134,10 +136,25 @@ O harness suporta múltiplos executores via `model-router/config.toml`:
 | OpenAI Codex CLI | Execução rápida de código, automações |
 | Cursor Agent | Edições contextuais no editor |
 
-Roteamento 3-tier (inspirado ruflo ADR-026):
-- **Tier 1** — Determinístico/codemod: $0, < 1ms
-- **Tier 2** — Modelo leve (Flash/Haiku): baixa complexidade
-- **Tier 3** — Modelo pesado (Sonnet/Opus/Pro): raciocínio, arquitetura
+### 2. Roteamento 3-Tier
+- **Tier 1 — Determinístico/codemod**: $0, < 1ms (Prettier, Regex, Scripts).
+- **Tier 2 — Modelo Leve**: Baixa complexidade (Flash, Haiku, Kimi).
+- **Tier 3 — Modelo Pesado**: Raciocínio complexo (Sonnet, Opus, Pro).
+
+### 3. Delegação Autônoma (NVIDIA NIM — Gratuito)
+O agente primário (Claude Code/Antigravity) delega subtarefas sem julgamento a modelos gratuitos no terminal via atalhos rápidos:
+
+| Alias | Modelo NIM | Latência | Papel / Especialidade |
+|---|---|---|---|
+| `glm` | `z-ai/glm-5.1` | ~3s | **Workhorse padrão** — subtarefas rápidas, boilerplate, resumos |
+| `kimi` | `moonshotai/kimi-k2.6` | ~4s | **Long-context** — leitura de logs longos, PDFs e relatórios (temp ≤0.2) |
+| `deepseek` | `deepseek-ai/deepseek-v4-pro` | ~90s | **Raciocínio complexo** — código pesado e long-context (lento) |
+
+**Exemplo de uso no terminal:**
+```powershell
+glm "Resuma este log em 5 bullets: ..."
+```
+*Mais detalhes em [router.md](./model-router/router.md).*
 
 ## Módulo de Design
 
