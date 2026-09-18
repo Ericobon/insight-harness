@@ -18,16 +18,51 @@
 
 ### ⚡ Economia de Tokens (Graphify) — OBRIGATÓRIO
 
-**SEMPRE usar `graphify` ANTES de ler arquivos TypeScript/JavaScript** → economia de 77-99% de tokens.
+**SEMPRE usar `graphify` como PRIMEIRA ferramenta de busca de contexto** — antes de Read,
+antes de Grep exploratório, antes de abrir arquivos TypeScript/JavaScript → economia de 77-99% de tokens.
 
 ```bash
 # Antes de Read, perguntar:
 cd <projeto>/src && graphify explain "<Componente>"
 # Se info suficiente → usar diretamente
 # Se precisar mais → ENTÃO Read
+# Impact analysis antes de mexer: graphify path "A" "B"
 ```
 
+**Indexação automática (não esperar o usuário pedir)**: sempre que a sessão criar/remover
+serviços, rotas, componentes ou mudar imports de forma relevante, **re-indexar o graph**
+(`/graphify` no diretório do projeto) antes de fechar a sessão — graph desatualizado é
+pior que não ter graph. Assuntos/áreas novas do monorepo ainda sem graph → indexar na hora.
+
 **Documentação completa**: `@GRAPHIFY.md`
+
+### 🤖 Delegação Multi-LLM — OBRIGATÓRIO (checar em TODA tarefa)
+
+**ANTES de executar qualquer subtarefa, perguntar: "isso precisa do meu julgamento?"**
+Se NÃO (resumir, extrair, classificar, boilerplate, copy, traduzir, explicar) →
+**delegar ao NIM sem o usuário pedir e SEM HESITAR** — os tokens são grátis; na dúvida
+entre "faço eu ou delego", delegue e revise o resultado:
+
+```bash
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <flash|glm|deepseek> -n <tokens> "<prompt>"
+```
+
+- Registrar cada delegação em `docs/glm-delegation-log.md` do projeto.
+- Detalhes de modelos e roteamento: seção "Pool Multi-LLM" abaixo.
+
+### 🛡️ Antagonist Reviewer — OBRIGATÓRIO (gatilhos explícitos)
+
+O antagonista é a **segunda opinião padrão da casa**: use-o como contraponto cético antes
+de fechar qualquer decisão relevante, não apenas quando algo "parecer arriscado".
+
+**Acionar `Agent` com `subagent_type: antagonist-reviewer` SEMPRE que a sessão envolver:**
+- decisão de arquitetura (novo serviço, rota, contrato, tenancy);
+- segurança / LGPD / dados sensíveis (upload, biometria, outbound);
+- precificação ou mudança de produto (planos, add-ons, upsell);
+- deploy de feature nova em produção (rodar ANTES ou logo após o deploy).
+
+O parecer não bloqueia — mas a sessão só fecha depois de o primário responder
+aos pontos ALTA severidade (corrigir ou justificar por escrito).
 
 ### 🧠 Knowledge Management (Obsidian) — OBRIGATÓRIO
 
@@ -135,14 +170,15 @@ O agente primário (Claude Code) **DEVE delegar autonomamente** — sem o usuár
 
 **Mecanismo (via Bash):**
 ```
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <glm|kimi|deepseek> -n <tokens> "<prompt>"
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <flash|glm|deepseek> -n <tokens> "<prompt>"
 ```
-A chave vem de `insight-assistant/.env` (gitignored). No terminal do usuário existem os atalhos `glm` / `kimi` / `deepseek`.
+A chave vem de `insight-assistant/.env` (gitignored).
 
-**Qual modelo (medido):**
-- `glm` (glm-5.1) — **workhorse padrão (~3s)**. Primeira escolha para subtarefa rápida.
-- `kimi` (kimi-k2.6) — ~4s, alternativa. Temperatura baixa é obrigatória (já é default 0.2); degenera em temp alta.
-- `deepseek` (v4-pro) — só para long-context / raciocínio de código pesado. É **lento (~90s)**; nunca para tarefa rápida.
+**Qual modelo (validado em produção 2026-07-12 — mesma cadeia do NimService):**
+- `flash` (deepseek-v4-flash) — **workhorse padrão (~3s)**. Primeira escolha.
+- `glm` (glm-5.2) — ~3-25s, resposta limpa. Segunda escolha. (glm-5.1 morreu: HTTP 410.)
+- `deepseek` (v4-pro) — só long-context / raciocínio pesado. **Lento (~18-90s)**.
+- ~~`kimi`~~ / ~~`nemotron-n`~~ — **404 sem entitlement nesta conta NVIDIA. NÃO usar.**
 
 **DELEGUE** (leitura/transformação/rascunho, sem decisão): resumir log/PDF, extrair/normalizar dados, classificar, gerar boilerplate, rascunho de copy, explicar conceito, traduzir.
 
