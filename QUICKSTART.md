@@ -104,7 +104,7 @@ cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\obsi
 1. **Ler PROJECT.md** antes de qualquer ação relevante
 2. **Usar graphify** antes de Read em código TypeScript/JavaScript
 3. **Documentar no Obsidian** ao final de sessão relevante
-4. **Delegar ao NIM** (`flash`) subtarefas de baixa complexidade (copy, resumo, boilerplate)
+4. **Delegar ao NIM** (`nemotron`) subtarefas de baixa complexidade (copy, resumo, boilerplate)
 5. **Nunca commitar segredos** (.env, chaves, credenciais)
 
 ### ❌ Nunca
@@ -138,11 +138,11 @@ rm -rf src/graphify-out && graphify scan .
 ### NIM (Delegação Multi-LLM)
 
 ```powershell
-# Comando completo (workhorse = flash)
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model flash -n 2000 "resuma este log: ..."
+# Comando completo (workhorse = nemotron)
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model nemotron -n 2000 "resuma este log: ..."
 
-# Modelos: flash (padrão ~3s) | glm (glm-5.2, 2ª escolha) | deepseek (long-context, lento)
-# NÃO usar: kimi / nemotron-n → 404 sem entitlement nesta conta
+# Modelos: nemotron (padrão ~0.7-2.6s) | glm (glm-5.3, 2ª) | gpt (gpt-oss-20b, rápido) | kimi/deepseek (long-context, lento)
+# Catálogo gira — se der 410/404, rode: nvidia_cli.py --list-models
 ```
 
 ### Obsidian
@@ -243,9 +243,9 @@ which graphify  # ou "where graphify" no Windows
 cat "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\.env" | Select-String "NVIDIA_API_KEY"
 
 # Testar diretamente (workhorse)
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model flash -n 100 "teste"
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model nemotron -n 100 "teste"
 
-# 404? kimi/nemotron-n não têm entitlement nesta conta — use flash/glm/deepseek.
+# 410/404? o catálogo da chave girou — rode --list-models e valide contra /v1/models.
 ```
 
 ### Obsidian não sincroniza

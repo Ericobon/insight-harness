@@ -205,15 +205,17 @@ O agente primário (Claude Code) **DEVE delegar autonomamente** — sem o usuár
 
 **Mecanismo (via Bash):**
 ```
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <flash|glm|deepseek> -n <tokens> "<prompt>"
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <nemotron|glm|gpt|kimi|deepseek> -n <tokens> "<prompt>"
 ```
 A chave vem de `insight-assistant/.env` (gitignored).
 
-**Qual modelo (validado em produção 2026-07-12 — mesma cadeia do NimService):**
-- `flash` (deepseek-v4-flash) — **workhorse padrão (~3s)**. Primeira escolha.
-- `glm` (glm-5.2) — ~3-25s, resposta limpa. Segunda escolha. (glm-5.1 morreu: HTTP 410.)
-- `deepseek` (v4-pro) — só long-context / raciocínio pesado. **Lento (~18-90s)**.
-- ~~`kimi`~~ / ~~`nemotron-n`~~ — **404 sem entitlement nesta conta NVIDIA. NÃO usar.**
+**Qual modelo (revalidado AO VIVO contra GET /v1/models + ping de chat, 2026-09-18):**
+- `nemotron` (nvidia/nemotron-3.5-lightning-30b-a3b) — **workhorse padrão (~0.7-2.6s)**. Primeira escolha.
+- `glm` (z-ai/glm-5.3) — ~1-4s, saída limpa, mais capaz. Segunda escolha.
+- `gpt` (openai/gpt-oss-20b) — ~0.8-1s, mais rápido/consistente. Alternativa.
+- `kimi` (moonshotai/kimi-k3) — long-context / reasoning. **Lento (cold ~65s)**.
+- `deepseek` (deepseek-v4-flash-0731) — família deepseek / código. **Lento (cold ~142s)**.
+- **MORTOS — NÃO usar:** ~~deepseek-v4-flash~~, ~~deepseek-v4-pro~~ (HTTP 410); ~~glm-5.2~~, ~~kimi-k2.6~~ (404/gone); ~~glm-5.3-flash~~ (timeout). *(O catálogo da chave gira; se um modelo começar a dar 410/404, rode `nvidia_cli.py --list-models` e valide contra `/v1/models`.)*
 
 **DELEGUE** (leitura/transformação/rascunho, sem decisão): resumir log/PDF, extrair/normalizar dados, classificar, gerar boilerplate, rascunho de copy, explicar conceito, traduzir.
 

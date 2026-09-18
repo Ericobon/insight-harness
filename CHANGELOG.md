@@ -24,9 +24,16 @@ Nomes de projeto/serviço hardcoded foram substituídos por **placeholders que a
 - **`templates/project-PROJECT.md`: nova seção "Infra & Deploy Targets"** — a gaveta canônica onde os placeholders resolvem seus valores (projeto GCP, região, serviços e qual é o legado protegido).
 - **`global/CLAUDE.md`: ordem de resolução de placeholders** documentada (PROJECT.md → inspeção do repo → perguntar), com regra dura: valor de negócio (`<SERVICE_LEGADO>`) não se auto-descobre — perguntar antes de deploy se não estiver no PROJECT.md.
 
-### 🐛 Corrigido — Inconsistências Internas
+### 🐛 Corrigido — Modelos NIM revalidados AO VIVO (2026-09-18)
 
-- **Modelos NIM propagados** para README (diagrama + tabela), `model-router/router.md` e `templates/CLAUDE.md.template`: workhorse agora é `flash` (deepseek-v4-flash); `glm-5.2` como 2ª escolha; `kimi`/`nemotron-n` marcados como **404 sem entitlement — não usar** (antes anunciados como ativos).
+- **Verificação contra o catálogo real da chave** (`GET /v1/models` + ping de chat) revelou que a "cadeia validada 2026-07-12" já estava toda obsoleta. Novo mapa (só modelos que respondem 200 hoje):
+  - `nemotron` (nvidia/nemotron-3.5-lightning-30b-a3b) — **workhorse padrão, 0.7-2.6s**
+  - `glm` (z-ai/glm-5.3) — 2ª escolha, saída limpa
+  - `gpt` (openai/gpt-oss-20b) — alternativa rápida/consistente (~0.9s)
+  - `kimi` (moonshotai/kimi-k3) e `deepseek` (deepseek-v4-flash-0731) — long-context, lentos
+  - **MORTOS:** deepseek-v4-flash & deepseek-v4-pro (HTTP 410), glm-5.2 & kimi-k2.6 (404), glm-5.3-flash (timeout).
+- Atualizado em `global/CLAUDE.md`, `README.md`, `model-router/router.md`, `templates/CLAUDE.md.template`, `QUICKSTART.md` **e no runtime `insight-assistant/scripts/nvidia_cli.py`** (mapa `MODELS`/`MODEL_INFO` + default `-m nemotron`).
+- **Lição registrada:** o catálogo NVIDIA gira a cada ~2 meses — nomes de modelo memorizados não são confiáveis; revalidar com `nvidia_cli.py --list-models`.
 - **`AGENTS.md`**: removida referência ao agente inexistente `tdd-guide`.
 - **`settings.json`**: versão `1.0.0` → `2.1.0`; removida chave inválida `customInstructions`; matcher de hook `Write|Edit|MultiEdit` → `Write|Edit` (MultiEdit deprecado).
 

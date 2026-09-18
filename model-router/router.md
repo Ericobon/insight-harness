@@ -16,7 +16,7 @@ O harness suporta múltiplos executores de IA. A escolha do modelo certo para ca
   - Geração de boilerplate via templates
 
 ### Tier 2 — Modelos Intermediários e Especializados (Delegation)
-- **Modelos**: `deepseek-v4-flash` (NIM, gratuito), `z-ai/glm-5.2` (NIM, gratuito), `claude-haiku-4-5`, `gemini-2.5-flash`
+- **Modelos**: `nvidia/nemotron-3.5-lightning-30b-a3b` (NIM, gratuito), `z-ai/glm-5.3` (NIM, gratuito), `openai/gpt-oss-20b` (NIM, gratuito), `claude-haiku-4-5`, `gemini-2.5-flash`
 - **Custo**: Baixo/zero (NIM é gratuito nesta conta)
 - **Quando usar**: 
   - Tasks simples (< 30% complexidade)
@@ -65,17 +65,19 @@ Tier 3 (Sonnet/Opus/Pro)
 O primário delega subtarefas sem julgamento via CLI (`insight-assistant/scripts/nvidia_cli.py`). Chave em `insight-assistant/.env` (gitignored).
 
 ```
-python scripts/nvidia_cli.py --model flash -n 512 "resuma este log em 5 bullets: ..."
+python scripts/nvidia_cli.py --model nemotron -n 512 "resuma este log em 5 bullets: ..."
 ```
 
-**Validado em produção 2026-07-12 (mesma cadeia do NimService):**
+**Revalidado AO VIVO contra `/v1/models` + ping de chat (2026-09-18):**
 
-| Alias | Modelo NIM | Latência | Papel |
+| Alias | Modelo NIM | Latência (quente) | Papel |
 |-------|-----------|----------|-------|
-| `flash` | `deepseek-v4-flash` | ~3s | **Workhorse padrão** — subtarefa rápida. Primeira escolha. |
-| `glm` | `z-ai/glm-5.2` | ~3-25s | Segunda escolha; resposta limpa (glm-5.1 morreu: HTTP 410) |
-| `deepseek` | `deepseek-ai/deepseek-v4-pro` | ~18-90s | Só long-context / código pesado (lento) |
-| ~~`kimi`~~ / ~~`nemotron-n`~~ | — | — | **404 sem entitlement nesta conta. NÃO usar.** |
+| `nemotron` | `nvidia/nemotron-3.5-lightning-30b-a3b` | ~0.7-2.6s | **Workhorse padrão** — subtarefa rápida. Primeira escolha. |
+| `glm` | `z-ai/glm-5.3` | ~1-4s | Segunda escolha; saída limpa, mais capaz |
+| `gpt` | `openai/gpt-oss-20b` | ~0.8-1s | Alternativa mais rápida/consistente |
+| `kimi` | `moonshotai/kimi-k3` | lento (cold ~65s) | Long-context / reasoning |
+| `deepseek` | `deepseek-ai/deepseek-v4-flash-0731` | lento (cold ~142s) | Família deepseek / código |
+| ~~mortos~~ | v4-flash, v4-pro, glm-5.2, kimi-k2.6, glm-5.3-flash | — | **410/404/timeout. NÃO usar.** |
 
 - **Delegar**: resumir, extrair, classificar, boilerplate, rascunho de copy, traduzir, explicar.
 - **Não delegar**: arquitetura, segurança, refactor multi-arquivo, edição de código de produção, decisões → ficam no primário.

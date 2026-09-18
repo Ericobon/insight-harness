@@ -68,9 +68,9 @@ graph TD
             CU["Cursor Agent"]
         end
         subgraph NIM["Delegação Autônoma (NVIDIA NIM - Tier 2)"]
-            FLASH["deepseek-v4-flash<br>(Workhorse ~3s)"]
-            GLM["glm-5.2<br>(Segunda escolha)"]
-            DSK["deepseek-v4-pro<br>(Raciocínio Lento)"]
+            NEM["nemotron-3.5-lightning<br>(Workhorse 0.7-2.6s)"]
+            GLM["glm-5.3<br>(Segunda escolha)"]
+            DSK["kimi-k3 / deepseek-flash<br>(Long-context, Lento)"]
         end
     end
 
@@ -95,7 +95,7 @@ graph TD
     class C1,C2,C3,C4 layer;
     class PL,TL,SS,CR,DE,AR,MR,CM,CW agent;
     class GF,DC,OB,DS tool;
-    class FLASH,GLM,DSK nim;
+    class NEM,GLM,DSK nim;
     class CC,GA,CX,CU,ST,TMP flow;
 ```
 
@@ -172,17 +172,19 @@ O harness suporta múltiplos executores e modelos. A escolha do modelo certo oti
 ### 3. Delegação Autônoma (NVIDIA NIM — Gratuito)
 O agente primário (Claude Code/Antigravity) delega subtarefas sem julgamento a modelos gratuitos no terminal via atalhos rápidos:
 
-| Alias | Modelo NIM | Latência | Papel / Especialidade |
+| Alias | Modelo NIM | Latência (quente) | Papel / Especialidade |
 |---|---|---|---|
-| `flash` | `deepseek-v4-flash` | ~3s | **Workhorse padrão** — subtarefas rápidas, boilerplate, resumos |
-| `glm` | `z-ai/glm-5.2` | ~3-25s | **Segunda escolha** — resposta limpa (glm-5.1 morreu: HTTP 410) |
-| `deepseek` | `deepseek-ai/deepseek-v4-pro` | ~18-90s | **Raciocínio complexo** — código pesado e long-context (lento) |
+| `nemotron` | `nvidia/nemotron-3.5-lightning-30b-a3b` | ~0.7-2.6s | **Workhorse padrão** — subtarefas rápidas, boilerplate, resumos |
+| `glm` | `z-ai/glm-5.3` | ~1-4s | **Segunda escolha** — saída limpa, mais capaz |
+| `gpt` | `openai/gpt-oss-20b` | ~0.8-1s | Alternativa mais rápida/consistente |
+| `kimi` | `moonshotai/kimi-k3` | lento (cold ~65s) | **Long-context / reasoning** |
+| `deepseek` | `deepseek-ai/deepseek-v4-flash-0731` | lento (cold ~142s) | Família deepseek / código |
 
-> ⚠️ `kimi` (moonshot) e `nemotron-n` retornam **404 sem entitlement** nesta conta NVIDIA — **não usar**. Validado em produção 2026-07-12 (mesma cadeia do NimService).
+> ⚠️ **Mortos nesta chave (não usar):** `deepseek-v4-flash`, `deepseek-v4-pro` (HTTP 410); `glm-5.2`, `kimi-k2.6` (404/gone); `glm-5.3-flash` (timeout). Revalidado ao vivo contra `/v1/models` + ping em 2026-09-18 — o catálogo gira, então revalide com `nvidia_cli.py --list-models` se algo passar a dar 410/404.
 
 **Exemplo de uso no terminal:**
 ```powershell
-python "...\insight-assistant\scripts\nvidia_cli.py" --model flash -n 512 "Resuma este log em 5 bullets: ..."
+python "...\insight-assistant\scripts\nvidia_cli.py" --model nemotron -n 512 "Resuma este log em 5 bullets: ..."
 ```
 *Mais detalhes em [router.md](./model-router/router.md).*
 
