@@ -4,9 +4,11 @@
 
 # GCP — Regras de Cloud InsightEsfera
 
+> **Sem hardcode de projeto.** Id do projeto GCP, serviços e o serviço legado protegido vêm do `PROJECT.md`. Placeholders abaixo: `<GCP_PROJECT>`, `<SERVICE>`, `<SERVICE_LEGADO>`, `<REGION>` (padrão `us-central1`).
+
 ## Projeto GCP
 
-- **Projeto principal**: `saasesfera` (id: `saasesfera`)
+- **Projeto principal**: `<GCP_PROJECT>` (definido no PROJECT.md)
 - **Região preferida**: `us-central1`
 - **Billing**: monitorar via alertas no GCP Console
 
@@ -14,8 +16,8 @@
 
 ```bash
 # Deploy padrão com variáveis de ambiente do Secret Manager
-gcloud run deploy [SERVICE] \
-  --image gcr.io/saasesfera/[SERVICE] \
+gcloud run deploy <SERVICE> \
+  --image gcr.io/<GCP_PROJECT>/<SERVICE> \
   --region us-central1 \
   --platform managed \
   --set-secrets="API_KEY=api-key:latest" \
@@ -30,7 +32,7 @@ gcloud run deploy [SERVICE] \
 ### Cold Start Mitigation
 
 ```bash
-# Para serviços críticos (esferazap-api)
+# Para serviços críticos (baixa latência exigida)
 --min-instances=1  # manter 1 instância quente
 
 # Para serviços de background workers
@@ -91,25 +93,25 @@ service cloud.firestore {
 ```bash
 # Criar secret
 echo -n "valor-secreto" | gcloud secrets create nome-do-secret \
-  --data-file=- --project saasesfera
+  --data-file=- --project <GCP_PROJECT>
 
 # Acessar secret (nunca hardcode — use em tempo de runtime)
-gcloud secrets versions access latest --secret=nome-do-secret --project saasesfera
+gcloud secrets versions access latest --secret=nome-do-secret --project <GCP_PROJECT>
 
 # Listar secrets existentes
-gcloud secrets list --project saasesfera
+gcloud secrets list --project <GCP_PROJECT>
 ```
 
 ### Secrets Obrigatórios por Serviço
 
 ```
-esferazap-api:
+<SERVICE> (exemplo — ajustar por projeto):
   - OPENAI_API_KEY ou VERTEX_AI_KEY
   - WHATSAPP_BUSINESS_TOKEN (Meta Cloud API)
   - STRIPE_SECRET_KEY
   - FIREBASE_ADMIN_KEY (service account JSON)
 
-motor (não mexer):
+<SERVICE_LEGADO> (não mexer):
   - [gerenciado separadamente]
 ```
 
@@ -120,7 +122,7 @@ motor (não mexer):
 import { VertexAI } from '@google-cloud/vertexai';
 
 const vertexai = new VertexAI({
-  project: 'saasesfera',
+  project: process.env.GCP_PROJECT,  // do PROJECT.md / env — nunca hardcode
   location: 'us-central1'
 });
 
@@ -142,7 +144,7 @@ const cachedContent = await vertexai.preview.cacheContent({
 ## Regras de Ouro GCP InsightEsfera
 
 1. **NUNCA** hardcode credenciais — sempre Secret Manager
-2. **NUNCA** modifique o motor (`apps/backend`) sem aprovação explícita
+2. **NUNCA** modifique o serviço legado em produção (`<SERVICE_LEGADO>`) sem aprovação explícita
 3. **SEMPRE** testar Firestore rules no emulador antes de deploy
-4. **SEMPRE** smoke test do motor após qualquer deploy de infra
+4. **SEMPRE** smoke test do serviço legado após qualquer deploy de infra
 5. **SEMPRE** deploy com `--no-traffic` primeiro em produção

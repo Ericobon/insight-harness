@@ -1,8 +1,7 @@
 {
   "model": "sonnet",
-  "customInstructions": "Siga as regras do harness InsightEsfera. Use execução concorrente para todas as operações. Leia PROJECT.md antes de qualquer ação relevante. Damage-control sempre ativo.",
   "env": {
-    "INSIGHT_HARNESS_VERSION": "1.0.0",
+    "INSIGHT_HARNESS_VERSION": "2.1.0",
     "INSIGHT_HARNESS_PATH": "$HOME/Desktop/projects/Insight-esfera/insight-harness"
   },
   "permissions": {
@@ -60,7 +59,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",

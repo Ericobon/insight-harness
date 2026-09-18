@@ -73,14 +73,16 @@ Ao final de cada sessão **relevante**, documentar no vault Obsidian:
 Usar `nvidia_cli.py` **autonomamente** para subtarefas de baixa complexidade.
 
 ```powershell
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <glm|kimi|deepseek> -n <tokens> "<prompt>"
+python "{{NVIDIA_CLI_PATH}}" --model <flash|glm|deepseek> -n <tokens> "<prompt>"
 ```
 
 | Modelo | Latência | Quando usar |
 |--------|----------|-------------|
-| `glm` | ~1s | **Padrão.** Copy, resumo, boilerplate, classificar, traduzir |
-| `kimi` | ~4s | Alternativa ao GLM. Análise de código curto |
-| `deepseek` | ~90s | Long-context / raciocínio pesado. NUNCA para tarefa rápida |
+| `flash` | ~3s | **Padrão.** Copy, resumo, boilerplate, classificar, traduzir |
+| `glm` | ~3-25s | Segunda escolha; resposta limpa (glm-5.2) |
+| `deepseek` | ~18-90s | Long-context / raciocínio pesado. NUNCA para tarefa rápida |
+
+> `kimi` / `nemotron-n` não têm entitlement — não usar. Caminho do CLI e roteamento completos: `@insight-harness/model-router/router.md`.
 
 **Delegar**: resumir log, normalizar dados, gerar boilerplate, copy, traduzir.
 **Não delegar**: arquitetura, segurança, refactor multi-arquivo, código de produção.

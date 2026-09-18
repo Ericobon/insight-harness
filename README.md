@@ -14,6 +14,7 @@ Um harness é a "constituição" que governa como agentes de IA (Claude, Gemini,
 - **Módulo de design** — sistema de design visual ativável por projeto
 - **Graphify (economia de tokens)** — uso obrigatório de graphs antes de Read (economia 77-99%)
 - **Obsidian (knowledge management)** — documentação persistente entre sessões
+- **Recursos nativos do Claude Code** — Plan Mode, memória file-based, task tracking, orquestração de subagentes (`Agent`/fork/worktree) e `/code-review`
 
 ## Arquitetura do Harness
 
@@ -67,8 +68,8 @@ graph TD
             CU["Cursor Agent"]
         end
         subgraph NIM["Delegação Autônoma (NVIDIA NIM - Tier 2)"]
-            GLM["glm-5.1<br>(Workhorse Rápido)"]
-            KIMI["kimi-k2.6<br>(Logs & Long-Context)"]
+            FLASH["deepseek-v4-flash<br>(Workhorse ~3s)"]
+            GLM["glm-5.2<br>(Segunda escolha)"]
             DSK["deepseek-v4-pro<br>(Raciocínio Lento)"]
         end
     end
@@ -94,7 +95,7 @@ graph TD
     class C1,C2,C3,C4 layer;
     class PL,TL,SS,CR,DE,AR,MR,CM,CW agent;
     class GF,DC,OB,DS tool;
-    class GLM,KIMI,DSK nim;
+    class FLASH,GLM,DSK nim;
     class CC,GA,CX,CU,ST,TMP flow;
 ```
 
@@ -173,13 +174,15 @@ O agente primário (Claude Code/Antigravity) delega subtarefas sem julgamento a 
 
 | Alias | Modelo NIM | Latência | Papel / Especialidade |
 |---|---|---|---|
-| `glm` | `z-ai/glm-5.1` | ~3s | **Workhorse padrão** — subtarefas rápidas, boilerplate, resumos |
-| `kimi` | `moonshotai/kimi-k2.6` | ~4s | **Long-context** — leitura de logs longos, PDFs e relatórios (temp ≤0.2) |
-| `deepseek` | `deepseek-ai/deepseek-v4-pro` | ~90s | **Raciocínio complexo** — código pesado e long-context (lento) |
+| `flash` | `deepseek-v4-flash` | ~3s | **Workhorse padrão** — subtarefas rápidas, boilerplate, resumos |
+| `glm` | `z-ai/glm-5.2` | ~3-25s | **Segunda escolha** — resposta limpa (glm-5.1 morreu: HTTP 410) |
+| `deepseek` | `deepseek-ai/deepseek-v4-pro` | ~18-90s | **Raciocínio complexo** — código pesado e long-context (lento) |
+
+> ⚠️ `kimi` (moonshot) e `nemotron-n` retornam **404 sem entitlement** nesta conta NVIDIA — **não usar**. Validado em produção 2026-07-12 (mesma cadeia do NimService).
 
 **Exemplo de uso no terminal:**
 ```powershell
-glm "Resuma este log em 5 bullets: ..."
+python "...\insight-assistant\scripts\nvidia_cli.py" --model flash -n 512 "Resuma este log em 5 bullets: ..."
 ```
 *Mais detalhes em [router.md](./model-router/router.md).*
 
@@ -241,3 +244,5 @@ graphify explain "ComponenteOuServiço"
 5. **Segredos nunca no repo** — Sem hardcoded keys, sempre Secret Manager / `.env` local.
 6. **Graphify sempre primeiro** — Ler código só depois de consultar o graph (economia 77-99%).
 7. **Obsidian para sessões relevantes** — Knowledge base persistente entre sessões.
+8. **Nativo antes de improviso** — Plan Mode, task tracking, subagentes e `/code-review` são recursos nativos do Claude Code; use-os em vez de improvisar com Bash/arquivos soltos.
+9. **Delegar o braçal** — Subtarefa sem julgamento (resumo, extração, boilerplate, tradução) vai para o pool NIM gratuito; o primário guarda o julgamento.

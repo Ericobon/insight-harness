@@ -32,12 +32,13 @@ description: Skill de workflow Git para o ecossistema InsightEsfera. Convençõe
 ### Exemplos
 
 ```bash
-feat(esferazap-api): add lead creation endpoint with LGPD validation
+feat(api): add lead creation endpoint with LGPD validation
 fix(firestore-rules): prevent cross-org data access in leads collection
 refactor(dashboard): extract useOrg hook from auth context
-test(esferazap-api): add integration tests for campaign worker
+test(api): add integration tests for campaign worker
 security: rotate exposed API key in production
 ```
+> Escopos (`api`, `dashboard`, etc.) são ilustrativos — use os nomes de serviço/pacote reais do projeto (ver PROJECT.md).
 
 ## Branch Strategy
 
@@ -59,8 +60,8 @@ npm test
 # 2. Build verde
 npm run build
 
-# 3. Smoke test do motor (se mudou infra)
-curl -s https://[motor-url]/health
+# 3. Smoke test do serviço legado em produção (se mudou infra)
+curl -s https://<SERVICE_LEGADO_URL>/health
 
 # 4. Security check
 # Usar security-sentinel agent
@@ -83,7 +84,7 @@ curl -s https://[motor-url]/health
 - [ ] Testes passando
 - [ ] Build verde
 - [ ] Sem secrets hardcoded
-- [ ] Motor não afetado (se infra mudou)
+- [ ] Serviço legado em produção não afetado (se infra mudou)
 - [ ] Firestore rules testadas no emulador (se aplicável)
 ```
 

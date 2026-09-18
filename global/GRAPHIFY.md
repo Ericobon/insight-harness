@@ -57,7 +57,7 @@ graphify scan .
 ### 1. `explain` — Entender um componente
 
 ```bash
-cd apps/esferazap-api/src
+cd <projeto>/src   # ex: apps/<serviço>/src num monorepo
 graphify explain "LeadService"
 ```
 
@@ -85,7 +85,7 @@ LeadService → LeadController → AgentService (2 hops)
 ### 3. `GRAPH_REPORT.md` — Visão Arquitetural
 
 ```bash
-cat apps/esferazap-api/src/graphify-out/GRAPH_REPORT.md
+cat <projeto>/src/graphify-out/GRAPH_REPORT.md
 ```
 
 **Contém:**
@@ -132,7 +132,9 @@ graphify path "A" "B"
 cat graphify-out/GRAPH_REPORT.md
 ```
 
-## Projetos com Graphify (EsferaZap)
+## Projetos com Graphify — exemplo de registro (EsferaZap)
+
+> Ilustrativo. Cada projeto lista aqui os próprios graphs após o primeiro `graphify scan`.
 
 | Projeto | Nodes | Path Graph |
 |---------|-------|------------|

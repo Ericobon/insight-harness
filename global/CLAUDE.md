@@ -73,6 +73,34 @@ Ao final de cada sessão **relevante**, documentar no vault Obsidian:
 - **Template**: Frontmatter + Objetivo + O Que Foi Feito + Decisões + Wikilinks
 - **Documentação completa**: `@OBSIDIAN.md`
 
+> **Obsidian ≠ memória nativa.** Obsidian é a base de conhecimento *humana* (decisões, arquitetura, wikilinks). A **memória nativa file-based** do Claude Code (`.claude/.../memory/` + `MEMORY.md`) é para fatos operacionais do agente (preferências suas, feedback, contexto de projeto não derivável do código). Use as duas: fato operacional curto → memória nativa; conhecimento de sessão relevante → Obsidian.
+
+---
+
+## 🧰 Recursos Nativos do Claude Code (usar antes de reinventar)
+
+O harness antecede vários recursos que hoje são nativos. **Prefira o mecanismo nativo** a improvisar com Bash/arquivos soltos.
+
+### 📐 Plan Mode
+Para features complexas, refactors e qualquer mudança multi-arquivo, **entre em Plan Mode** (planejar sem editar) e só saia com o plano aprovado. Substitui o hábito de "planejar no chat" — o plano fica explícito e o usuário aprova antes de qualquer escrita. Complementa (não substitui) o agente `planner`.
+
+### ✅ Task Tracking (TodoWrite)
+Tarefas com **3+ passos** ou multi-arquivo → manter uma lista de tasks nativa (um `in_progress` por vez, marcar `completed` ao concluir). Dá visibilidade ao usuário e evita perder passos. Não usar para tarefa trivial de 1 passo.
+
+### 🤖 Orquestração de Subagentes (Agent tool)
+Os agentes do pool (`agents/`) são acionados via **`Agent` tool com `subagent_type`**:
+- **`fork`** — herda TODO o contexto da sessão atual; roda em background e mantém o output pesado fora do seu contexto. Ideal para explorar/revisar sem poluir a janela principal.
+- **Fresh agent** (qualquer outro `subagent_type`) — parte do zero; use quando a subtarefa não precisa do histórico.
+- **`isolation: "worktree"`** — dá ao agente uma cópia git isolada (auto-limpa se nada mudar). Use para experimentos que não podem tocar a árvore principal.
+- Lançar subtarefas **independentes em paralelo**; continuar um agente já existente via `SendMessage` (mantém o contexto) em vez de recriar do zero.
+- **Não** delegar a subagente o que cabe inline com suas próprias tools — spawn é o caminho caro.
+
+### 🔍 Code Review nativo
+Para revisar o diff atual, prefira o **`/code-review`** (correção + reuso/simplificação, nível de esforço ajustável) em vez de acionar o agente `code-reviewer` manualmente para diffs pequenos. Para decisão de alto impacto, `/code-review ultra` (multi-agente na nuvem) — é disparado pelo usuário e faturado; nunca tente lançar sozinho. O agente `code-reviewer`/`security-sentinel` continua valendo para review de escopo maior que o diff.
+
+### ⚙️ Automação = Hooks (não memória)
+Comportamento automático recorrente ("sempre que X, faça Y", "antes/depois de X") **é hook em `settings.json`**, executado pelo harness — memória/preferência não dispara ação. O guard de damage-control já é um hook `PreToolUse`/`PostToolUse`; novas automações seguem o mesmo caminho.
+
 ---
 
 ## 🗂️ Organização de Arquivos

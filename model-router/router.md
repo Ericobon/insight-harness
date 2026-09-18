@@ -16,11 +16,11 @@ O harness suporta múltiplos executores de IA. A escolha do modelo certo para ca
   - Geração de boilerplate via templates
 
 ### Tier 2 — Modelos Intermediários e Especializados (Delegation)
-- **Modelos**: `claude-haiku-4-5`, `claude-fable-5`, `gemini-2.0-flash`, `moonshot-v1-128k` (Kimi)
-- **Custo**: Baixo ($0.001-0.003/req)
+- **Modelos**: `deepseek-v4-flash` (NIM, gratuito), `z-ai/glm-5.2` (NIM, gratuito), `claude-haiku-4-5`, `gemini-2.5-flash`
+- **Custo**: Baixo/zero (NIM é gratuito nesta conta)
 - **Quando usar**: 
   - Tasks simples (< 30% complexidade)
-  - **Kimi (Moonshot)**: Delegação excelente para análise de longos logs, extração de relatórios de mercado densos e leitura de PDFs gigantescos devido ao seu custo-benefício em long-context window.
+  - Delegação sem julgamento: resumo de logs, extração/normalização de dados, boilerplate, tradução, rascunho de copy.
   - Edições únicas em arquivos e formatações pesadas de conteúdo.
 
 ### Tier 3 — Modelo Pesado
@@ -62,17 +62,20 @@ Tier 3 (Sonnet/Opus/Pro)
 
 ## Delegação Autônoma (NVIDIA NIM — gratuito)
 
-O primário delega subtarefas sem julgamento via CLI (`insight-assistant/scripts/nvidia_cli.py`). Chave em `insight-assistant/.env` (gitignored); atalhos no terminal: `glm`/`kimi`/`deepseek`.
+O primário delega subtarefas sem julgamento via CLI (`insight-assistant/scripts/nvidia_cli.py`). Chave em `insight-assistant/.env` (gitignored).
 
 ```
-python scripts/nvidia_cli.py --model glm -n 512 "resuma este log em 5 bullets: ..."
+python scripts/nvidia_cli.py --model flash -n 512 "resuma este log em 5 bullets: ..."
 ```
+
+**Validado em produção 2026-07-12 (mesma cadeia do NimService):**
 
 | Alias | Modelo NIM | Latência | Papel |
 |-------|-----------|----------|-------|
-| `glm` | `z-ai/glm-5.1` | ~3s | **Workhorse padrão** — subtarefa rápida |
-| `kimi` | `moonshotai/kimi-k2.6` | ~4s | Alternativa; **temp ≤0.2** (degenera em temp alta) |
-| `deepseek` | `deepseek-ai/deepseek-v4-pro` | ~90s | Só long-context / código pesado (lento) |
+| `flash` | `deepseek-v4-flash` | ~3s | **Workhorse padrão** — subtarefa rápida. Primeira escolha. |
+| `glm` | `z-ai/glm-5.2` | ~3-25s | Segunda escolha; resposta limpa (glm-5.1 morreu: HTTP 410) |
+| `deepseek` | `deepseek-ai/deepseek-v4-pro` | ~18-90s | Só long-context / código pesado (lento) |
+| ~~`kimi`~~ / ~~`nemotron-n`~~ | — | — | **404 sem entitlement nesta conta. NÃO usar.** |
 
 - **Delegar**: resumir, extrair, classificar, boilerplate, rascunho de copy, traduzir, explicar.
 - **Não delegar**: arquitetura, segurança, refactor multi-arquivo, edição de código de produção, decisões → ficam no primário.

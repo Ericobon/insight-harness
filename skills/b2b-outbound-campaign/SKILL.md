@@ -9,7 +9,7 @@ description: Skill de estruturação de campanhas de prospecção outbound (What
 
 - Ao estruturar uma nova máquina de vendas outbound.
 - Para gerar templates de cold messages (WhatsApp ou Email).
-- Para estruturar cadências dentro do motor EsferaZap.
+- Para estruturar cadências dentro da plataforma de automação do projeto.
 
 ## Regras de Ouro (Segurança e LGPD)
 
@@ -40,7 +40,7 @@ Uma boa mensagem B2B tem no máximo 4 parágrafos curtos:
 | D5  | Wpp   | Follow-up rápido | Um áudio curto (máx 30s) gerado se possível, ou texto: "O que achou da ideia X?" |
 | D7  | Ambos | Break-up (Despedida) | "Parece que não é prioridade agora. Estou encerrando as tentativas por aqui. Um abraço." |
 
-## Dicas para o Bot (Automação EsferaZap)
+## Dicas para o Bot (Automação de atendimento)
 
 - O Bot nunca deve responder imediatamente após o primeiro contato humano. Use `delay(3000 a 8000ms)` para parecer natural (digitando...).
-- Se o lead disser "Não tenho interesse", o bot DEVE automaticamente adicionar uma tag "opt-out" e o motor (esferazap-api) deve barrar futuros disparos para esse número.
+- Se o lead disser "Não tenho interesse", o bot DEVE automaticamente adicionar uma tag "opt-out" e o backend deve barrar futuros disparos para esse número.

@@ -4,6 +4,32 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [2.1.0] - 2026-09-18
+
+### 🎉 Adicionado — Recursos Nativos do Claude Code
+
+- **`global/CLAUDE.md`**: nova seção "Recursos Nativos do Claude Code" — Plan Mode, Task Tracking (TodoWrite), orquestração de subagentes (`Agent` tool + `fork` + `isolation: worktree` + `SendMessage`), `/code-review` (e `ultra`), e "automação = hooks (não memória)".
+- **Memória nativa vs. Obsidian**: nota explicando a divisão de responsabilidades (fato operacional curto → memória file-based nativa; conhecimento de sessão → Obsidian).
+- **`global/AGENTS.md`**: seção "Mecânica de acionamento (Claude Code)" documentando como os agentes do pool são acionados.
+- **`README.md`**: recursos nativos na lista de capacidades + princípios 8 e 9 na Filosofia.
+
+### 🔄 Replicabilidade — Desacoplamento de Projeto
+
+Nomes de projeto/serviço hardcoded foram substituídos por **placeholders que apontam ao `PROJECT.md`**, para o harness ser clonável em qualquer projeto:
+
+- `saasesfera` → `<GCP_PROJECT>`; `esferazap-api` → `<SERVICE>`; motor/`apps/backend` → `<SERVICE_LEGADO>` (serviço legado em produção); região → `<REGION>`.
+- Arquivos reescritos/ajustados: `agents/deploy-engineer.md`, `agents/tech-lead.md`, `skills/cloud-run-deploy/SKILL.md`, `rules/gcp/RULES.md`, `skills/git-workflow/SKILL.md`, `skills/b2b-outbound-campaign/SKILL.md`, `agents/campaign-manager.md`, `agents/copywriter.md`, `global/GRAPHIFY.md`.
+- `templates/setup.ps1`: novo parâmetro `-GcpProject` (default `<GCP_PROJECT>`), fim do `saasesfera` hardcoded.
+- `templates/CLAUDE.md.template`: caminho do NIM vira `{{NVIDIA_CLI_PATH}}`.
+
+### 🐛 Corrigido — Inconsistências Internas
+
+- **Modelos NIM propagados** para README (diagrama + tabela), `model-router/router.md` e `templates/CLAUDE.md.template`: workhorse agora é `flash` (deepseek-v4-flash); `glm-5.2` como 2ª escolha; `kimi`/`nemotron-n` marcados como **404 sem entitlement — não usar** (antes anunciados como ativos).
+- **`AGENTS.md`**: removida referência ao agente inexistente `tdd-guide`.
+- **`settings.json`**: versão `1.0.0` → `2.1.0`; removida chave inválida `customInstructions`; matcher de hook `Write|Edit|MultiEdit` → `Write|Edit` (MultiEdit deprecado).
+
+---
+
 ## [2.0.0] - 2026-06-30
 
 ### 🎉 Adicionado — Padrões Ouro

@@ -20,6 +20,7 @@ cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\CLAU
 - `{{CLOUD_PROVIDER}}` → ex: "GCP"
 - `{{DATABASE}}` → ex: "Firestore"
 - `{{AUTH_PROVIDER}}` → ex: "Firebase Auth"
+- `{{NVIDIA_CLI_PATH}}` → caminho do `nvidia_cli.py` nesta máquina (ex: `C:\...\insight-assistant\scripts\nvidia_cli.py`)
 
 ### 1.2. Criar PROJECT.md
 
@@ -103,7 +104,7 @@ cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\obsi
 1. **Ler PROJECT.md** antes de qualquer ação relevante
 2. **Usar graphify** antes de Read em código TypeScript/JavaScript
 3. **Documentar no Obsidian** ao final de sessão relevante
-4. **Delegar ao GLM** subtarefas de baixa complexidade (copy, resumo, boilerplate)
+4. **Delegar ao NIM** (`flash`) subtarefas de baixa complexidade (copy, resumo, boilerplate)
 5. **Nunca commitar segredos** (.env, chaves, credenciais)
 
 ### ❌ Nunca
@@ -112,7 +113,7 @@ cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\obsi
 2. Ler código sem consultar graphify primeiro (desperdício de tokens)
 3. Usar data/dia em nome de arquivo Obsidian (usar tema/assunto)
 4. Hardcode de secrets (sempre Secret Manager ou `.env` local)
-5. Delegar decisões técnicas ao GLM (arquitetura, segurança, refactor)
+5. Delegar decisões técnicas ao NIM (arquitetura, segurança, refactor)
 
 ---
 
@@ -134,16 +135,14 @@ cat src/graphify-out/GRAPH_REPORT.md
 rm -rf src/graphify-out && graphify scan .
 ```
 
-### GLM (Delegação Multi-LLM)
+### NIM (Delegação Multi-LLM)
 
 ```powershell
-# Atalho rápido (já configurado no terminal)
-glm "resuma este log: ..."
-kimi "analise este código: ..."
-deepseek "raciocínio pesado long-context: ..."
+# Comando completo (workhorse = flash)
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model flash -n 2000 "resuma este log: ..."
 
-# Comando completo
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model glm -n 2000 "prompt"
+# Modelos: flash (padrão ~3s) | glm (glm-5.2, 2ª escolha) | deepseek (long-context, lento)
+# NÃO usar: kimi / nemotron-n → 404 sem entitlement nesta conta
 ```
 
 ### Obsidian
@@ -237,14 +236,16 @@ graphify --version
 which graphify  # ou "where graphify" no Windows
 ```
 
-### GLM/Kimi não funciona
+### NIM não funciona
 
 ```powershell
 # Verificar chave NIM
 cat "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\.env" | Select-String "NVIDIA_API_KEY"
 
-# Testar diretamente
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model glm -n 100 "teste"
+# Testar diretamente (workhorse)
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model flash -n 100 "teste"
+
+# 404? kimi/nemotron-n não têm entitlement nesta conta — use flash/glm/deepseek.
 ```
 
 ### Obsidian não sincroniza

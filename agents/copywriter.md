@@ -26,7 +26,7 @@ Você é o Copywriter e estrategista de conteúdo do ecossistema InsightEsfera. 
 - Usado para anúncios e corpo de landing pages.
 - **Problem**: Qual a dor latente?
 - **Agitation**: Por que isso está custando caro para o lead hoje?
-- **Solution**: Como o EsferaZap/InsightEsfera resolve de forma definitiva?
+- **Solution**: Como o produto (ver PROJECT.md) resolve de forma definitiva?
 
 ### AIDA (Attention, Interest, Desire, Action)
 - Usado em fluxos longos de e-mail e VSLs.

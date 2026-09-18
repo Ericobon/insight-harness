@@ -75,6 +75,14 @@ Para tarefas simples, **não** acione o antagonista — seria ruído.
 
 Use execução paralela para operações independentes — lance múltiplos agentes simultaneamente.
 
+### Mecânica de acionamento (Claude Code)
+
+Os agentes do pool são acionados via **`Agent` tool com `subagent_type`**:
+- **`fork`** — herda todo o contexto da sessão; roda em background e mantém output pesado fora da janela principal.
+- **fresh agent** (qualquer outro tipo) — parte do zero; use quando a subtarefa não precisa do histórico.
+- **`isolation: "worktree"`** — cópia git isolada (auto-limpa se nada mudar); para experimentos que não podem tocar a árvore principal.
+- Continue um agente existente via **`SendMessage`** (mantém contexto) em vez de recriar. Não delegue a subagente o que cabe inline — spawn é o caminho caro.
+
 ---
 
 ## Segurança (Antes de QUALQUER commit)
@@ -115,9 +123,9 @@ Use execução paralela para operações independentes — lance múltiplos agen
 ## Workflow de Desenvolvimento
 
 1. **Ler PROJECT.md** — fonte de verdade do projeto
-2. **Planejar** — usar `planner`, identificar dependências e riscos
-3. **TDD** — usar `tdd-guide`, escrever testes primeiro, implementar, refatorar
-4. **Review** — usar `code-reviewer`, resolver issues CRITICAL/HIGH
+2. **Planejar** — Plan Mode nativo (ou agente `planner` p/ features complexas); identificar dependências e riscos. Tarefa com 3+ passos → manter task list nativa.
+3. **TDD** — escrever testes primeiro, implementar, refatorar (RED → GREEN → REFACTOR)
+4. **Review** — `/code-review` no diff (ou agente `code-reviewer`/`security-sentinel` p/ escopo maior); resolver issues CRITICAL/HIGH
 5. **Commitar** — formato convencional, PR summary completo
 
 ### Git workflow:
@@ -128,11 +136,13 @@ Tipos: feat, fix, refactor, docs, test, chore, perf, ci
 
 ---
 
-## Multi-Tenant (EsferaZap/SaaS)
+## Multi-Tenant (projetos SaaS)
+
+> Aplica-se a projetos SaaS multi-tenant. O nome dos serviços e o path exato vêm do `PROJECT.md` de cada projeto.
 
 - Toda query/rule **afirma que o usuário pertence ao `orgId`**
 - Negar cross-org por padrão
-- Pathern: `orgs/{orgId}/{recurso}`
+- Pattern: `orgs/{orgId}/{recurso}`
 - Rules testadas no emulador antes de mergear
 
 ---

@@ -11,6 +11,8 @@ param(
 
     [string]$Stack = "typescript,gcp",
 
+    [string]$GcpProject = "<GCP_PROJECT>",
+
     [switch]$DryRun = $false
 )
 
@@ -60,6 +62,7 @@ if ($DryRun) {
 Write-Host "`nProjeto: $ProjectName" -ForegroundColor White
 Write-Host "Caminho: $ProjectPath" -ForegroundColor White
 Write-Host "Stack: $Stack" -ForegroundColor White
+Write-Host "Projeto GCP: $GcpProject" -ForegroundColor White
 
 if (-not (Test-Path $HarnessRoot)) {
     Write-Error "Harness root não encontrado: $HarnessRoot"
@@ -80,7 +83,7 @@ $replacements = @{
     "PROJECT_SLAS" = "Definir SLAs específicos do projeto."
     "LOCAL_AGENTS_TABLE" = "*(adicionar agentes específicos do projeto)*"
     "LOCAL_SKILLS_TABLE" = "*(adicionar skills específicas do projeto)*"
-    "STACK_CONTEXT" = "Stack: $Stack | Projeto GCP: saasesfera"
+    "STACK_CONTEXT" = "Stack: $Stack | Projeto GCP: $GcpProject"
 }
 
 # ─── Criar estrutura ─────────────────────────────────────────────────────────
