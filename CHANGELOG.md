@@ -19,8 +19,10 @@ Nomes de projeto/serviço hardcoded foram substituídos por **placeholders que a
 
 - `saasesfera` → `<GCP_PROJECT>`; `esferazap-api` → `<SERVICE>`; motor/`apps/backend` → `<SERVICE_LEGADO>` (serviço legado em produção); região → `<REGION>`.
 - Arquivos reescritos/ajustados: `agents/deploy-engineer.md`, `agents/tech-lead.md`, `skills/cloud-run-deploy/SKILL.md`, `rules/gcp/RULES.md`, `skills/git-workflow/SKILL.md`, `skills/b2b-outbound-campaign/SKILL.md`, `agents/campaign-manager.md`, `agents/copywriter.md`, `global/GRAPHIFY.md`.
-- `templates/setup.ps1`: novo parâmetro `-GcpProject` (default `<GCP_PROJECT>`), fim do `saasesfera` hardcoded.
+- `templates/setup.ps1`: novo parâmetro `-GcpProject` (default `<GCP_PROJECT>`), fim do `saasesfera` hardcoded; preenche `GCP_PROJECT`/`REGION`/`SERVICE`/`SERVICE_LEGADO`.
 - `templates/CLAUDE.md.template`: caminho do NIM vira `{{NVIDIA_CLI_PATH}}`.
+- **`templates/project-PROJECT.md`: nova seção "Infra & Deploy Targets"** — a gaveta canônica onde os placeholders resolvem seus valores (projeto GCP, região, serviços e qual é o legado protegido).
+- **`global/CLAUDE.md`: ordem de resolução de placeholders** documentada (PROJECT.md → inspeção do repo → perguntar), com regra dura: valor de negócio (`<SERVICE_LEGADO>`) não se auto-descobre — perguntar antes de deploy se não estiver no PROJECT.md.
 
 ### 🐛 Corrigido — Inconsistências Internas
 

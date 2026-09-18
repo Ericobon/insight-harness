@@ -12,6 +12,13 @@
 - SEMPRE prefira editar um arquivo existente a criar um novo.
 - NUNCA crie documentação (*.md / README) proativamente, a menos que explicitamente solicitado.
 - SEMPRE leia o `PROJECT.md` do projeto antes de qualquer ação relevante — é a fonte de verdade.
+
+> **Placeholders do harness resolvem contra o PROJECT.md.** Arquivos reutilizáveis (agents/, skills/, rules/) usam placeholders — `<GCP_PROJECT>`, `<SERVICE>`, `<SERVICE_LEGADO>`, `<REGION>` — em vez de nomes fixos de projeto. Ordem para resolvê-los:
+> 1. **`PROJECT.md` → seção "Infra & Deploy Targets"** (fonte canônica).
+> 2. **Inspeção do repo** (fallback só p/ valores técnicos): `gcloud config get-value project`, `firebase use`, workspaces do `package.json`, `cloudbuild.yaml`.
+> 3. **Perguntar ao usuário** (último recurso).
+>
+> **Regra dura:** valor de *negócio* — em especial qual serviço fatura e **não pode ser tocado** (`<SERVICE_LEGADO>`) — **não se auto-descobre**. Se não estiver declarado no `PROJECT.md`, **pergunte antes de qualquer deploy** em vez de assumir. Nunca deploye/altere um serviço cuja criticidade você não confirmou.
 - NUNCA comite segredos, credenciais, .env files ou chaves de API.
 - SEMPRE leia um arquivo antes de editá-lo.
 - Quando houver dúvida sobre escopo, pergunte — não assuma.

@@ -33,6 +33,23 @@
 
 {{SERVICES_LIST}}
 
+## Infra & Deploy Targets
+
+> **Fonte canônica** dos valores que o harness referencia como placeholders
+> (`<GCP_PROJECT>`, `<SERVICE>`, `<SERVICE_LEGADO>`, `<REGION>`). Sem esta tabela
+> preenchida, os agentes de deploy/tech-lead não têm como resolver os placeholders
+> com segurança — especialmente qual serviço **não pode ser tocado**.
+
+- **Projeto GCP** (`<GCP_PROJECT>`): {{GCP_PROJECT}}
+- **Região** (`<REGION>`): {{REGION}}
+
+| Serviço (`<SERVICE>`) | Papel | Criticidade | Pode deployar sem aprovação? |
+|---|---|---|---|
+| _{{SERVICE}}_ | serviço-alvo do trabalho | 🟡 ALTA | sim |
+| _{{SERVICE_LEGADO}}_ | legado em produção (**fatura**) | 🔴 CRÍTICO | **NÃO** — só com aprovação explícita |
+
+> Se o projeto **não** tem serviço legado protegido, remova a última linha e diga isso explicitamente ("sem serviço legado — nada congelado").
+
 ## Decisões Importantes (ADRs)
 
 | # | Decisão | Motivo |
