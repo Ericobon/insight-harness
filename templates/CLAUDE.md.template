@@ -2,16 +2,18 @@
 
 ## ⚡ Economia de Tokens — Ler Primeiro!
 
-**SEMPRE usar `graphify` antes de ler arquivos** → economia de 77-99% de tokens.
+**SEMPRE usar `graphify` antes de ler arquivos** → economia escala com o tamanho do codebase
+(rode `graphify benchmark` pro número real; projeto pequeno ~2-3x, projeto grande 90%+).
 
 ```bash
+# Setup: pip install graphifyy ; graphify update src   (AST puro, sem LLM)
 # Antes de Read, perguntar:
 cd {{PROJECT_PATH}}/src && graphify explain "Componente"
 # Se info suficiente → usar diretamente
 # Se precisar mais → ENTÃO Read
 ```
 
-**Graphs disponíveis**: [listar após primeiro `graphify scan`]
+**Graphs disponíveis**: [listar após primeiro `graphify update src`]
 **Docs**: `@insight-harness/global/GRAPHIFY.md`
 
 ---

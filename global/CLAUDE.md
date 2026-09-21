@@ -23,23 +23,25 @@
 - SEMPRE leia um arquivo antes de editá-lo.
 - Quando houver dúvida sobre escopo, pergunte — não assuma.
 
-### ⚡ Economia de Tokens (Graphify) — OBRIGATÓRIO
+### ⚡ Economia de Tokens (Graphify) — RECOMENDADO (quando compensa)
 
-**SEMPRE usar `graphify` como PRIMEIRA ferramenta de busca de contexto** — antes de Read,
-antes de Grep exploratório, antes de abrir arquivos TypeScript/JavaScript → economia de 77-99% de tokens.
+**Use `graphify` para busca estrutural de contexto** — mapear arquitetura, impact analysis antes
+de refactor, descobrir quem usa/é afetado por algo, explorar codebase desconhecida. **Não é
+obrigatório em toda tarefa**: o ganho medido é ~2.5-2.8x nos projetos foco (não os "90%+" que só
+aparecem em codebase de 500+ nós). Vale mais em **exploração ampla / codebase grande / refactor**;
+para editar um arquivo já conhecido, Read direto. Tool real: CLI Python `graphifyy`
+(`pip install graphifyy`) — NÃO npm; `graphify scan` não existe.
 
 ```bash
-# Antes de Read, perguntar:
-cd <projeto>/src && graphify explain "<Componente>"
-# Se info suficiente → usar diretamente
-# Se precisar mais → ENTÃO Read
-# Impact analysis antes de mexer: graphify path "A" "B"
+# Setup (uma vez por projeto): graphify update src   (AST puro, sem LLM, ~1s; extrai TS/JS E Python)
+# Explorar antes de Read:  cd <projeto>/src && graphify explain "<Componente>"
+# Impact analysis:         graphify path "A" "B"  |  graphify affected "X"
+# Economia real no projeto: graphify benchmark
 ```
 
-**Indexação automática (não esperar o usuário pedir)**: sempre que a sessão criar/remover
-serviços, rotas, componentes ou mudar imports de forma relevante, **re-indexar o graph**
-(`/graphify` no diretório do projeto) antes de fechar a sessão — graph desatualizado é
-pior que não ter graph. Assuntos/áreas novas do monorepo ainda sem graph → indexar na hora.
+**Re-indexar quando usar**: se o graph existe e a sessão mudou estrutura relevante (novos
+serviços/rotas/componentes/imports), rode `graphify update src` antes de fechar — graph
+desatualizado engana. Não gerar graph proativamente em projeto que não vai consultá-lo.
 
 **Documentação completa**: `@GRAPHIFY.md`
 

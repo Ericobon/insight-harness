@@ -48,12 +48,11 @@ cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\CLAU
 ### 1.3. Setup do Graphify (Projetos TypeScript/JavaScript)
 
 ```bash
-# Instalar globalmente (primeira vez)
-npm install -g @esferazap/graphify
+# Instalar (primeira vez) — pacote PyPI "graphifyy" (dois "y"); expõe o comando `graphify`
+pip install graphifyy
 
-# No projeto
-cd src
-graphify scan .
+# No projeto (AST puro, sem LLM, ~1s)
+graphify update src
 
 # Adicionar ao .gitignore
 echo "**/graphify-out/" >> .gitignore
@@ -132,7 +131,7 @@ graphify path "ComponenteA" "ComponenteB"
 cat src/graphify-out/GRAPH_REPORT.md
 
 # Regenerar graph (após mudanças grandes)
-rm -rf src/graphify-out && graphify scan .
+graphify update src          # incremental; use --force se um refactor deletou código
 ```
 
 ### NIM (Delegação Multi-LLM)
@@ -162,7 +161,7 @@ notepad "C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\Projects\{{P
 # CLAUDE.md — EsferaZap
 
 ## ⚡ Economia de Tokens
-**SEMPRE usar `graphify` antes de ler arquivos** → economia de 77-99% de tokens.
+**SEMPRE usar `graphify` antes de ler arquivos** → economia de tokens que escala com o codebase (~2-3x pequeno, 90%+ grande; `graphify benchmark` dá o real).
 
 \`\`\`bash
 cd apps/esferazap-api/src && graphify explain "LeadService"
@@ -225,9 +224,8 @@ Garantir isolamento org-scoped em todas as queries e rules Firestore.
 ### Graphify não funciona
 
 ```bash
-# Reinstalar
-npm uninstall -g @esferazap/graphify
-npm install -g @esferazap/graphify
+# Reinstalar (pacote PyPI é "graphifyy", com dois "y")
+pip install --force-reinstall graphifyy
 
 # Verificar instalação
 graphify --version
@@ -267,4 +265,4 @@ python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\
 ---
 
 **Tempo total de setup**: ~5 minutos para projeto novo.
-**ROI**: economia de 77-99% de tokens (graphify) + knowledge base persistente (Obsidian).
+**ROI**: economia de tokens que escala com o codebase (graphify) + knowledge base persistente (Obsidian).

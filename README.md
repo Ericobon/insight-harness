@@ -12,7 +12,7 @@ Um harness é a "constituição" que governa como agentes de IA (Claude, Gemini,
 - **Hooks automáticos** — guardrails que interceptam operações perigosas
 - **Pool multi-LLM** — roteamento inteligente entre modelos por complexidade
 - **Módulo de design** — sistema de design visual ativável por projeto
-- **Graphify (economia de tokens)** — uso obrigatório de graphs antes de Read (economia 77-99%)
+- **Graphify (economia de tokens)** — uso obrigatório de graphs antes de Read (economia escala com o codebase: ~2-3x pequeno, 90%+ grande)
 - **Obsidian (knowledge management)** — documentação persistente entre sessões
 - **Recursos nativos do Claude Code** — Plan Mode, memória file-based, task tracking, orquestração de subagentes (`Agent`/fork/worktree) e `/code-review`
 
@@ -53,7 +53,7 @@ graph TD
 
     %% 3. Ferramentas Integradas
     subgraph Ferramentas["Otimização & Guardrails"]
-        GF["Graphify CLI<br>(Análise AST - Economia 77-99% Tokens)"]
+        GF["Graphify CLI<br>(Análise AST - Economia escala c/ tamanho)"]
         DC["Damage Control Guard<br>(Prevenção contra Perda de Dados)"]
         OB["Obsidian Vault<br>(Knowledge Management Persistente)"]
         DS["Módulo de Design<br>(Craft & Design Systems)"]
@@ -128,8 +128,8 @@ Ver **[QUICKSTART.md](./QUICKSTART.md)** para guia completo.
 # 1. Copiar template
 cp insight-harness/templates/CLAUDE.md.template ./CLAUDE.md
 
-# 2. Setup Graphify (projetos TypeScript/JS)
-cd src && graphify scan .
+# 2. Setup Graphify (projetos TypeScript/JS) — pip install graphifyy
+graphify update src
 
 # 3. Criar pasta Obsidian
 mkdir "C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\Projects\{{PROJECT_NAME}}"
@@ -211,7 +211,8 @@ cd apps/<projeto>/src
 graphify explain "ComponenteOuServiço"
 ```
 
-**Resultado**: economia de **77-99% de tokens** (medido em 6 testes práticos).
+**Resultado**: economia de tokens que **escala com o tamanho do codebase** — ~2-3x em projeto
+pequeno (medido: `app` deu 2.8x), 90%+ em codebase grande. Rode `graphify benchmark` pro número real.
 
 - ✅ Entender o que um componente faz
 - ✅ Ver quem usa uma função (impact analysis)
@@ -244,7 +245,7 @@ graphify explain "ComponenteOuServiço"
 3. **Projeto > Global** — Regras locais sempre vencem regras globais quando há conflito.
 4. **PROJECT.md como bíblia** — Fonte de verdade de cada projeto, nunca substituída pelo agente.
 5. **Segredos nunca no repo** — Sem hardcoded keys, sempre Secret Manager / `.env` local.
-6. **Graphify sempre primeiro** — Ler código só depois de consultar o graph (economia 77-99%).
+6. **Graphify sempre primeiro** — Ler código só depois de consultar o graph (economia escala com o codebase).
 7. **Obsidian para sessões relevantes** — Knowledge base persistente entre sessões.
 8. **Nativo antes de improviso** — Plan Mode, task tracking, subagentes e `/code-review` são recursos nativos do Claude Code; use-os em vez de improvisar com Bash/arquivos soltos.
 9. **Delegar o braçal** — Subtarefa sem julgamento (resumo, extração, boilerplate, tradução) vai para o pool NIM gratuito; o primário guarda o julgamento.

@@ -1,8 +1,11 @@
-# Graphify — Economia de Tokens (Padrão Ouro)
+# Graphify — Busca Estrutural de Contexto
 
-## ⚡ Regra Obrigatória
+## ⚡ Quando usar (RECOMENDADO, não obrigatório)
 
-**SEMPRE usar `graphify` ANTES de ler arquivos TypeScript/JavaScript** → economia de 77-99% de tokens.
+**Use `graphify` para busca estrutural** — arquitetura, impact analysis, quem usa/afeta X,
+explorar codebase desconhecida. **Não é obrigatório antes de todo Read**: o ganho medido é
+~2.5-2.8x nos projetos foco (os "90%+" só aparecem em codebase de 500+ nós — ver seção de
+economia). Extrai **TS/JS E Python**. Confirme o ganho real com `graphify benchmark`.
 
 ## Workflow Padrão
 
@@ -11,7 +14,7 @@
 cd <diretório-do-projeto>/src
 graphify explain "<ComponenteOuArquivo>"
 
-# 2. Se info suficiente → usar diretamente (economia de 77-99% tokens)
+# 2. Se info suficiente → usar diretamente (economia escala com o codebase)
 # 3. Se precisar de mais detalhes → ENTÃO usar Read no arquivo específico
 ```
 
@@ -32,18 +35,23 @@ graphify explain "<ComponenteOuArquivo>"
 
 ## Setup (Uma Vez por Projeto)
 
+> **Atenção — tool real:** é um CLI **Python** (`graphifyy` no PyPI, binário `graphify`, v0.9.2),
+> **não** o pacote npm `@esferazap/graphify` da versão antiga desta doc. `graphify scan` NÃO existe.
+
 ```bash
-# Instalar globalmente (primeira vez)
-npm install -g @esferazap/graphify
+# Instalar (primeira vez) — pacote PyPI chama-se "graphifyy" (dois "y"); expõe o comando `graphify`
+pip install graphifyy
 
-# No projeto TypeScript/JavaScript:
-cd apps/<projeto>/src
-graphify scan .
+# No projeto TypeScript/JavaScript, gerar o graph:
+cd apps/<projeto>
+graphify update src        # AST puro, SEM LLM, ~1s — primeira escolha, custo zero
+# ou:
+graphify extract src       # AST + extração semântica via LLM (precisa API key: GEMINI/OPENAI/etc)
 
-# Gera pasta graphify-out/ com:
+# Gera <path>/graphify-out/ com:
 # - graph.json (graph completo)
-# - GRAPH_REPORT.md (métricas, god nodes, cycles)
-# - communities.json (clusters semânticos)
+# - GRAPH_REPORT.md (god nodes, surprising connections, communities)
+# - graph.html (visualização)
 ```
 
 **Adicionar ao `.gitignore`:**
@@ -94,7 +102,15 @@ cat <projeto>/src/graphify-out/GRAPH_REPORT.md
 - Communities (clusters semânticos)
 - Métricas gerais (nodes, edges, centralidade)
 
-## Economia de Tokens (Comprovado)
+## Economia de Tokens (a economia ESCALA com o tamanho do codebase)
+
+> **Realidade medida (`graphify benchmark`):** o ganho depende do tamanho do projeto.
+> Em codebase **pequeno** (`app`, 7 arquivos / 40 nós) o benchmark real deu **~2.8x** de
+> redução — NÃO os 90%+ abaixo. Aqueles números são de codebases **grandes** (500+ nós,
+> tipo EsferaZap). Regra prática: **quanto maior o projeto, maior a economia.** Rode
+> `graphify benchmark` no próprio projeto pra ter o número real antes de prometer economia.
+
+Referência em codebase grande (EsferaZap, ilustrativo — não extrapolar para projeto pequeno):
 
 | Teste | Tarefa | Tokens s/ Graphify | Tokens c/ Graphify | Economia |
 |-------|--------|-------------------|-------------------|----------|
@@ -105,36 +121,37 @@ cat <projeto>/src/graphify-out/GRAPH_REPORT.md
 | 5 | Import cycle | 6.000 | 220 | **96%** |
 | 6 | Communities | 9.000 | 400 | **96%** |
 
-**Mediana: 94% de economia** em 6 testes práticos.
-
 ## Integração com Claude Code
 
-### Built-in: `/graphify-query`
+### Automática: `graphify claude install` (recomendado)
 
-Claude Code já tem comando nativo (usa graph.json se existir):
-
-```
-/graphify-query "quem usa AuthService?"
-```
-
-**Usar `/graphify-query` para:**
-- Validar imports/exports antes de refactor
-- Descobrir dependências ocultas
-- Confirmar que um componente pode ser removido
-
-### CLI `graphify` (mais poderoso)
-
-Usar via Bash para análise mais profunda:
+O tool wira a integração sozinho — não precisa manter à mão:
 
 ```bash
-graphify explain "..."
-graphify path "A" "B"
+cd apps/<projeto>
+graphify claude install     # escreve a seção graphify no CLAUDE.md do projeto + hook PreToolUse
+graphify claude uninstall   # reverte
+```
+
+O hook `PreToolUse` intercepta e sugere consultar o graph antes de ler arquivos.
+Há também um **servidor MCP** (`graphify-mcp`, instalado junto) se preferir expor o
+graph via MCP em vez de hook.
+
+### CLI `graphify` (consulta manual via Bash)
+
+```bash
+cd apps/<projeto>/src            # onde está graphify-out/
+graphify explain "AuthService"   # o que é + vizinhos
+graphify path "A" "B"            # caminho mais curto (impact analysis)
+graphify affected "AuthService"  # quem é impactado por mudar X (traversal reverso)
+graphify query "quem usa AuthService?"  # BFS com orçamento de tokens
+graphify benchmark               # economia real de tokens neste projeto
 cat graphify-out/GRAPH_REPORT.md
 ```
 
 ## Projetos com Graphify — exemplo de registro (EsferaZap)
 
-> Ilustrativo. Cada projeto lista aqui os próprios graphs após o primeiro `graphify scan`.
+> Ilustrativo. Cada projeto lista aqui os próprios graphs após o primeiro `graphify update src`.
 
 | Projeto | Nodes | Path Graph |
 |---------|-------|------------|
@@ -150,7 +167,7 @@ Adicionar ao `CLAUDE.md` de qualquer projeto TypeScript:
 ```markdown
 ## ⚡ Economia de Tokens — Ler Primeiro!
 
-**SEMPRE usar `graphify` antes de ler arquivos** → economia de 77-99% de tokens.
+**SEMPRE usar `graphify` antes de ler arquivos** → economia de tokens que escala com o codebase (`graphify benchmark` dá o número real).
 
 \`\`\`bash
 # Antes de Read, perguntar:
@@ -172,11 +189,14 @@ cd apps/<projeto>/src && graphify explain "<Componente>"
 
 **Como:**
 ```bash
-cd apps/<projeto>/src
-rm -rf graphify-out
-graphify scan .
+cd apps/<projeto>
+graphify update src          # incremental, AST puro, sem LLM — reindexação normal
+# graphify update src --force # só se um refactor DELETOU código (rebuild pode ter menos nós)
 ```
+
+Alternativa hands-off: `graphify watch src` observa a pasta e reconstrói a cada mudança.
 
 ---
 
-**Fonte de verdade**: `docs/graphify-summary.md`, `docs/graphify-tool-setup.md`, `docs/graphify-test-results.md` (no EsferaZap)
+**Fonte de verdade real**: o próprio `graphify --help` (o CLI Python `graphifyy` v0.9.2).
+As antigas refs a `docs/graphify-*.md` do EsferaZap descreviam a versão npm e estão obsoletas.
