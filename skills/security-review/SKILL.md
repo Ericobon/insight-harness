@@ -35,6 +35,18 @@ grep "\.env" .gitignore || echo "WARN: .env pode não estar no .gitignore"
 //   && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.orgId == orgId;
 ```
 
+> ⚠️ **GOTCHA de semântica de rules (custou um vazamento em prod, 2026-09-21):**
+> no Firestore os `allow` de regras que casam o mesmo path são unidos por **OR** — um
+> `deny` (`if false`) NUNCA sobrepõe um `allow` de outra regra que também casa. Um
+> `match /orgs/{orgId}/{document=**} { allow read: if isMember() }` concede leitura a
+> **qualquer subdoc**, e um `match /orgs/{orgId}/credentials/{d} { allow read: if false }`
+> irmão é **decorativo** — o wildcard vence. Não dá pra "subtrair" acesso.
+> **Regra prática:** segredo/token/PII sensível (accessToken OAuth, PIN, chave) **NÃO**
+> pode viver sob uma subárvore com wildcard de leitura por membro. Guarde em coleção
+> top-level com `if false` (ou Secret Manager) e leia server-side via Admin SDK.
+> Ao auditar: para cada doc com campo sensível, cheque se algum wildcard ancestral
+> concede read. Teste no emulador com um membro de baixo privilégio (não só cross-org).
+
 ### 3. Scan de XSS (Frontend)
 
 ```bash
@@ -65,7 +77,8 @@ Verificar que todas as APIs têm:
 ### Multi-tenancy
 - [ ] Toda query valida orgId
 - [ ] Cross-org impossível via Firestore rules
-- [ ] Rules testadas no emulador
+- [ ] Rules testadas no emulador (com membro de baixo privilégio, não só cross-org)
+- [ ] Nenhum segredo/token/PII sob wildcard de leitura por membro (ver gotcha acima)
 
 ### API
 - [ ] Inputs validados com schema

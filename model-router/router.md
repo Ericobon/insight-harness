@@ -83,6 +83,67 @@ python scripts/nvidia_cli.py --model nemotron -n 512 "resuma este log em 5 bulle
 - **Não delegar**: arquitetura, segurança, refactor multi-arquivo, edição de código de produção, decisões → ficam no primário.
 - Defaults do CLI ajustados: não-streaming, `temperature=0.2`, `max_tokens=2048`, timeout 180s.
 
+> ⚠️ **A tabela acima é um snapshot e apodrece em dias** (ex.: `deepseek-v4-flash` morreu
+> ~3 dias depois; modelos aparecem no `/v1/models` mas dão 404 no chat). **NÃO confie nela
+> cegamente** — a fonte de verdade viva é `nvidia_cli.py` (MODELS), mantida pelo guard:
+>
+> ```bash
+> python insight-assistant/scripts/nim_guard.py         # health-check: morto vs cold
+> python insight-assistant/scripts/nim_guard.py --fix    # remapeia mortos (backup .bak)
+> ```
+>
+> **Resiliência automática (implementada 2026-09-21):**
+> - **On-failure**: `nvidia_cli.py` ao tomar 404/410 chama `guard_resolve()` → revalida ao
+>   vivo, confirma invocabilidade por ping (listado ≠ invocável), cruza de família se preciso
+>   (fallback `glm`>`gpt`), remapeia e re-tenta 1x. Sem intervenção humana.
+> - **Proativo**: cron semanal (`run_nim_guard.cmd` no Task Scheduler) roda `--fix`.
+> - Lição: `glm` é o fallback mais limpo; `gpt-oss`/`nemotron` são reasoning e vazam
+>   "thinking" / precisam de mais tokens.
+
+## Avaliação Futura — Modelos "System One" (Jev / TypeSafe AI)
+
+> Status: **NÃO adotado.** Registrado como opção futura para avaliação. Anotado 2026-09-21.
+
+**O que é**: `Jev` (TypeSafe AI, lançado set/2026) é a primeira de uma nova classe de
+"System One models" — não gera texto, retorna **decisões tipadas com confiança calibrada**
+em uma passada paralela (não-autoregressivo). Treinado com RLCD (Reinforcement Learning for
+Calibrated Decisions). Três primitivas: `Choice` (categoria de lista, até 255 opções),
+`Score` (nota contínua contra rubrica) e `Noul` (probabilidade booleana 0-1).
+
+**Números (fontes de terceiros, revalidar antes de usar)**:
+- Latência: ~70-500ms (afirmam 40-200x mais rápido que LLM leve em decisão estruturada).
+- Custo: **input** $0.042/M tokens; **output grátis** → ~$0.0004/decisão. NÃO é 100% grátis.
+- Sem hallucination/JSON quebrado por construção (só retorna valores do schema).
+
+**Onde encaixaria no harness** (camada de pré-triagem, "Tier 0" antes do Tier 2):
+- Roteamento: escolher agente/tier via `Choice` antes de gastar LLM.
+- Human-in-the-loop por threshold: >90% automatiza / 50-90% confirma / <50% escala.
+- Classificação de alto volume: urgência, categoria de ticket, sentimento.
+
+**Onde NÃO usar**:
+- `guard` / damage-control → deve ser determinístico, offline e fail-safe. Nada de
+  classificador probabilístico externo (latência de rede + indisponibilidade) em segurança.
+- Qualquer coisa que exija raciocínio contextual profundo → fica no Tier 3.
+
+### Critérios para os agentes decidirem se vale implementar
+
+Só promover de "opção futura" para PoC se **todos** abaixo forem verdade:
+1. **Existe caso de triagem de alto volume real** no ecossistema (ex: classificar leads,
+   rotear tickets) onde latência < 500ms + confiança calibrada tragam ganho mensurável.
+2. **NIM gratuito não basta** — o `nemotron-lightning` (já em uso, grátis, ~0.7-2.6s) foi
+   testado no mesmo caso e perdeu de forma clara em latência OU em qualidade de calibração.
+   Caso contrário, fica no NIM (grátis > barato).
+3. **API do Jev estável** por ≥ algumas semanas após lançamento (é novíssimo; catálogo/preço
+   podem girar — mesma disciplina de "revalidar AO VIVO" que aplicamos ao NIM).
+4. **Fallback garantido**: sempre com NIM/LLM robusto como rota alternativa se o Jev cair.
+
+**PoC sugerido** (isolado, sem tocar no core): script comparando Jev vs `nemotron-lightning`
+no mesmo conjunto de decisões reais — medir latência, custo e acerto/calibração. Só integrar
+na camada de roteamento se o Jev vencer de forma clara e a API se mostrar estável.
+
+**Fontes**: typesafe.ai/blog/introducing-system-one-models-and-jev ·
+langchain.com/blog/building-a-harness-with-jev · arize.com/blog/typesafe-jev-llm-judge
+
 ## Configuração por Projeto
 
 Copie `config.toml` para `{projeto}/.agents/config.toml` e ajuste:
