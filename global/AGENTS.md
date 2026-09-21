@@ -56,12 +56,27 @@ Consulte `.claude/README.md` do projeto para agentes específicos.
 
 ## Orquestração de Agentes
 
-Use agentes proativamente sem esperar o usuário pedir:
+### Regra: delegar por padrão (não esperar o usuário pedir)
+
+**Sempre que uma tarefa puder ser feita por um agente especializado, delegue — e prefira rodar em paralelo.** Não é "sob demanda": é o padrão. O executor principal orquestra; os agentes fazem o trabalho pesado. Só resolva inline quando a tarefa é trivial ou já está no contexto aberto.
+
+Mapa de acionamento automático (sem esperar pedido):
 - Request de feature complexa → **planner**
 - Código recém escrito/modificado → **code-reviewer**
 - Decisão arquitetural ou refactor multi-arquivo → **tech-lead**
 - Código sensível ou antes de commit → **security-sentinel**
 - Deploy / rollback → **deploy-engineer**
+- Pesquisa de mercado / ICP / concorrência → **market-researcher**
+- Copy de marketing / landing / outbound → **copywriter**
+- Planejar/executar campanha B2B → **campaign-manager**
+
+### Por que delegar = economia de tokens (não é só velocidade)
+
+Cada agente roda com **contexto próprio** e devolve só a conclusão — o output barulhento de ferramentas (greps, reads de arquivos inteiros, logs, builds) **fica fora da janela principal**. Isso é economia de token de primeira ordem, no mesmo espírito do `graphify` (ver GRAPHIFY.md). Regras práticas:
+- Varredura ampla (muitos arquivos/dirs, "onde está X") → **agente de busca** (Explore/general-purpose), não dezenas de reads no thread principal.
+- Frentes independentes → **lance vários agentes numa só mensagem** (execução paralela).
+- Sempre que possível, **graphify ANTES de Read**; **agente ANTES de varredura manual**. Os dois juntos são a espinha de economia de tokens do harness.
+- Não delegue o que cabe inline — spawn frio custa; o ganho vem de tarefas com muito I/O ou muitas frentes.
 
 ### Gatilho do Antagonista (tarefas complexas)
 
