@@ -1,6 +1,9 @@
 ---
 name: security-review
 description: Skill de revisão de segurança completa. Executa checklist de OWASP, LGPD, secrets e multi-tenancy para o ecossistema InsightEsfera.
+metadata:
+  bundle: core
+  tags: "seguranca, owasp, lgpd, secrets, multi-tenant"
 ---
 
 # Security Review Skill

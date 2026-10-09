@@ -1,6 +1,9 @@
 ---
 name: b2b-outbound-campaign
 description: Skill de estruturação de campanhas de prospecção outbound (WhatsApp/Email) para B2B. Focado em evitar banimentos e gerar reuniões.
+metadata:
+  bundle: marketing
+  tags: "outbound, b2b, whatsapp, email, prospeccao"
 ---
 
 # B2B Outbound Campaign Skill

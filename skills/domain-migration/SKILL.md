@@ -1,6 +1,18 @@
+---
+name: domain-migration
+description: Migração completa de domínio ou subdomínio (DNS Porkbun + Firebase Hosting + SSL + atualização de código e redirects 301). Use quando o usuário pedir para migrar, trocar ou configurar domínio customizado, apontar DNS ou provisionar SSL.
+metadata:
+  bundle: gcp-firebase
+  tags: "dominio, dns, firebase-hosting, ssl, porkbun"
+---
+
 # Domain Migration - Skill Unificada
 
 Gerencia migrações de domínio completas (DNS + Firebase Hosting + código).
+
+> **Valores de exemplo.** `saasesfera`, `insightesfera.io`, `esferazap-api` e o caso chat → nously
+> vêm do projeto Nously. Projeto GCP, site do Hosting, domínio e serviços reais estão no `PROJECT.md`
+> do projeto atual — substitua antes de rodar qualquer comando.
 
 ## Triggers Automáticos
 

@@ -1,41 +1,60 @@
 {
-  "model": "sonnet",
-  "customInstructions": "Siga as regras do harness InsightEsfera. Leia PROJECT.md antes de qualquer ação. Damage-control sempre ativo.",
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
-      "Bash(git*)",
-      "Bash(npm*)",
-      "Bash(npx*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch*)",
+      "Bash(git switch*)",
+      "Bash(git checkout*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git fetch*)",
+      "Bash(git pull*)",
+      "Bash(git stash*)",
+      "Bash(npm run*)",
+      "Bash(npm test*)",
+      "Bash(npx skills*)",
       "Bash(pnpm*)",
       "Bash(node*)",
       "Bash(python*)",
-      "Bash(gcloud*)",
-      "Bash(firebase*)",
+      "Bash(pytest*)",
+      "Bash(graphify*)",
       "Bash(ls*)",
       "Bash(pwd)",
-      "Bash(cat*)",
-      "Bash(echo*)",
       "Bash(jq*)"
     ],
     "deny": [
-      "Bash(rm -rf /)",
-      "Bash(rm -rf ~)",
-      "Bash(rm -rf .)",
-      "Read(.env)",
-      "Read(.env.*)",
-      "Read(*.pem)",
-      "Read(*.key)"
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./**/*service-account*.json)",
+      "Read(./**/credentials.json)"
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/sync-skills.ps1\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\"",
-            "timeout": 5000
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\"",
+            "timeout": 10
           }
         ]
       }
@@ -46,8 +65,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\"",
-            "timeout": 8000
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\"",
+            "timeout": 15
           }
         ]
       }

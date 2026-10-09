@@ -110,52 +110,41 @@ insight-harness/
 │   └── AGENTS.md      ← Pool de agentes universal
 ├── agents/            ← Agentes reutilizáveis cross-projeto
 ├── rules/             ← Regras por linguagem/domínio
-├── skills/            ← Skills reutilizáveis
+├── skills/            ← Skills reutilizáveis (padrão agentskills.io — SKILL.md)
+├── bundles.yaml       ← Catálogo: quais skills, por bundle, quando usar + terceiros aprovados
 ├── design/            ← Módulo de design (ativar quando necessário)
 ├── model-router/      ← Pool multi-LLM com roteamento 3-tier
-└── templates/         ← Templates para novos projetos
+└── templates/         ← setup.ps1 + templates de projeto (.claude, .codex, AGENTS/CLAUDE/PROJECT)
 ```
 
 ## Como usar em um novo projeto
 
-### Setup Rápido (< 5 minutos)
-
-Ver **[QUICKSTART.md](./QUICKSTART.md)** para guia completo.
-
-**TL;DR**:
+Guia completo: **[QUICKSTART.md](./QUICKSTART.md)**.
 
 ```powershell
-# 1. Copiar template
-cp insight-harness/templates/CLAUDE.md.template ./CLAUDE.md
-
-# 2. Setup Graphify (projetos TypeScript/JS) — pip install graphifyy
-graphify update src
-
-# 3. Criar pasta Obsidian
-mkdir "C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\Projects\{{PROJECT_NAME}}"
+$H = "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness"
+& "$H\templates\setup.ps1" -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto" -Skills cloud-run-deploy
 ```
 
-### Setup Automatizado (Futuro)
-
-```powershell
-# (Em desenvolvimento)
-.\insight-harness\templates\setup.ps1 -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto" -Stack "typescript,gcp"
-```
+Cria `AGENTS.md` (constituição única), `CLAUDE.md` (`@AGENTS.md`), `PROJECT.md`, `.claude/` (hooks +
+permissões), `.codex/config.toml` e instala as skills escolhidas (+ core) em `.agents/skills/`, que o
+Codex lê direto, e em `.claude/skills/`, que é a cópia lida pelo Claude Code. Para atualizar as skills
+depois: `npx skills update -p -y`.
 
 ## Camadas do Harness
 
 ```
 ~/.claude/CLAUDE.md          ← Camada 1: Global (comportamento base de toda sessão)
 insight-harness/global/      ← Camada 2: Harness (este repo — regras compartilhadas)
-{projeto}/CLAUDE.md          ← Camada 3: Projeto (constituição específica)
-{projeto}/.claude/skills/    ← Camada 4: Local (skills e agentes do projeto)
+{projeto}/AGENTS.md          ← Camada 3: Projeto (constituição — Codex lê, CLAUDE.md importa)
+{projeto}/.agents/skills/    ← Camada 4: Local (skills — fonte única; .claude/skills é cópia)
 ```
 
 ## Pool Multi-LLM & Delegação Autônoma
 
 O harness suporta múltiplos executores e modelos. A escolha do modelo certo otimiza custo e qualidade:
 
-### 1. Executores Suportados (via `model-router/config.toml`)
+### 1. Executores Suportados (Claude Code: `.claude/settings.json` · Codex: `templates/.codex-template/config.toml`)
 
 | Executor | Uso ideal |
 |---|---|

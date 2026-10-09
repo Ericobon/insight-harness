@@ -1,51 +1,124 @@
 # Quickstart — Setup de Projeto com Harness InsightEsfera
 
-Configuração de projeto novo em **< 5 minutos** com todos os padrões ouro.
+Projeto novo (ou existente) pronto para **Claude Code + Codex** em ~5 minutos.
+
+---
+
+## 0. Pré-requisitos (uma vez por máquina)
+
+| Ferramenta | Para quê | Checar |
+|---|---|---|
+| Node 20+ | `npx skills` (instalador de skills) | `node --version` |
+| Git + `gh` logado | ler o repo privado do harness | `gh auth status` |
+| Claude Code e/ou Codex CLI | executores | `claude --version` / `codex --version` |
+| Este repo clonado | templates e `setup.ps1` | `C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness` |
+
+> O repo `Ericobon/insight-harness` é **privado**: só funciona para quem tem acesso a ele no GitHub.
 
 ---
 
 ## 1. Setup Inicial (Uma Vez por Projeto)
 
-### 1.1. Copiar Template do CLAUDE.md
+### 1.1. Rodar o setup
 
 ```powershell
-# No diretório do seu projeto
-cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\CLAUDE.md.template" ./CLAUDE.md
+$H = "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness"
+
+# Ver o que seria criado, sem gravar nada
+& "$H\templates\setup.ps1" -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto" -DryRun
+
+# Rodar de verdade (core = git-workflow + security-review entra sempre)
+& "$H\templates\setup.ps1" -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto" `
+    -Stack "Next.js, TypeScript, Firebase" -GcpProject "meu-projeto-gcp" `
+    -Skills cloud-run-deploy,firebase-custom-domain
 ```
 
-**Editar placeholders**:
-- `{{PROJECT_NAME}}` → nome do projeto
-- `{{PROJECT_PATH}}` → caminho do projeto
-- `{{STACK}}` → ex: "Next.js, TypeScript, Firebase"
-- `{{CLOUD_PROVIDER}}` → ex: "GCP"
-- `{{DATABASE}}` → ex: "Firestore"
-- `{{AUTH_PROVIDER}}` → ex: "Firebase Auth"
-- `{{NVIDIA_CLI_PATH}}` → caminho do `nvidia_cli.py` nesta máquina (ex: `C:\...\insight-assistant\scripts\nvidia_cli.py`)
+**Nunca sobrescreve** arquivo existente (`-Force` para forçar), então pode rodar em projeto já
+configurado para completar o que falta. `-NoSkills` pula a instalação de skills.
 
-### 1.2. Criar PROJECT.md
+O que ele cria:
 
-```markdown
-# PROJECT.md — {{PROJECT_NAME}}
-
-## Missão
-[Descrever em 2-3 frases]
-
-## Status Atual
-- **Fase**: [MVP | Beta | Produção]
-- **Usuários**: [quantidade ou "não lançado"]
-- **Deploy**: [URL ou "local-only"]
-
-## Arquitetura
-[Diagrama ou descrição de componentes]
-
-## Decisões Relevantes
-[Lista cronológica de decisões tomadas]
-
-## Roadmap
-[Próximos passos planejados]
+```
+meu-projeto/
+├── AGENTS.md              ← constituição ÚNICA (Codex lê direto)
+├── CLAUDE.md              ← só "@AGENTS.md" + o que é exclusivo do Claude Code
+├── PROJECT.md             ← fonte de verdade (objetivos, decisões, roadmap)
+├── skills-lock.json       ← quais skills vieram do harness e em que versão (hash)
+├── .agents/skills/        ← skills — FONTE ÚNICA (Codex lê direto)
+├── .claude/
+│   ├── skills/            ← cópia de .agents/skills (sincronizada no início de cada sessão)
+│   ├── agents/            ← subagentes do projeto
+│   ├── settings.json      ← permissões + hooks (damage-control, sync de skills)
+│   ├── harness/guard.ps1  ← damage-control (usado pelo Claude Code E pelo Codex)
+│   └── damage-control-rules.yaml
+└── .codex/config.toml     ← sandbox, aprovação, hook do guard
 ```
 
-### 1.3. Setup do Graphify (Projetos TypeScript/JavaScript)
+### 1.2. Escolher as skills
+
+Consulte `bundles.yaml` no harness: cada bundle diz **quando** faz sentido (`detect`) e quais skills
+traz. Instale só o que o projeto usa:
+
+```powershell
+# Ver tudo que o harness oferece
+npx skills add Ericobon/insight-harness --list
+
+# Instalar skills do harness (no diretório do projeto)
+npx skills add Ericobon/insight-harness -a claude-code -a codex --copy -y -s web-scraping -s porkbun-dns
+
+# Skills de terceiros aprovadas (ver "external" no bundles.yaml), ex.: marketing → LinkedIn
+npx skills add Jakeschincariol/linkedin-agent-skill -a claude-code -a codex --copy -y -s li-post -s li-human
+```
+
+- **`--copy` é obrigatório no Windows.** Sem ele, o instalador cria uma *junction* com caminho
+  absoluto e o git grava uma segunda cópia, que diverge quando alguém clona o projeto.
+- O instalador **ignora nome errado sem avisar**. Confira com `npx skills list`.
+- Skill de terceiro só entra no projeto se estiver no `bundles.yaml` (já revisada).
+
+### 1.3. Preencher e commitar
+
+1. `PROJECT.md` — missão, arquitetura, decisões.
+2. `AGENTS.md` — missão e princípios não negociáveis (placeholders em português).
+3. `git add . && git commit -m "chore: setup insight-harness"`.
+
+### 1.4. Primeira sessão em cada executor
+
+- **Claude Code:** abra no projeto. O hook `SessionStart` sincroniza `.agents/skills` → `.claude/skills`.
+- **Codex:** na primeira execução, **aprove o projeto e os hooks** quando o Codex pedir. Sem isso ele
+  ignora `.codex/config.toml` e o damage-control não roda.
+
+---
+
+## 2. Manter atualizado
+
+| Quero… | Comando / ação |
+|---|---|
+| Atualizar as skills do projeto com a versão nova do harness | `npx skills update -p -y` |
+| Adicionar uma skill ao harness | criar `skills/<nome>/SKILL.md` com `metadata.bundle` + `tags`, listar em `bundles.yaml`, push |
+| Criar skill **só deste projeto** | criar em `.agents/skills/<nome>/SKILL.md` (nunca em `.claude/skills`) |
+| Aprovar skill de terceiro | revisar scripts/rede/segredos, adicionar em `external` no `bundles.yaml` com `pin` (commit) |
+| Atualizar guard/settings num projeto existente | `setup.ps1 ... -NoSkills -Force` (⚠ sobrescreve; revise o diff antes de commitar) |
+
+**Anatomia mínima de uma skill do harness** (padrão aberto [agentskills.io](https://agentskills.io)):
+
+```yaml
+---
+name: minha-skill                 # = nome da pasta, minúsculas e hífens
+description: O que faz e QUANDO usar (é isso que dispara a skill automaticamente).
+metadata:
+  bundle: gcp-firebase            # deve bater com bundles.yaml
+  tags: "deploy, cloud-run"
+---
+```
+
+O arquivo tem que se chamar exatamente `SKILL.md`. `skill.md` minúsculo não é encontrado no Linux/CI,
+e sem frontmatter a skill nunca dispara.
+
+---
+
+## 3. Extras opcionais
+
+### 3.1. Setup do Graphify (Projetos TypeScript/JavaScript)
 
 ```bash
 # Instalar (primeira vez) — pacote PyPI "graphifyy" (dois "y"); expõe o comando `graphify`
@@ -60,7 +133,7 @@ echo "**/graphify-out/" >> .gitignore
 
 **Resultado**: pasta `src/graphify-out/` com graph.json e GRAPH_REPORT.md.
 
-### 1.4. Criar Pasta no Obsidian Vault
+### 3.2. Criar Pasta no Obsidian Vault
 
 ```powershell
 # Criar pasta do projeto no vault
@@ -69,9 +142,9 @@ mkdir "C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\Projects\{{PRO
 
 ---
 
-## 2. Workflow Diário (Sempre)
+## 4. Workflow Diário (Sempre)
 
-### 2.1. Antes de Ler Código → Graphify
+### 4.1. Antes de Ler Código → Graphify
 
 ```bash
 cd src
@@ -80,7 +153,7 @@ graphify explain "NomeDoComponente"
 
 **Só fazer `Read` se graphify não for suficiente.**
 
-### 2.2. Ao Final de Sessão Relevante → Obsidian
+### 4.2. Ao Final de Sessão Relevante → Obsidian
 
 ```powershell
 # Claude cria arquivo seguindo o template
@@ -96,7 +169,7 @@ cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\obsi
 
 ---
 
-## 3. Práticas Obrigatórias
+## 5. Práticas Obrigatórias
 
 ### ✅ Sempre
 
@@ -116,7 +189,7 @@ cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\obsi
 
 ---
 
-## 4. Cheatsheet de Comandos
+## 6. Cheatsheet de Comandos
 
 ### Graphify
 
@@ -153,12 +226,12 @@ notepad "C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\Projects\{{P
 
 ---
 
-## 5. Exemplo Completo (EsferaZap)
+## 7. Exemplo (AGENTS.md do EsferaZap)
 
-### CLAUDE.md
+### AGENTS.md
 
 ```markdown
-# CLAUDE.md — EsferaZap
+# AGENTS.md — EsferaZap
 
 ## ⚡ Economia de Tokens
 **SEMPRE usar `graphify` antes de ler arquivos** → economia de tokens que escala com o codebase (~2-3x pequeno, 90%+ grande; `graphify benchmark` dá o real).
@@ -219,7 +292,7 @@ Garantir isolamento org-scoped em todas as queries e rules Firestore.
 
 ---
 
-## 6. Troubleshooting
+## 8. Troubleshooting
 
 ### Graphify não funciona
 
@@ -254,7 +327,7 @@ python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\
 
 ---
 
-## 7. Recursos
+## 9. Recursos
 
 - **Harness global**: `C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\global\CLAUDE.md`
 - **Graphify docs**: `@insight-harness/global/GRAPHIFY.md`

@@ -1,6 +1,9 @@
 ---
 name: landing-page-copy
 description: Skill de estruturação e escrita persuasiva (Copywriting) para Landing Pages de alta conversão.
+metadata:
+  bundle: marketing
+  tags: "copywriting, landing-page, conversao"
 ---
 
 # Landing Page Copy Skill

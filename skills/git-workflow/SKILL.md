@@ -1,6 +1,9 @@
 ---
 name: git-workflow
 description: Skill de workflow Git para o ecossistema InsightEsfera. Convenções de commit, branch strategy e PR workflow.
+metadata:
+  bundle: core
+  tags: "git, commits, branches, pr"
 ---
 
 # Git Workflow Skill

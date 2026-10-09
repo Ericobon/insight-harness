@@ -1,211 +1,180 @@
-# Setup Script — InsightEsfera Harness
-# Inicializa um novo projeto com o harness universal InsightEsfera.
-# Uso: .\setup.ps1 -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto"
+# Setup Script - InsightEsfera Harness
+# Inicializa (ou completa) um projeto com o harness hibrido Claude Code + Codex.
+# ASCII-only de proposito: PowerShell 5.1 le .ps1 sem BOM como Windows-1252 e
+# caracteres nao-ASCII quebram o parser.
+#
+# Uso:
+#   .\setup.ps1 -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto"
+#   .\setup.ps1 -ProjectPath ... -ProjectName ... -Skills cloud-run-deploy,web-scraping
+#   .\setup.ps1 -ProjectPath ... -ProjectName ... -DryRun
+#
+# Nunca sobrescreve arquivo existente (use -Force para isso). Pode rodar de novo
+# em projeto ja configurado para completar o que faltar.
 
 param(
-    [Parameter(Mandatory=$true)]
-    [string]$ProjectPath,
-
-    [Parameter(Mandatory=$true)]
-    [string]$ProjectName,
-
+    [Parameter(Mandatory = $true)] [string]$ProjectPath,
+    [Parameter(Mandatory = $true)] [string]$ProjectName,
     [string]$Stack = "typescript,gcp",
-
     [string]$GcpProject = "<GCP_PROJECT>",
-
-    [switch]$DryRun = $false
+    [string[]]$Skills = @(),
+    [string]$HarnessRepo = "Ericobon/insight-harness",
+    [switch]$NoSkills,
+    [switch]$Force,
+    [switch]$DryRun
 )
 
-$HarnessRoot = $PSScriptRoot | Split-Path -Parent
 $ErrorActionPreference = "Stop"
+$HarnessRoot = Split-Path $PSScriptRoot -Parent
+$Tpl = Join-Path $HarnessRoot "templates"
+$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$CoreSkills = @("git-workflow", "security-review")
 
-function Write-Step {
-    param([string]$Message)
-    Write-Host "`n→ $Message" -ForegroundColor Cyan
+function Write-Step { param([string]$Msg) Write-Host "`n> $Msg" -ForegroundColor Cyan }
+function Write-Ok   { param([string]$Msg) Write-Host "  [ok]   $Msg" -ForegroundColor Green }
+function Write-Skip { param([string]$Msg) Write-Host "  [skip] $Msg" -ForegroundColor Yellow }
+function Write-Dry  { param([string]$Msg) Write-Host "  [dry]  $Msg" -ForegroundColor Gray }
+
+function Install-Template {
+    param([string]$Source, [string]$RelDest, [hashtable]$Vars = @{})
+    $dest = Join-Path $ProjectPath $RelDest
+    if (-not (Test-Path $Source)) { throw "Template nao encontrado: $Source" }
+    if ((Test-Path $dest) -and -not $Force) { Write-Skip "$RelDest (ja existe)"; return }
+    if ($DryRun) { Write-Dry $RelDest; return }
+
+    $dir = Split-Path $dest -Parent
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+
+    $content = [IO.File]::ReadAllText($Source, [Text.Encoding]::UTF8)
+    foreach ($k in $Vars.Keys) { $content = $content.Replace("{{$k}}", $Vars[$k]) }
+    [IO.File]::WriteAllText($dest, $content, $Utf8NoBom)
+    Write-Ok $RelDest
 }
 
-function Copy-HarnessFile {
-    param([string]$Source, [string]$Dest, [hashtable]$Replacements = @{})
-
-    if ($DryRun) {
-        Write-Host "  [DRY-RUN] Copiar: $Source → $Dest" -ForegroundColor Gray
-        return
-    }
-
-    $destDir = Split-Path $Dest -Parent
-    if (-not (Test-Path $destDir)) {
-        New-Item -ItemType Directory -Path $destDir -Force | Out-Null
-    }
-
-    if (Test-Path $Source) {
-        $content = Get-Content $Source -Raw
-        foreach ($key in $Replacements.Keys) {
-            $content = $content.Replace("{{$key}}", $Replacements[$key])
-        }
-        Set-Content -Path $Dest -Value $content -Encoding UTF8
-        Write-Host "  ✓ $Dest" -ForegroundColor Green
-    } else {
-        Write-Host "  ⚠ Source não encontrado: $Source" -ForegroundColor Yellow
-    }
+function New-ProjectDir {
+    param([string]$RelDir)
+    $d = Join-Path $ProjectPath $RelDir
+    if (Test-Path $d) { return }
+    if ($DryRun) { Write-Dry "$RelDir/"; return }
+    New-Item -ItemType Directory -Path $d -Force | Out-Null
+    Write-Ok "$RelDir/"
 }
 
-# ─── Validação ────────────────────────────────────────────────────────────────
+# --- Validacao ----------------------------------------------------------------
 
-Write-Host "`n╔══════════════════════════════════════════════════════╗" -ForegroundColor Magenta
-Write-Host "║       InsightEsfera Harness — Project Setup          ║" -ForegroundColor Magenta
-Write-Host "╚══════════════════════════════════════════════════════╝" -ForegroundColor Magenta
+Write-Host "`n=== InsightEsfera Harness - setup de projeto ===" -ForegroundColor Magenta
+if ($DryRun) { Write-Host "[DRY-RUN - nada sera gravado]" -ForegroundColor Yellow }
+Write-Host "Projeto: $ProjectName | Caminho: $ProjectPath | Stack: $Stack"
 
-if ($DryRun) {
-    Write-Host "`n[MODO DRY-RUN — Nenhum arquivo será criado]" -ForegroundColor Yellow
-}
-
-Write-Host "`nProjeto: $ProjectName" -ForegroundColor White
-Write-Host "Caminho: $ProjectPath" -ForegroundColor White
-Write-Host "Stack: $Stack" -ForegroundColor White
-Write-Host "Projeto GCP: $GcpProject" -ForegroundColor White
-
-if (-not (Test-Path $HarnessRoot)) {
-    Write-Error "Harness root não encontrado: $HarnessRoot"
-    exit 1
-}
-
+if (-not (Test-Path $Tpl)) { throw "Harness nao encontrado em $HarnessRoot" }
 if (-not $DryRun -and -not (Test-Path $ProjectPath)) {
     New-Item -ItemType Directory -Path $ProjectPath -Force | Out-Null
 }
 
-$replacements = @{
-    "PROJECT_NAME" = $ProjectName
-    "PROJECT_MISSION" = "Descreva a missão do projeto aqui."
-    "PRINCIPLE_1" = "Defina o primeiro princípio não-negociável."
-    "PRINCIPLE_2" = "Defina o segundo princípio não-negociável."
-    "TECH_STACK" = $Stack
-    "GCP_PROJECT" = $GcpProject
-    "REGION" = "us-central1"
-    "SERVICE" = "<preencher: serviço-alvo>"
-    "SERVICE_LEGADO" = "<preencher ou remover: serviço legado que fatura>"
-    "DESIGN_TOKENS" = "Ver insight-harness/design/design-systems/insight-esfera/DESIGN.md"
-    "PROJECT_SLAS" = "Definir SLAs específicos do projeto."
-    "LOCAL_AGENTS_TABLE" = "*(adicionar agentes específicos do projeto)*"
-    "LOCAL_SKILLS_TABLE" = "*(adicionar skills específicas do projeto)*"
-    "STACK_CONTEXT" = "Stack: $Stack | Projeto GCP: $GcpProject"
+$nim = Join-Path (Split-Path $HarnessRoot -Parent) "insight-assistant\scripts\nvidia_cli.py"
+$vault = "C:\Users\$env:USERNAME\Desktop\projects\obsedian-mental\ericos-mind"
+
+$vars = @{
+    "PROJECT_NAME"    = $ProjectName
+    "PROJECT_MISSION" = "Descreva a missao do projeto em 2-3 frases."
+    "PRINCIPLE_1"     = "Defina o primeiro principio nao negociavel."
+    "PRINCIPLE_2"     = "Defina o segundo principio nao negociavel."
+    "TECH_STACK"      = $Stack
+    "STACK_CONTEXT"   = "Stack: $Stack | Projeto GCP: $GcpProject"
+    "GCP_PROJECT"     = $GcpProject
+    "REGION"          = "us-central1"
+    "SERVICE"         = "<preencher: servico-alvo>"
+    "SERVICE_LEGADO"  = "<preencher ou remover: servico legado que fatura>"
+    "PROJECT_SLAS"    = "Definir SLAs especificos do projeto."
+    "NVIDIA_CLI_PATH" = $nim
+    "OBSIDIAN_VAULT"  = $vault
 }
 
-# ─── Criar estrutura ─────────────────────────────────────────────────────────
+# --- Constituicao (AGENTS.md = fonte unica; CLAUDE.md importa) ----------------
 
-Write-Step "Criando arquivos raiz do projeto..."
+Write-Step "Arquivos raiz"
+Install-Template (Join-Path $Tpl "project-AGENTS.md")  "AGENTS.md"  $vars
+Install-Template (Join-Path $Tpl "project-CLAUDE.md")  "CLAUDE.md"  $vars
+Install-Template (Join-Path $Tpl "project-PROJECT.md") "PROJECT.md" $vars
 
-Copy-HarnessFile `
-    "$HarnessRoot\templates\project-CLAUDE.md" `
-    "$ProjectPath\CLAUDE.md" `
-    $replacements
+# --- Claude Code ----------------------------------------------------------------
 
-Copy-HarnessFile `
-    "$HarnessRoot\templates\project-AGENTS.md" `
-    "$ProjectPath\AGENTS.md" `
-    $replacements
+Write-Step "Claude Code (.claude/)"
+$ct = Join-Path $Tpl ".claude-template"
+Install-Template (Join-Path $ct "README.md")               ".claude\README.md" $vars
+Install-Template (Join-Path $ct "settings.json")           ".claude\settings.json"
+Install-Template (Join-Path $ct "harness\guard.ps1")       ".claude\harness\guard.ps1"
+Install-Template (Join-Path $ct "harness\sync-skills.ps1") ".claude\harness\sync-skills.ps1"
+Install-Template (Join-Path $Tpl "damage-control-rules.yaml") ".claude\damage-control-rules.yaml" $vars
+New-ProjectDir ".claude\agents"
 
-Copy-HarnessFile `
-    "$HarnessRoot\templates\project-PROJECT.md" `
-    "$ProjectPath\PROJECT.md" `
-    $replacements
+# --- Codex ----------------------------------------------------------------------
 
-Write-Step "Criando estrutura .claude/..."
+Write-Step "Codex (.codex/ + .agents/skills/)"
+Install-Template (Join-Path $Tpl ".codex-template\config.toml") ".codex\config.toml"
+New-ProjectDir ".agents\skills"
 
-Copy-HarnessFile `
-    "$HarnessRoot\templates\.claude-template\README.md" `
-    "$ProjectPath\.claude\README.md" `
-    $replacements
+# --- .gitignore (acrescenta so o que falta) ------------------------------------
 
-Copy-HarnessFile `
-    "$HarnessRoot\templates\.claude-template\settings.json" `
-    "$ProjectPath\.claude\settings.json"
-
-Copy-HarnessFile `
-    "$HarnessRoot\templates\.claude-template\harness\guard.ps1" `
-    "$ProjectPath\.claude\harness\guard.ps1"
-
-if (-not $DryRun) {
-    New-Item -ItemType Directory -Path "$ProjectPath\.claude\skills" -Force | Out-Null
-    New-Item -ItemType Directory -Path "$ProjectPath\.claude\agents" -Force | Out-Null
-    New-Item -ItemType Directory -Path "$ProjectPath\.claude\commands" -Force | Out-Null
-    Write-Host "  ✓ .claude/skills/ (vazio — adicionar skills do projeto)" -ForegroundColor Green
-    Write-Host "  ✓ .claude/agents/ (vazio — adicionar agentes do projeto)" -ForegroundColor Green
+Write-Step ".gitignore"
+$needed = @(
+    ".env", ".env.*", "!.env.example",
+    "*.pem", "*.key", "*-key.json", "service-account*.json", "credentials.json",
+    ".claude/settings.local.json", ".claude/harness/guard.log",
+    "**/graphify-out/", "node_modules/", "__pycache__/", ".venv/"
+)
+$gi = Join-Path $ProjectPath ".gitignore"
+$existing = @()
+if (Test-Path $gi) { $existing = [IO.File]::ReadAllLines($gi) | ForEach-Object { $_.Trim() } }
+$missing = $needed | Where-Object { $existing -notcontains $_ }
+if ($missing.Count -eq 0) {
+    Write-Skip ".gitignore (ja completo)"
+} elseif ($DryRun) {
+    Write-Dry (".gitignore += " + ($missing -join ", "))
+} else {
+    $block = "`n# InsightEsfera harness`n" + ($missing -join "`n") + "`n"
+    [IO.File]::AppendAllText($gi, $block, $Utf8NoBom)
+    Write-Ok (".gitignore += " + $missing.Count + " entradas")
 }
 
-Write-Step "Criando damage-control-rules.yaml..."
+# --- Skills do harness (npx skills) --------------------------------------------
 
-Copy-HarnessFile `
-    "$HarnessRoot\templates\damage-control-rules.yaml" `
-    "$ProjectPath\.claude\damage-control-rules.yaml" `
-    $replacements
+if (-not $NoSkills) {
+    # Via "powershell -File", -Skills a,b chega como UMA string "a,b": normalizar.
+    $requested = $Skills | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+    $all = @($CoreSkills + $requested | Select-Object -Unique)
+    Write-Step ("Skills: " + ($all -join ", "))
+    $npxArgs = @("-y", "skills@latest", "add", $HarnessRepo, "-a", "claude-code", "-a", "codex", "--copy", "-y")
+    foreach ($s in $all) { $npxArgs += @("-s", $s) }
 
-Write-Step "Criando .agents/config.toml (para Codex CLI e outros executores)..."
-
-if (-not $DryRun) {
-    $agentsDir = "$ProjectPath\.agents"
-    if (-not (Test-Path $agentsDir)) {
-        New-Item -ItemType Directory -Path $agentsDir -Force | Out-Null
-    }
-    Copy-Item "$HarnessRoot\model-router\config.toml" "$agentsDir\config.toml" -Force
-    Write-Host "  ✓ .agents/config.toml" -ForegroundColor Green
-}
-
-# ─── Criar .gitignore básico ──────────────────────────────────────────────────
-
-Write-Step "Criando .gitignore..."
-
-$gitignoreContent = @"
-# Environment
-.env
-.env.*
-!.env.example
-
-# Secrets
-*.pem
-*.key
-*-key.json
-service-account*.json
-credentials.json
-
-# Logs do harness
-.claude/harness/guard.log
-
-# Node
-node_modules/
-dist/
-build/
-.next/
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-
-# OS
-.DS_Store
-Thumbs.db
-"@
-
-if (-not $DryRun) {
-    $gitignorePath = "$ProjectPath\.gitignore"
-    if (-not (Test-Path $gitignorePath)) {
-        Set-Content -Path $gitignorePath -Value $gitignoreContent -Encoding UTF8
-        Write-Host "  ✓ .gitignore" -ForegroundColor Green
+    if ($DryRun) {
+        Write-Dry ("npx " + ($npxArgs -join " "))
     } else {
-        Write-Host "  ⚠ .gitignore já existe — não sobrescrito" -ForegroundColor Yellow
+        Push-Location $ProjectPath
+        try {
+            $env:DISABLE_TELEMETRY = "1"
+            & npx @npxArgs
+            if ($LASTEXITCODE -ne 0) { Write-Host "  npx skills falhou (exit $LASTEXITCODE) - rode manualmente, ver QUICKSTART.md" -ForegroundColor Red }
+        } finally { Pop-Location }
+
+        # npx skills ignora nome inexistente em silencio: conferir uma a uma.
+        $absent = $all | Where-Object { -not (Test-Path (Join-Path $ProjectPath ".agents\skills\$_\SKILL.md")) }
+        if ($absent) {
+            Write-Host ("  [erro] skills NAO instaladas: " + ($absent -join ", ") + " - nome errado ou ainda nao publicado no repo do harness?") -ForegroundColor Red
+        } else {
+            Write-Ok ("todas instaladas em .agents/skills e .claude/skills")
+        }
     }
 }
 
-# ─── Resumo ───────────────────────────────────────────────────────────────────
+# --- Resumo ---------------------------------------------------------------------
 
-Write-Host "`n╔══════════════════════════════════════════════════════╗" -ForegroundColor Green
-Write-Host "║               Setup Concluído!                       ║" -ForegroundColor Green
-Write-Host "╚══════════════════════════════════════════════════════╝" -ForegroundColor Green
-
-Write-Host "`nPróximos passos:" -ForegroundColor White
-Write-Host "  1. Edite PROJECT.md com os objetivos e stack do projeto" -ForegroundColor Gray
-Write-Host "  2. Edite CLAUDE.md com os princípios não-negociáveis" -ForegroundColor Gray
-Write-Host "  3. Adicione skills em .claude/skills/ conforme necessário" -ForegroundColor Gray
-Write-Host "  4. Adicione agentes em .claude/agents/ conforme necessário" -ForegroundColor Gray
-Write-Host "  5. Configure MCPs em .agents/config.toml" -ForegroundColor Gray
-Write-Host "`nHarness reference: $HarnessRoot" -ForegroundColor DarkGray
+Write-Host "`n=== Setup concluido ===" -ForegroundColor Green
+Write-Host @"
+Proximos passos:
+  1. Preencha PROJECT.md e os placeholders de AGENTS.md (missao, principios).
+  2. Skills por bundle: veja $HarnessRoot\bundles.yaml e instale com
+       npx skills add $HarnessRepo -a claude-code -a codex --copy -s <skill>
+  3. Codex: na primeira execucao no projeto, aprove o projeto e os hooks quando ele pedir
+     (sem isso o Codex ignora .codex/config.toml e o damage-control).
+  4. git add . ; git commit -m "chore: setup insight-harness"
+"@ -ForegroundColor Gray

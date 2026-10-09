@@ -1,29 +1,42 @@
-# Motor de Skills (Intent-Based Discovery)
+# Skills do harness
 
-## Como as Skills são chamadas automaticamente?
+Skills no padrão aberto [agentskills.io](https://agentskills.io), lido pelo Claude Code e pelo Codex.
+O catálogo, com bundles, critérios de uso e skills de terceiros aprovadas, fica em [`../bundles.yaml`](../bundles.yaml).
+Como instalar num projeto: [`../QUICKSTART.md`](../QUICKSTART.md), seção 1.2.
 
-O Harness InsightEsfera (assim como o Ruflo/ECC) utiliza o mecanismo de **Automatic Discovery**. 
-Você **não precisa** chamar uma skill explicitamente pelo nome.
+## Como a skill é acionada
 
-Quando você faz um pedido como *"Analise este mercado"* ou *"Crie uma cópia de vendas"*, o motor de IA nos bastidores lê todas as tags `name` e `description` de todos os arquivos `SKILL.md` presentes nas pastas:
-- `.claude/skills/` (locais)
-- `.agents/skills/` (locais alternativos)
-- `C:\Users\Boni\.gemini\config\skills\` (globais)
-- `insight-harness/skills/` (quando registrado como catálogo)
+O executor lê só `name` + `description` de cada `SKILL.md` instalado. Quando o pedido do usuário casa
+com a `description`, o corpo da skill é carregado. Por isso a `description` precisa dizer **o que faz e
+quando usar**, com as palavras que o usuário usaria.
 
-Se a sua intenção de texto casar com a descrição (`description`) do arquivo YAML (Frontmatter) do `SKILL.md`, a skill é carregada silenciosamente e ejetada no contexto do modelo.
+Onde cada executor procura, no projeto:
+- **Codex:** `.agents/skills/` (fonte única)
+- **Claude Code:** `.claude/skills/` (cópia, sincronizada pelo hook `sync-skills.ps1`)
 
-### Anatomia Obrigatória para Triggering Automático:
+## Anatomia obrigatória
 
-Para que a skill funcione no modo "mágica", a primeira linha do `SKILL.md` deve conter obrigatoriamente a descrição exata da intenção:
+```
+skills/<nome>/
+├── SKILL.md        ← exatamente este nome (maiúsculas). skill.md não é achado no Linux/CI
+├── references/     ← opcional: docs carregadas sob demanda
+└── scripts/        ← opcional: scripts executáveis
+```
 
 ```yaml
 ---
-name: minha-skill-de-ui
-description: Gatilho automático: acionada toda vez que o usuário pedir para desenhar componentes UI, Glassmorphism ou interfaces ricas.
+name: <nome>                     # = nome da pasta; minúsculas e hífens
+description: O que faz e QUANDO usar.
+metadata:
+  bundle: core | gcp-firebase | saas-multitenant | marketing | data | video | ios
+  tags: "palavras, chave"
 ---
-
-# Conteúdo da Skill...
 ```
 
-**Dica de Arquitetura**: Manter as descrições em português ou inglês claro, pois elas são alvo de busca semântica do orquestrador (Claude Code / Antigravity).
+## Adicionar uma skill
+
+1. Criar `skills/<nome>/SKILL.md` com o frontmatter acima.
+2. Listar o nome no bundle correspondente em `bundles.yaml`.
+3. Sem caminhos de máquina nem IDs de projeto fixos. Valores do projeto vêm do `PROJECT.md`.
+4. Conferir que aparece: `npx skills add <caminho-do-harness> --list`.
+5. Commit + push. Projetos novos já a encontram, e os existentes atualizam com `npx skills update -p -y`.

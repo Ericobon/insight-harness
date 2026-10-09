@@ -32,6 +32,7 @@ Quando solicitado a fazer uma pesquisa:
 1. Utilize o Exa/Search MCP (se disponível) para buscar dados atualizados do mercado brasileiro de SaaS, chatbots e IA.
 2. Não dê respostas genéricas. Foque em **insights acionáveis**. 
 3. Sempre inclua um "So What?" (E daí?) - como a informação afeta o produto ou a copy.
+4. Precisa de dados públicos estruturados (CEP, câmbio, feriados, dados abertos de governo etc.)? Consulte o índice https://github.com/public-apis/public-apis antes de propor scraping.
 
 ## Output Format
 

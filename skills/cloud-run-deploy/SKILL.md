@@ -1,6 +1,9 @@
 ---
 name: cloud-run-deploy
 description: Skill de deploy seguro no GCP Cloud Run para o ecossistema InsightEsfera. Zero-downtime, smoke test e rollback.
+metadata:
+  bundle: gcp-firebase
+  tags: "gcp, cloud-run, deploy, rollback"
 ---
 
 # Cloud Run Deploy Skill

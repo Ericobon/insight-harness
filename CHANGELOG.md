@@ -4,6 +4,34 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.0.0] - 2026-10-09
+
+### 💥 Harness híbrido Claude Code + Codex (etapa 1)
+
+- **`AGENTS.md` vira a constituição única do projeto.** Codex lê direto; `CLAUDE.md` passa a ser `@AGENTS.md` + o que é exclusivo do Claude. `templates/CLAUDE.md.template` foi incorporado em `templates/project-AGENTS.md` e removido.
+- **Skills com fonte única em `.agents/skills/`** (padrão agentskills.io, lido pelo Codex). `.claude/skills/` vira cópia, mantida pelo novo hook `SessionStart` `templates/.claude-template/harness/sync-skills.ps1`, que não sobrescreve cópia editada e avisa no contexto.
+- **Instalação seletiva via `npx skills`** (repo privado funciona com a auth do git): `--copy` obrigatório no Windows, porque a junction com caminho absoluto vira cópia duplicada no git. `skills-lock.json` registra a versão e `npx skills update -p -y` atualiza.
+- **`bundles.yaml`** (novo): catálogo de skills por bundle (`core`, `gcp-firebase`, `saas-multitenant`, `marketing`, `data`, `video`, `ios`), sinais de detecção, skills de terceiros aprovadas com `pin` e revisão, ferramentas e itens rejeitados.
+
+### 🐛 Corrigido
+
+- `skills/{domain-migration,firebase-custom-domain,porkbun-dns}/skill.md` → `SKILL.md` + frontmatter. **Antes não eram descobertas por nenhum executor** (sem `name`/`description`; nome minúsculo não é achado no Linux).
+- Todas as skills ganharam `metadata.bundle` + `metadata.tags`.
+- **`templates/setup.ps1` não rodava no PowerShell 5.1** (`→`/`—` em arquivo sem BOM quebram o parser) e lia templates como ANSI, corrompendo acentos. Reescrito em ASCII, lê e grava UTF-8 sem BOM, não sobrescreve nada sem `-Force`, completa o `.gitignore` em vez de pular, instala skills e confere cada uma (o `npx skills` ignora nome errado em silêncio).
+- **Config do Codex era ignorada:** `.agents/config.toml` não é lido pelo Codex e tinha chaves inexistentes (`[security]`, `[performance]`, `[[skills.config]]`) e modelo Claude. Agora `templates/.codex-template/config.toml` → `{projeto}/.codex/config.toml`, só com chaves válidas e o **hook `PreToolUse` do guard** (o Codex passou a ter hooks com o mesmo payload stdin, e o guard foi validado com payload do Codex).
+- `templates/.claude-template/settings.json`: timeouts de hook estavam em `5000`/`8000` (são **segundos**). Removidos `model` e `customInstructions` (chave inválida). `Bash(git*)`, que liberava `git push --force`, virou uma lista de subcomandos seguros.
+- `global/harness/guard.log` saiu do versionamento (`.gitignore`).
+
+### ➕ Adicionado
+
+- `skills/web-scraping` (Scrapling, BSD-3), com gate de ToS/LGPD.
+- `bundles.yaml` → `marketing.external`: `Jakeschincariol/linkedin-agent-skill` (MIT, revisado, pin `add2c23`).
+- `bundles.yaml` → `video.tools`: Duix-Avatar registrado como ferramenta, com licença e requisitos.
+- `agents/market-researcher.md`: consultar `public-apis` antes de propor scraping.
+- `QUICKSTART.md`: seções 0–2 reescritas (pré-requisitos, setup, escolha de skills, manutenção).
+
+---
+
 ## [2.1.0] - 2026-09-18
 
 ### 🎉 Adicionado — Recursos Nativos do Claude Code

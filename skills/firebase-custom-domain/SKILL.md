@@ -1,11 +1,22 @@
+---
+name: firebase-custom-domain
+description: Adiciona, verifica ou remove domínio customizado no Firebase Hosting e acompanha a provisão do SSL (via REST API, Console ou browser). Use quando o usuário quiser ligar um domínio a um site do Firebase Hosting ou quando o SSL não sair de PENDING.
+metadata:
+  bundle: gcp-firebase
+  tags: "firebase-hosting, dominio, ssl"
+---
+
 # Firebase Hosting - Custom Domain
 
 Adiciona domínios customizados ao Firebase Hosting e provisiona SSL.
 
+> **Valores de exemplo.** `saasesfera`, `nously-insightesfera` e `nously.insightesfera.io` vêm do
+> projeto Nously. Use o projeto GCP, o site e o domínio do `PROJECT.md` do projeto atual.
+
 ## Pré-requisitos
 
 1. DNS deve estar configurado ANTES de adicionar no Firebase
-2. Projeto: `saasesfera`
+2. Projeto: `<GCP_PROJECT>` (exemplos abaixo usam `saasesfera`)
 3. Autenticação via `gcloud auth application-default login`
 
 ## Método 1: Via Firebase REST API

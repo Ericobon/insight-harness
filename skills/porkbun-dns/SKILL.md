@@ -1,6 +1,17 @@
+---
+name: porkbun-dns
+description: Lista, cria e remove registros DNS (A, CNAME, TXT) em domínios registrados no Porkbun via API, com fallback por browser quando a API retorna 403. Use quando o usuário pedir para mexer em DNS de um domínio Porkbun.
+metadata:
+  bundle: gcp-firebase
+  tags: "dns, porkbun, dominio"
+---
+
 # Porkbun DNS Manager
 
 Gerencia registros DNS no Porkbun para domínios da InsightEsfera.
+
+> **Valores de exemplo.** `insightesfera.io` e o subdomínio `nously` são exemplos; o domínio real
+> está no `PROJECT.md`. Fallback por browser e lições do 403: ver `RUNBOOK.md` nesta pasta.
 
 ## Credenciais
 

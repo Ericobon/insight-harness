@@ -1,0 +1,94 @@
+# =============================================================================
+# bundles.yaml — Catálogo de skills do insight-harness
+# =============================================================================
+# Fonte de verdade de QUAIS skills existem e QUANDO cada uma faz sentido.
+#
+#   skills:    skills deste repo (skills/<nome>/SKILL.md). O campo metadata.bundle
+#              do SKILL.md deve bater com o bundle onde a skill aparece aqui.
+#   external:  skills de terceiros APROVADAS. Só entra aqui depois de revisão de
+#              segurança (scripts, rede, segredos). `pin` = commit revisado.
+#   tools:     ferramentas que NÃO são skills (serviço, lib, CLI). Ficam registradas
+#              para consulta, não são instaladas pelo harness.
+#   detect:    sinais (arquivos/dependências) que fazem o `harness init` (etapa 2)
+#              sugerir o bundle. Vazio = só por escolha manual.
+#
+# Instalação manual (até a etapa 2 automatizar): ver QUICKSTART.md, seção 2.
+# =============================================================================
+
+harness_repo: Ericobon/insight-harness
+
+bundles:
+
+  core:
+    description: Base de qualquer projeto — git e revisão de segurança.
+    always: true
+    skills: [git-workflow, security-review]
+
+  gcp-firebase:
+    description: Deploy no Cloud Run, Firebase Hosting, domínios e DNS.
+    detect:
+      files: [firebase.json, .firebaserc, "cloudbuild*.yaml", app.yaml]
+    skills: [cloud-run-deploy, firebase-custom-domain, domain-migration, porkbun-dns]
+
+  saas-multitenant:
+    description: SaaS Firebase org-scoped com LGPD (rules, opt-out, entidades).
+    detect:
+      files: [firestore.rules]
+    skills: []   # etapa 3: firestore-rules-audit, lgpd-optout-check, lead-entity-scaffold (do saas_ambiente)
+
+  marketing:
+    description: Pesquisa de mercado, copy, campanhas outbound e conteúdo social.
+    skills: [market-research, landing-page-copy, marketing-campaign, b2b-outbound-campaign, social-publisher]
+    external:
+      - repo: Jakeschincariol/linkedin-agent-skill
+        skills: [li-post, li-comment, li-reply, li-profile, li-plan, li-human, li-repurpose, li-carousel, li-audit, li-dm, li-inbox]
+        license: MIT
+        pin: add2c23882fe79180737d242ff80a5da205eda6a
+        reviewed: 2026-10-09
+        notes: >-
+          Só gera texto para colar manualmente; não posta nem automatiza o LinkedIn (de propósito,
+          por causa dos ToS). li-human tem 2 scripts Python stdlib-only, sem rede e sem subprocess.
+
+  data:
+    description: Coleta e extração de dados da web.
+    detect:
+      files: [pyproject.toml, requirements.txt]
+    skills: [web-scraping]
+
+  video:
+    description: Produção de vídeo programático e avatares.
+    detect:
+      deps: [remotion, "@remotion/cli"]
+    external:
+      - repo: remotion-dev/skills
+        skills: ["*"]
+        license: "ver repo"
+        reviewed: null   # pendente — instaladas no saas_ambiente em 2026-10-03 sem revisão formal
+        notes: Skills oficiais do Remotion. Já em uso no saas_ambiente (skills-lock.json).
+    tools:
+      - name: Duix-Avatar
+        url: https://github.com/duixcom/Duix-Avatar
+        license: >-
+          Duix.Avatar community license — uso comercial livre até 100 mil usuários ou
+          US$ 10 mi/ano de receita; acima disso exige contrato comercial.
+        requires: GPU NVIDIA, 32 GB RAM, ~130 GB de disco, Docker (Windows 10+ ou Ubuntu 22.04)
+        notes: >-
+          Serviço local (TTS em :18180, vídeo em :8383/easy/submit). Criar uma skill-wrapper
+          só quando um projeto (ex.: creatives-studio) for de fato usar avatar.
+
+  ios:
+    description: Apps Apple (SwiftUI/UIKit).
+    detect:
+      files: ["*.xcodeproj", Package.swift]
+    skills: [liquid-glass-design]
+
+# Avaliados e NÃO incluídos (registro da decisão):
+rejected:
+  - name: public-apis
+    url: https://github.com/public-apis/public-apis
+    reason: Lista de APIs, não é skill. Referenciado no agente market-researcher.
+  - name: heretic
+    url: https://github.com/p-e-w/heretic
+    reason: >-
+      Remove alinhamento de segurança de LLMs. Fora do escopo do harness e risco em
+      produto voltado a cliente. Cópia privada em Ericobon/heretic para referência futura.

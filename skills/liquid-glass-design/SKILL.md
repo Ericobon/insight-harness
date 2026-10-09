@@ -1,6 +1,9 @@
 ---
 name: liquid-glass-design
 description: iOS 26 Liquid Glass design system — dynamic glass material with blur, reflection, and interactive morphing for SwiftUI, UIKit, and WidgetKit.
+metadata:
+  bundle: ios
+  tags: "ios, swiftui, uikit, design"
 ---
 
 # Liquid Glass Design System (iOS 26)

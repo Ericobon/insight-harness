@@ -3,11 +3,11 @@
 Skills e agentes **específicos deste projeto**. Complementam — não substituem —
 o harness global (`insight-harness/global/`).
 
-## Skills (`skills/<nome>/SKILL.md`)
+## Skills
 
-| Skill | Quando usar |
-|-------|-------------|
-| *(adicionar skills específicas do projeto)* | |
+`.claude/skills/` é **cópia gerada** de `.agents/skills/` (fonte única, lida também pelo Codex).
+Crie e edite skills só em `.agents/skills/<nome>/SKILL.md`. As que vieram do harness estão
+listadas em `skills-lock.json` (`npx skills update -p -y` para atualizar).
 
 ## Agentes (`agents/<nome>.md`)
 
