@@ -50,10 +50,12 @@ bundles:
           por causa dos ToS). li-human tem 2 scripts Python stdlib-only, sem rede e sem subprocess.
 
   data:
-    description: Coleta e extração de dados da web.
+    description: Coleta (scraping) e análise de dados (BigQuery).
     detect:
       files: [pyproject.toml, requirements.txt]
+      deps: ["@google-cloud/bigquery", google-cloud-bigquery]
     skills: [web-scraping]
+    agents: [bigquery-analyst]   # setup.ps1 -Agents (Claude Code; Codex na etapa 2)
 
   video:
     description: Produção de vídeo programático e avatares.

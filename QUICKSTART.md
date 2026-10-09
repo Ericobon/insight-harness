@@ -114,6 +114,29 @@ metadata:
 O arquivo tem que se chamar exatamente `SKILL.md`. `skill.md` minúsculo não é encontrado no Linux/CI,
 e sem frontmatter a skill nunca dispara.
 
+### 2.1. Migrar um projeto que já tem harness antigo
+
+O `setup.ps1` **pula** o que já existe, então num projeto antigo ele só completa o que falta.
+O resto é migração manual, sempre num branch próprio (`git switch -c chore/harness-v3`):
+
+1. **Descobrir qual cópia é a boa.** Projetos antigos têm `.claude/` e `.agents/` duplicados. Cópias
+   geradas pelo PowerShell 5.1 costumam estar com **acentos corrompidos** (`Ã§`, `Ã£`, `â€”`).
+   Procure com `grep -rl "Ã" .agents .claude`. A cópia sem corrupção é a fonte.
+2. **Skills:** a fonte boa vai para `.agents/skills/` (só `SKILL.md` maiúsculo, com frontmatter).
+   Apague `.claude/skills/<nome>` das skills locais: o hook `sync-skills.ps1` recria a cópia.
+3. **Agentes:** ficam só em `.claude/agents/`. Apague `.agents/agents/`, que nenhum executor lê.
+4. **Codex:** `.agents/config.toml` → apagar. Rode o setup para criar `.codex/config.toml` e porte
+   para ele o que era específico do projeto (MCPs, `network_access`).
+5. **Claude Code:** compare `.claude/settings.json` com `templates/.claude-template/settings.json`.
+   Mantenha as regras específicas do projeto (deny de serviço protegido, hooks extras) e acrescente
+   o `SessionStart`, os timeouts em segundos e o `-NoProfile`.
+6. **Constituição:** a parte universal do `CLAUDE.md` (missão, princípios, stack, regras) vai para o
+   `AGENTS.md`. O `CLAUDE.md` fica `@AGENTS.md` + o que for exclusivo do Claude Code.
+7. **Rodar** `setup.ps1 -ProjectPath . -ProjectName X -NoSkills` para completar o que faltar
+   (guard, sync, `.gitignore`).
+8. **Validar:** abrir o Claude Code (o sync deve rodar sem aviso de conflito), `npx skills list`,
+   `grep -rl "Ã" .agents .claude` (tem que voltar vazio), e no Codex aprovar o projeto e os hooks.
+
 ---
 
 ## 3. Extras opcionais

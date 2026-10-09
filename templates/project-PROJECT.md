@@ -50,6 +50,18 @@
 
 > Se o projeto **não** tem serviço legado protegido, remova a última linha e diga isso explicitamente ("sem serviço legado — nada congelado").
 
+## Fontes de Dados (BigQuery)
+
+> Lida pelo agente `bigquery-analyst`. Tabela fora desta lista ele descobre via `INFORMATION_SCHEMA`
+> e sugere incluir aqui. Remova a seção se o projeto não usa BigQuery.
+
+- **Catálogo detalhado** (opcional): {{DATA_CATALOG}}
+- **Exportações**: `data/exports/` (fora do git)
+
+| Projeto.Dataset | Tabela/View preferida | Conteúdo | Colunas PII (LGPD) |
+|---|---|---|---|
+| _{{GCP_PROJECT}}.dataset_ | _view_curada_ | _o que tem_ | _telefone, email, ..._ |
+
 ## Decisões Importantes (ADRs)
 
 | # | Decisão | Motivo |

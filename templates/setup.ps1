@@ -6,6 +6,7 @@
 # Uso:
 #   .\setup.ps1 -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto"
 #   .\setup.ps1 -ProjectPath ... -ProjectName ... -Skills cloud-run-deploy,web-scraping
+#   .\setup.ps1 -ProjectPath ... -ProjectName ... -Agents bigquery-analyst,tech-lead
 #   .\setup.ps1 -ProjectPath ... -ProjectName ... -DryRun
 #
 # Nunca sobrescreve arquivo existente (use -Force para isso). Pode rodar de novo
@@ -17,6 +18,7 @@ param(
     [string]$Stack = "typescript,gcp",
     [string]$GcpProject = "<GCP_PROJECT>",
     [string[]]$Skills = @(),
+    [string[]]$Agents = @(),
     [string]$HarnessRepo = "Ericobon/insight-harness",
     [switch]$NoSkills,
     [switch]$Force,
@@ -87,7 +89,11 @@ $vars = @{
     "PROJECT_SLAS"    = "Definir SLAs especificos do projeto."
     "NVIDIA_CLI_PATH" = $nim
     "OBSIDIAN_VAULT"  = $vault
+    "DATA_CATALOG"    = "<caminho do catalogo de tabelas, ex.: docs/database-schema.md, ou remover>"
 }
+
+# Via "powershell -File", listas chegam como UMA string "a,b": normalizar.
+function Split-List { param([string[]]$Items) $Items | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ } }
 
 # --- Constituicao (AGENTS.md = fonte unica; CLAUDE.md importa) ----------------
 
@@ -106,6 +112,11 @@ Install-Template (Join-Path $ct "harness\guard.ps1")       ".claude\harness\guar
 Install-Template (Join-Path $ct "harness\sync-skills.ps1") ".claude\harness\sync-skills.ps1"
 Install-Template (Join-Path $Tpl "damage-control-rules.yaml") ".claude\damage-control-rules.yaml" $vars
 New-ProjectDir ".claude\agents"
+foreach ($a in Split-List $Agents) {
+    $srcAgent = Join-Path $HarnessRoot "agents\$a.md"
+    if (-not (Test-Path $srcAgent)) { Write-Host "  [erro] agente nao existe no harness: $a" -ForegroundColor Red; continue }
+    Install-Template $srcAgent ".claude\agents\$a.md"
+}
 
 # --- Codex ----------------------------------------------------------------------
 
@@ -119,7 +130,7 @@ Write-Step ".gitignore"
 $needed = @(
     ".env", ".env.*", "!.env.example",
     "*.pem", "*.key", "*-key.json", "service-account*.json", "credentials.json",
-    ".claude/settings.local.json", ".claude/harness/guard.log",
+    ".claude/settings.local.json", ".claude/harness/guard.log", "data/exports/",
     "**/graphify-out/", "node_modules/", "__pycache__/", ".venv/"
 )
 $gi = Join-Path $ProjectPath ".gitignore"
@@ -139,9 +150,7 @@ if ($missing.Count -eq 0) {
 # --- Skills do harness (npx skills) --------------------------------------------
 
 if (-not $NoSkills) {
-    # Via "powershell -File", -Skills a,b chega como UMA string "a,b": normalizar.
-    $requested = $Skills | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-    $all = @($CoreSkills + $requested | Select-Object -Unique)
+    $all = @($CoreSkills + (Split-List $Skills) | Select-Object -Unique)
     Write-Step ("Skills: " + ($all -join ", "))
     $npxArgs = @("-y", "skills@latest", "add", $HarnessRepo, "-a", "claude-code", "-a", "codex", "--copy", "-y")
     foreach ($s in $all) { $npxArgs += @("-s", $s) }
