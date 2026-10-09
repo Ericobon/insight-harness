@@ -64,10 +64,18 @@ meu-projeto/
 │   ├── skills/            ← cópia de .agents/skills (sincronizada no início de cada sessão)
 │   ├── agents/            ← subagentes
 │   ├── settings.json      ← permissões + hooks (damage-control, sync de skills)
-│   ├── harness/           ← guard.ps1 (Claude Code E Codex) + sync-skills.ps1
+│   ├── harness/           ← guard.mjs (Claude Code E Codex) + sync-skills.mjs
 │   └── damage-control-rules.yaml
-└── .codex/config.toml     ← sandbox, aprovação, hook do guard
+├── .codex/
+│   ├── config.toml        ← sandbox, aprovação, hook do guard
+│   └── agents/            ← os mesmos agentes no formato do Codex (gerados do .md)
+└── .github/workflows/harness-doctor.yml   ← só com --ci
 ```
+
+Os hooks são Node, sem dependências: funcionam no Windows, Linux, macOS e em sessões na nuvem.
+Os agentes do harness são gerados nos dois formatos: `.claude/agents/<nome>.md` e
+`.codex/agents/<nome>.toml`. Agente sem ferramenta de escrita nem shell roda no Codex com
+`sandbox_mode = "read-only"`. O modelo não é traduzido, então o Codex usa o modelo da sessão.
 
 > `templates/setup.ps1` continua funcionando: hoje é um atalho para `harness init --yes`.
 
@@ -92,13 +100,14 @@ meu-projeto/
 |---|---|
 | Trazer a versão nova do harness para o projeto | `harness update` |
 | Ver se o projeto está saudável / desatualizado | `harness doctor` (exit 1 se houver erro — serve para CI) |
+| Rodar o doctor em todo PR (GitHub Actions) | `harness init --ci` + secret `HARNESS_TOKEN` (token só-leitura do insight-harness) |
 | Adicionar um bundle depois | `harness init --bundles <nome>` |
 | Adicionar uma skill ao harness | criar `skills/<nome>/SKILL.md`, listar no bundle em `bundles.yaml`, `npm test`, push |
 | Criar skill **só deste projeto** | criar em `.agents/skills/<nome>/SKILL.md` (nunca em `.claude/skills`) |
 | Aprovar skill de terceiro | revisar scripts/rede/segredos, adicionar em `external` no `bundles.yaml` com `pin` |
 
-**Como o `update` decide** o que substituir. Vale para os arquivos copiados do harness: `guard.ps1`,
-`sync-skills.ps1` e agentes. O `.harness.json` guarda o hash de cada um no momento da cópia.
+**Como o `update` decide** o que substituir. Vale para os arquivos copiados do harness: `guard.mjs`,
+`sync-skills.mjs` e agentes (`.claude/agents/*.md` e a versão Codex `.codex/agents/*.toml`). O `.harness.json` guarda o hash de cada um no momento da cópia.
 
 | Situação do arquivo no projeto | O que acontece |
 |---|---|
@@ -108,7 +117,9 @@ meu-projeto/
 | Editado no projeto | **mantido**, com aviso (`--force` substitui; revise o diff) |
 
 Templates (`AGENTS.md`, `settings.json`, `.codex/config.toml`…) pertencem ao projeto depois de criados.
-O `update` nunca toca neles. Quem aponta o que falta neles é o `doctor`. As skills são atualizadas
+O `update` nunca toca neles, com uma exceção: se o hook ainda chama `guard.ps1`/`sync-skills.ps1` (versão
+antiga, só Windows), o `update` troca só essa linha para a versão Node e apaga o `.ps1`, se ele estava
+intacto. Quem aponta o que falta neles é o `doctor`. As skills são atualizadas
 pelo `npx skills update`, que roda dentro do `harness update` (pule com `--no-skills`).
 
 **Anatomia mínima de uma skill do harness** (padrão aberto [agentskills.io](https://agentskills.io)):

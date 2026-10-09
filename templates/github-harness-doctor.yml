@@ -1,0 +1,35 @@
+# harness doctor no CI — gerado por `harness init --ci`.
+# Falha o PR se o projeto sair do padrão do harness: SKILL.md com nome errado (no Linux
+# isso quebra), acentos corrompidos, hook de damage-control ausente, .gitignore sem .env...
+#
+# O insight-harness é privado: crie o secret HARNESS_TOKEN no repositório
+# (fine-grained token com "Contents: read-only" só em {{HARNESS_REPO}}).
+name: harness-doctor
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: {{HARNESS_REPO}}
+          token: ${{ secrets.HARNESS_TOKEN }}
+          path: .insight-harness
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci --prefix .insight-harness --omit=dev
+
+      - run: node .insight-harness/bin/harness.mjs doctor .

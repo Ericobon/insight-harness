@@ -1,7 +1,7 @@
 # damage-control-rules.yaml — Policy-as-Code Template
 # Copie este arquivo para {projeto}/.claude/damage-control-rules.yaml
 # e personalize para o projeto específico.
-# O enforcement real é feito pelo hook global (global/harness/guard.ps1).
+# O enforcement real é feito pelo hook .claude/harness/guard.mjs (gerenciado pelo harness).
 
 meta:
   project: "{{PROJECT_NAME}}"

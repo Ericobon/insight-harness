@@ -12,7 +12,7 @@ quando usar**, com as palavras que o usuário usaria.
 
 Onde cada executor procura, no projeto:
 - **Codex:** `.agents/skills/` (fonte única)
-- **Claude Code:** `.claude/skills/` (cópia, sincronizada pelo hook `sync-skills.ps1`)
+- **Claude Code:** `.claude/skills/` (cópia, sincronizada pelo hook `sync-skills.mjs`)
 
 ## Anatomia obrigatória
 

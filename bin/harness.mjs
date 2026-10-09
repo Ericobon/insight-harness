@@ -11,7 +11,8 @@ const HELP = `
 harness — instala e mantém o insight-harness num projeto (Claude Code + Codex)
 
   harness init   [projeto] [opções]  detecta a stack, sugere bundles e instala
-  harness update [projeto] [opções]  atualiza guard/sync/agentes e skills (não pisa em edição local)
+  harness update [projeto] [opções]  atualiza guard/sync/agentes (Claude + Codex) e skills
+                                     sem pisar em edição local; migra hooks PowerShell → Node
   harness doctor [projeto]           diagnostica o projeto (exit 1 se houver erro)
   harness list                       mostra bundles, skills, agentes e o que cada um detecta
 
@@ -25,6 +26,7 @@ Opções:
   --source <repo|dir> origem das skills (padrão: harness_repo do bundles.yaml; use o caminho
                       local para testar skill ainda não publicada)
   --no-skills         não instala/atualiza skills
+  --ci                (init) cria .github/workflows/harness-doctor.yml (doctor em todo PR)
   --yes, -y           sem perguntas (usa os bundles detectados)
   --force             substitui arquivos existentes/editados (revise o diff depois!)
   --dry-run           mostra o que faria, sem gravar
@@ -43,6 +45,7 @@ function parse(argv) {
       'gcp-project': { type: 'string' },
       source: { type: 'string' },
       'no-skills': { type: 'boolean' },
+      ci: { type: 'boolean' },
       yes: { type: 'boolean', short: 'y' },
       force: { type: 'boolean' },
       'dry-run': { type: 'boolean' },

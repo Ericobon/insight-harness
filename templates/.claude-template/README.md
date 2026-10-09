@@ -17,7 +17,7 @@ listadas em `skills-lock.json` (`harness update` para atualizar).
 
 ## Hooks e Damage-Control
 
-O hook de damage-control está em `harness/guard.ps1` (copiado do harness global).
+O hook de damage-control está em `harness/guard.mjs` (gerenciado pelo harness: `harness update`).
 Patterns específicos do projeto em `damage-control-rules.yaml`.
 
 ## Convenção de arquivos

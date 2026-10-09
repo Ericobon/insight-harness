@@ -41,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/sync-skills.ps1\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/harness/sync-skills.mjs\"",
             "timeout": 30
           }
         ]
@@ -53,7 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.mjs\"",
             "timeout": 10
           }
         ]
@@ -65,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.ps1\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/harness/guard.mjs\"",
             "timeout": 15
           }
         ]

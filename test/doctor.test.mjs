@@ -79,7 +79,7 @@ test('syncManaged: cria, mantém edição local e atualiza o intacto', () => {
   const up = project({ 'agents/a.md': 'v2\n', 'agents/b.md': 'v2\n', 'agents/c.md': 'v1\n' });
   const proj = project({ '.claude/agents/a.md': 'v1\n', '.claude/agents/b.md': 'meu\n' });
   const recorded = { '.claude/agents/a.md': sha256('v1\n'), '.claude/agents/b.md': sha256('v1\n') };
-  const pairs = ['a', 'b', 'c'].map((n) => [`agents/${n}.md`, `.claude/agents/${n}.md`]);
+  const pairs = ['a', 'b', 'c'].map((n) => ({ src: `agents/${n}.md`, dest: `.claude/agents/${n}.md` }));
 
   const { results } = syncManaged(up, proj, pairs, recorded);
   const byPath = Object.fromEntries(results.map((r) => [path.basename(r.path), r.action]));

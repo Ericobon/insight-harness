@@ -10,6 +10,7 @@
 #
 # Instruções: o Codex lê AGENTS.md (constituição do projeto) automaticamente.
 # Skills:     o Codex lê .agents/skills/ automaticamente (padrão agentskills.io).
+# Agentes:    .codex/agents/<nome>.toml, gerados pelo harness a partir de agents/<nome>.md.
 # Referência: https://learn.chatgpt.com/docs/config-file/config-reference
 
 approval_policy = "on-request"     # on-request | never
@@ -29,17 +30,17 @@ inherit = "core"
 exclude = ["*_KEY", "*_SECRET", "*_TOKEN", "*_PASSWORD", "*_CREDENTIAL"]
 
 # -----------------------------------------------------------------------------
-# Damage-control — mesmo guard.ps1 do Claude Code (fonte única em .claude/harness/).
+# Damage-control — mesmo guard.mjs do Claude Code (fonte única em .claude/harness/).
 # O payload do hook do Codex tem o mesmo formato (stdin JSON com tool_name e
 # tool_input.command), então o guard funciona sem adaptação para comandos shell.
-# Timeout em segundos.
+# Node, sem dependências: roda em Windows, Linux e macOS. Timeout em segundos.
 # -----------------------------------------------------------------------------
 [[hooks.PreToolUse]]
 matcher = "^Bash$"
 
 [[hooks.PreToolUse.hooks]]
 type = "command"
-command = 'powershell -NoProfile -ExecutionPolicy Bypass -File .claude/harness/guard.ps1'
+command = 'node .claude/harness/guard.mjs'
 timeout = 10
 statusMessage = "Damage-control"
 

@@ -4,6 +4,21 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.2.0] - 2026-10-09
+
+### Multiplataforma + agentes no Codex (etapa 3)
+
+- **Hooks em Node** (`guard.mjs`, `sync-skills.mjs`, sem dependências): funcionam no Windows, Linux,
+  macOS e em sessões na nuvem. As versões `.ps1` saem dos templates.
+- **Migração automática:** o `harness update` troca os hooks `.ps1` por `.mjs` em `.claude/settings.json`
+  e `.codex/config.toml` (só a linha do comando) e apaga o `.ps1` se ele estava intacto.
+- **Guard:** passa a bloquear também `git push -f` e `rm -fr`; escaneia `.mjs/.cjs/.toml` no post-edit.
+- **Agentes no Codex:** cada agente do harness também é gerado em `.codex/agents/<nome>.toml`
+  (`name`, `description`, `developer_instructions`). Sem escrita/shell → `sandbox_mode = "read-only"`.
+- **`harness init --ci`:** cria `.github/workflows/harness-doctor.yml` (doctor em todo PR, roda no Linux).
+- `doctor` aceita hooks `.mjs`, avisa quando ainda são `.ps1` e aponta arquivo gerenciado faltando.
+- 31 testes.
+
 ## [3.1.0] - 2026-10-09
 
 ### 🎉 CLI `harness` (etapa 2)
