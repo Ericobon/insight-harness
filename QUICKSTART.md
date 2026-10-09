@@ -8,33 +8,47 @@ Projeto novo (ou existente) pronto para **Claude Code + Codex** em ~5 minutos.
 
 | Ferramenta | Para quê | Checar |
 |---|---|---|
-| Node 20+ | `npx skills` (instalador de skills) | `node --version` |
+| Node 20+ | CLI `harness` e `npx skills` | `node --version` |
 | Git + `gh` logado | ler o repo privado do harness | `gh auth status` |
 | Claude Code e/ou Codex CLI | executores | `claude --version` / `codex --version` |
-| Este repo clonado | templates e `setup.ps1` | `C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness` |
+| Este repo clonado | catálogo, templates, CLI | `C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness` |
+
+```powershell
+cd C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness
+npm install          # uma vez: dependência do CLI (parser YAML)
+npm link             # opcional: deixa o comando `harness` disponível em qualquer pasta
+```
+
+Sem `npm link`, use `node <harness>\bin\harness.mjs` no lugar de `harness` nos exemplos abaixo.
 
 > O repo `Ericobon/insight-harness` é **privado**: só funciona para quem tem acesso a ele no GitHub.
 
 ---
 
-## 1. Setup Inicial (Uma Vez por Projeto)
+## 1. Projeto novo
 
-### 1.1. Rodar o setup
+### 1.1. `harness init`
 
 ```powershell
-$H = "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness"
-
-# Ver o que seria criado, sem gravar nada
-& "$H\templates\setup.ps1" -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto" -DryRun
-
-# Rodar de verdade (core = git-workflow + security-review entra sempre)
-& "$H\templates\setup.ps1" -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto" `
-    -Stack "Next.js, TypeScript, Firebase" -GcpProject "meu-projeto-gcp" `
-    -Skills cloud-run-deploy,firebase-custom-domain
+cd C:\...\meu-projeto
+harness init                 # detecta a stack, mostra os bundles e pergunta quais instalar
+harness init --dry-run       # só mostra o que faria
+harness init --yes --stack "Next.js, Firebase" --gcp-project meu-gcp   # sem perguntas
+harness init --bundles gcp-firebase,data --agents tech-lead            # escolha explícita
 ```
 
-**Nunca sobrescreve** arquivo existente (`-Force` para forçar), então pode rodar em projeto já
-configurado para completar o que falta. `-NoSkills` pula a instalação de skills.
+Exemplo de detecção:
+
+```
+  [x] core              Base de qualquer projeto…              ← sempre incluído
+  [x] gcp-firebase      Deploy no Cloud Run, Firebase Hosting…  ← arquivo firebase.json
+  [ ] marketing         Pesquisa de mercado, copy…
+  [x] data              Coleta (scraping) e análise de dados…   ← dependência @google-cloud/bigquery
+```
+
+O `init` cria os arquivos que faltam (**nunca sobrescreve** sem `--force`), instala as skills e os
+agentes dos bundles, inclusive skills de terceiros na versão revisada (`pin`), confere se cada skill
+foi mesmo instalada e grava o `.harness.json`. Para ver o catálogo: `harness list`.
 
 O que ele cria:
 
@@ -42,46 +56,29 @@ O que ele cria:
 meu-projeto/
 ├── AGENTS.md              ← constituição ÚNICA (Codex lê direto)
 ├── CLAUDE.md              ← só "@AGENTS.md" + o que é exclusivo do Claude Code
-├── PROJECT.md             ← fonte de verdade (objetivos, decisões, roadmap)
-├── skills-lock.json       ← quais skills vieram do harness e em que versão (hash)
+├── PROJECT.md             ← fonte de verdade (objetivos, decisões, dados)
+├── .harness.json          ← bundles instalados + hash dos arquivos gerenciados (versionar!)
+├── skills-lock.json       ← origem e versão de cada skill instalada
 ├── .agents/skills/        ← skills — FONTE ÚNICA (Codex lê direto)
 ├── .claude/
 │   ├── skills/            ← cópia de .agents/skills (sincronizada no início de cada sessão)
-│   ├── agents/            ← subagentes do projeto
+│   ├── agents/            ← subagentes
 │   ├── settings.json      ← permissões + hooks (damage-control, sync de skills)
-│   ├── harness/guard.ps1  ← damage-control (usado pelo Claude Code E pelo Codex)
+│   ├── harness/           ← guard.ps1 (Claude Code E Codex) + sync-skills.ps1
 │   └── damage-control-rules.yaml
 └── .codex/config.toml     ← sandbox, aprovação, hook do guard
 ```
 
-### 1.2. Escolher as skills
+> `templates/setup.ps1` continua funcionando: hoje é um atalho para `harness init --yes`.
 
-Consulte `bundles.yaml` no harness: cada bundle diz **quando** faz sentido (`detect`) e quais skills
-traz. Instale só o que o projeto usa:
+### 1.2. Preencher, conferir e commitar
 
-```powershell
-# Ver tudo que o harness oferece
-npx skills add Ericobon/insight-harness --list
+1. `PROJECT.md` — missão, arquitetura, decisões, fontes de dados.
+2. `AGENTS.md` — missão e princípios não negociáveis.
+3. `harness doctor` — tem que terminar com **0 erro(s)**.
+4. `git add . && git commit -m "chore: setup insight-harness"`.
 
-# Instalar skills do harness (no diretório do projeto)
-npx skills add Ericobon/insight-harness -a claude-code -a codex --copy -y -s web-scraping -s porkbun-dns
-
-# Skills de terceiros aprovadas (ver "external" no bundles.yaml), ex.: marketing → LinkedIn
-npx skills add Jakeschincariol/linkedin-agent-skill -a claude-code -a codex --copy -y -s li-post -s li-human
-```
-
-- **`--copy` é obrigatório no Windows.** Sem ele, o instalador cria uma *junction* com caminho
-  absoluto e o git grava uma segunda cópia, que diverge quando alguém clona o projeto.
-- O instalador **ignora nome errado sem avisar**. Confira com `npx skills list`.
-- Skill de terceiro só entra no projeto se estiver no `bundles.yaml` (já revisada).
-
-### 1.3. Preencher e commitar
-
-1. `PROJECT.md` — missão, arquitetura, decisões.
-2. `AGENTS.md` — missão e princípios não negociáveis (placeholders em português).
-3. `git add . && git commit -m "chore: setup insight-harness"`.
-
-### 1.4. Primeira sessão em cada executor
+### 1.3. Primeira sessão em cada executor
 
 - **Claude Code:** abra no projeto. O hook `SessionStart` sincroniza `.agents/skills` → `.claude/skills`.
 - **Codex:** na primeira execução, **aprove o projeto e os hooks** quando o Codex pedir. Sem isso ele
@@ -93,11 +90,26 @@ npx skills add Jakeschincariol/linkedin-agent-skill -a claude-code -a codex --co
 
 | Quero… | Comando / ação |
 |---|---|
-| Atualizar as skills do projeto com a versão nova do harness | `npx skills update -p -y` |
-| Adicionar uma skill ao harness | criar `skills/<nome>/SKILL.md` com `metadata.bundle` + `tags`, listar em `bundles.yaml`, push |
+| Trazer a versão nova do harness para o projeto | `harness update` |
+| Ver se o projeto está saudável / desatualizado | `harness doctor` (exit 1 se houver erro — serve para CI) |
+| Adicionar um bundle depois | `harness init --bundles <nome>` |
+| Adicionar uma skill ao harness | criar `skills/<nome>/SKILL.md`, listar no bundle em `bundles.yaml`, `npm test`, push |
 | Criar skill **só deste projeto** | criar em `.agents/skills/<nome>/SKILL.md` (nunca em `.claude/skills`) |
-| Aprovar skill de terceiro | revisar scripts/rede/segredos, adicionar em `external` no `bundles.yaml` com `pin` (commit) |
-| Atualizar guard/settings num projeto existente | `setup.ps1 ... -NoSkills -Force` (⚠ sobrescreve; revise o diff antes de commitar) |
+| Aprovar skill de terceiro | revisar scripts/rede/segredos, adicionar em `external` no `bundles.yaml` com `pin` |
+
+**Como o `update` decide** o que substituir. Vale para os arquivos copiados do harness: `guard.ps1`,
+`sync-skills.ps1` e agentes. O `.harness.json` guarda o hash de cada um no momento da cópia.
+
+| Situação do arquivo no projeto | O que acontece |
+|---|---|
+| Não existe | é criado |
+| Igual ao harness | nada |
+| Intacto desde a última cópia, e o harness mudou | **atualizado** |
+| Editado no projeto | **mantido**, com aviso (`--force` substitui; revise o diff) |
+
+Templates (`AGENTS.md`, `settings.json`, `.codex/config.toml`…) pertencem ao projeto depois de criados.
+O `update` nunca toca neles. Quem aponta o que falta neles é o `doctor`. As skills são atualizadas
+pelo `npx skills update`, que roda dentro do `harness update` (pule com `--no-skills`).
 
 **Anatomia mínima de uma skill do harness** (padrão aberto [agentskills.io](https://agentskills.io)):
 
@@ -112,30 +124,40 @@ metadata:
 ```
 
 O arquivo tem que se chamar exatamente `SKILL.md`. `skill.md` minúsculo não é encontrado no Linux/CI,
-e sem frontmatter a skill nunca dispara.
+e sem frontmatter a skill nunca dispara. O `npm test` do harness confere que todo item do
+`bundles.yaml` existe.
 
 ### 2.1. Migrar um projeto que já tem harness antigo
 
-O `setup.ps1` **pula** o que já existe, então num projeto antigo ele só completa o que falta.
-O resto é migração manual, sempre num branch próprio (`git switch -c chore/harness-v3`):
+Comece pelo diagnóstico, num branch próprio (`git switch -c chore/harness-v3`):
 
-1. **Descobrir qual cópia é a boa.** Projetos antigos têm `.claude/` e `.agents/` duplicados. Cópias
-   geradas pelo PowerShell 5.1 costumam estar com **acentos corrompidos** (`Ã§`, `Ã£`, `â€”`).
-   Procure com `grep -rl "Ã" .agents .claude`. A cópia sem corrupção é a fonte.
-2. **Skills:** a fonte boa vai para `.agents/skills/` (só `SKILL.md` maiúsculo, com frontmatter).
-   Apague `.claude/skills/<nome>` das skills locais: o hook `sync-skills.ps1` recria a cópia.
-3. **Agentes:** ficam só em `.claude/agents/`. Apague `.agents/agents/`, que nenhum executor lê.
-4. **Codex:** `.agents/config.toml` → apagar. Rode o setup para criar `.codex/config.toml` e porte
-   para ele o que era específico do projeto (MCPs, `network_access`).
-5. **Claude Code:** compare `.claude/settings.json` com `templates/.claude-template/settings.json`.
-   Mantenha as regras específicas do projeto (deny de serviço protegido, hooks extras) e acrescente
-   o `SessionStart`, os timeouts em segundos e o `-NoProfile`.
-6. **Constituição:** a parte universal do `CLAUDE.md` (missão, princípios, stack, regras) vai para o
-   `AGENTS.md`. O `CLAUDE.md` fica `@AGENTS.md` + o que for exclusivo do Claude Code.
-7. **Rodar** `setup.ps1 -ProjectPath . -ProjectName X -NoSkills` para completar o que faltar
-   (guard, sync, `.gitignore`).
-8. **Validar:** abrir o Claude Code (o sync deve rodar sem aviso de conflito), `npx skills list`,
-   `grep -rl "Ã" .agents .claude` (tem que voltar vazio), e no Codex aprovar o projeto e os hooks.
+```powershell
+harness doctor        # lista tudo que está fora do padrão, com a correção sugerida
+```
+
+O `doctor` aponta problemas que exigem decisão humana, e por isso a correção é manual:
+1. **Acentos corrompidos (`encoding`).** Projetos antigos têm `.claude/` e `.agents/` duplicados, e
+   cópias geradas pelo PowerShell 5.1 ficam com `Ã§`, `Ã£`, `â€”`. A cópia sem corrupção é a fonte.
+2. **Skills (`skills`, `paridade`).** A fonte boa vai para `.agents/skills/` (só `SKILL.md`
+   maiúsculo, com frontmatter). Skills idênticas às do harness: apague e reinstale com
+   `harness init --bundles …`, assim elas passam a receber atualizações.
+3. **Legado (`legado`).** Apague `.agents/agents/`, `.agents/harness/` e `.agents/config.toml`
+   (porte MCPs e `network_access` para `.codex/config.toml`).
+4. **Constituição (`constituicao`).** A parte universal do `CLAUDE.md` vai para o `AGENTS.md`. O
+   `CLAUDE.md` fica `@AGENTS.md` + o que é exclusivo do Claude Code.
+5. **`settings.json` (`claude`).** Mantenha as regras específicas do projeto e acrescente o que o
+   doctor apontar (SessionStart, timeouts em segundos, git restrito).
+
+Depois:
+
+```powershell
+harness init --bundles <os do projeto> --no-skills   # completa arquivos faltantes e registra os bundles
+harness update --no-skills                           # passa a gerenciar guard/sync/agentes idênticos ao harness
+harness doctor                                       # 0 erro(s)
+```
+
+Agentes que o projeto personalizou (diferentes do harness) **não** passam a ser gerenciados: o
+harness nunca mexe neles. Exemplo real: a migração do saas_ambiente (`chore/harness-v3`).
 
 ---
 

@@ -7,7 +7,7 @@ o harness global (`insight-harness/global/`).
 
 `.claude/skills/` é **cópia gerada** de `.agents/skills/` (fonte única, lida também pelo Codex).
 Crie e edite skills só em `.agents/skills/<nome>/SKILL.md`. As que vieram do harness estão
-listadas em `skills-lock.json` (`npx skills update -p -y` para atualizar).
+listadas em `skills-lock.json` (`harness update` para atualizar).
 
 ## Agentes (`agents/<nome>.md`)
 

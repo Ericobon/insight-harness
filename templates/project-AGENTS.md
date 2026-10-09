@@ -21,7 +21,7 @@ Antes de qualquer ação relevante, leia `PROJECT.md` (fonte de verdade: objetiv
 ## Skills e agentes
 - **Skills:** `.agents/skills/<nome>/SKILL.md` — fonte única (Codex lê direto; `.claude/skills/` é cópia
   gerada pelo `npx skills --copy`). **Edite só em `.agents/skills/`.** Skills vindas do harness estão
-  em `skills-lock.json`; para atualizar: `npx skills update -p -y`.
+  em `skills-lock.json`; para atualizar skills e arquivos do harness: `harness update`.
 - **Agentes:** `.claude/agents/`. Pool cross-projeto em `insight-harness/agents/`.
 - Consulte as skills antes de reinventar um fluxo.
 

@@ -1,0 +1,19 @@
+{
+  "name": "insight-harness",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Harness híbrido Claude Code + Codex da InsightEsfera: init, update e doctor de projetos.",
+  "type": "module",
+  "bin": {
+    "harness": "bin/harness.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "yaml": "^2.6.0"
+  }
+}

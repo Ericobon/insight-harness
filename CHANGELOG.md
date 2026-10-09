@@ -4,6 +4,35 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.1.0] - 2026-10-09
+
+### 🎉 CLI `harness` (etapa 2)
+
+Node (já era pré-requisito por causa do `npx skills`), funciona igual em Windows, Linux e CI.
+`bin/harness.mjs` + `lib/` + `test/` (21 testes, `npm test`).
+
+- **`harness init`**: detecta a stack (arquivos como `firebase.json` e `cloudbuild*.yaml` até 3 níveis
+  de pasta; dependências em `package.json`, `requirements*.txt` e `pyproject.toml`), mostra os bundles
+  com o motivo de cada sugestão, pergunta (ou `--yes`), cria os arquivos que faltam, instala skills do
+  harness e de terceiros **com o `pin` revisado** (`repo#commit`), copia os agentes do bundle e
+  **confere cada skill** (o `npx skills` ignora nome errado em silêncio).
+- **`harness update`**: atualiza guard, sync e agentes usando o hash gravado em `.harness.json`.
+  Arquivo intacto é substituído, arquivo editado no projeto é mantido com aviso (`--force` substitui).
+  Agente legado idêntico ao do harness passa a ser gerenciado, e agente personalizado nunca é tocado.
+  Roda `npx skills update` e avisa sobre bundles novos detectados.
+- **`harness doctor`**: checa constituição (`@AGENTS.md`), `SKILL.md` e frontmatter, paridade
+  `.agents`↔`.claude`, **acentos corrompidos**, hooks do Claude (guard, SessionStart, timeout em
+  segundos, `Bash(git*)`), hook do guard no Codex, legado (`.agents/config.toml`, `.agents/agents`),
+  `.gitignore`, `skills-lock.json` e arquivos gerenciados desatualizados. Exit 1 se houver erro (serve
+  para CI). Validado na versão pré-migração do saas_ambiente: 7 erros e 17 avisos, os mesmos achados
+  da migração manual. Na versão migrada: 0.
+- **`harness list`**: catálogo com skills, agentes, externos e sinais de detecção.
+- `templates/setup.ps1` virou atalho para `harness init --yes` (mesmos parâmetros + `-Bundles`).
+- `bundles.yaml`: o bundle `data` deixa de ser sugerido por qualquer `requirements.txt`. Agora é só
+  com dependência de BigQuery ou scraping.
+
+---
+
 ## [3.0.0] - 2026-10-09
 
 ### 💥 Harness híbrido Claude Code + Codex (etapa 1)

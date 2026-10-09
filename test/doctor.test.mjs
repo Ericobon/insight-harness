@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { runDoctor } from '../lib/doctor.mjs';
+import { sha256 } from '../lib/fsutil.mjs';
+import { GITIGNORE_ENTRIES, syncManaged } from '../lib/scaffold.mjs';
+
+const HARNESS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SKILL = (name) => `---\nname: ${name}\ndescription: faz algo\n---\ncorpo\n`;
+const TEMPLATE_SETTINGS = fs.readFileSync(path.join(HARNESS, 'templates/.claude-template/settings.json'), 'utf8');
+const TEMPLATE_CODEX = fs.readFileSync(path.join(HARNESS, 'templates/.codex-template/config.toml'), 'utf8');
+
+function project(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doctor-'));
+  for (const [rel, content] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), content);
+  }
+  return dir;
+}
+
+const healthy = () => ({
+  'AGENTS.md': '# AGENTS\nregras\n',
+  'CLAUDE.md': '@AGENTS.md\n\n# Claude\n',
+  '.agents/skills/deploy/SKILL.md': SKILL('deploy'),
+  '.claude/skills/deploy/SKILL.md': SKILL('deploy'),
+  '.claude/settings.json': TEMPLATE_SETTINGS,
+  '.codex/config.toml': TEMPLATE_CODEX,
+  '.gitignore': `${GITIGNORE_ENTRIES.join('\n')}\n`,
+  '.harness.json': JSON.stringify({ schema: 1, managed: {} }),
+});
+
+const errorsOf = (dir) => runDoctor(dir, HARNESS).filter((f) => f.level === 'error');
+const checks = (dir) => runDoctor(dir, HARNESS).map((f) => f.check);
+
+test('projeto saudável: nenhum erro nem aviso', () => {
+  const f = runDoctor(project(healthy()), HARNESS).filter((x) => x.level !== 'info');
+  assert.deepEqual(f, []);
+});
+
+test('detecta acentos corrompidos (caso saas_ambiente)', () => {
+  const dir = project({ ...healthy(), '.agents/skills/deploy/SKILL.md': SKILL('deploy').replace('faz algo', 'GuardiÃ£o de produÃ§Ã£o') });
+  assert.ok(errorsOf(dir).some((e) => e.check === 'encoding'));
+});
+
+test('detecta skill.md minúsculo e skill sem frontmatter', () => {
+  const dir = project({ ...healthy(), '.agents/skills/velha/skill.md': SKILL('velha'), '.agents/skills/crua/SKILL.md': '# sem frontmatter\n' });
+  const msgs = errorsOf(dir).filter((e) => e.check === 'skills').map((e) => e.message);
+  assert.equal(msgs.length, 2);
+});
+
+test('detecta cópia divergente e skill só no .claude', () => {
+  const dir = project({ ...healthy(), '.claude/skills/deploy/SKILL.md': SKILL('deploy') + 'editado\n', '.claude/skills/so-claude/SKILL.md': SKILL('so-claude') });
+  assert.equal(checks(dir).filter((c) => c === 'paridade').length, 2);
+});
+
+test('detecta CLAUDE.md sem @AGENTS.md, legado .agents/config.toml e timeout em ms', () => {
+  const settings = JSON.parse(TEMPLATE_SETTINGS);
+  settings.hooks.PreToolUse[0].hooks[0].timeout = 5000;
+  const dir = project({ ...healthy(), 'CLAUDE.md': '# CLAUDE\n', '.agents/config.toml': 'model = "x"\n', '.claude/settings.json': JSON.stringify(settings) });
+  const c = checks(dir);
+  for (const expected of ['constituicao', 'legado', 'claude']) assert.ok(c.includes(expected), expected);
+});
+
+test('sem hook do guard no Codex é erro', () => {
+  const dir = project({ ...healthy(), '.codex/config.toml': 'approval_policy = "on-request"\n' });
+  assert.ok(errorsOf(dir).some((e) => e.check === 'codex'));
+});
+
+test('.gitignore sem .env é erro', () => {
+  const dir = project({ ...healthy(), '.gitignore': 'node_modules/\n' });
+  assert.ok(errorsOf(dir).some((e) => e.check === 'gitignore'));
+});
+
+test('syncManaged: cria, mantém edição local e atualiza o intacto', () => {
+  const up = project({ 'agents/a.md': 'v2\n', 'agents/b.md': 'v2\n', 'agents/c.md': 'v1\n' });
+  const proj = project({ '.claude/agents/a.md': 'v1\n', '.claude/agents/b.md': 'meu\n' });
+  const recorded = { '.claude/agents/a.md': sha256('v1\n'), '.claude/agents/b.md': sha256('v1\n') };
+  const pairs = ['a', 'b', 'c'].map((n) => [`agents/${n}.md`, `.claude/agents/${n}.md`]);
+
+  const { results } = syncManaged(up, proj, pairs, recorded);
+  const byPath = Object.fromEntries(results.map((r) => [path.basename(r.path), r.action]));
+  assert.deepEqual(byPath, { 'a.md': 'update', 'b.md': 'customized', 'c.md': 'create' });
+  assert.equal(fs.readFileSync(path.join(proj, '.claude/agents/a.md'), 'utf8'), 'v2\n');
+  assert.equal(fs.readFileSync(path.join(proj, '.claude/agents/b.md'), 'utf8'), 'meu\n');
+});

@@ -1,2 +1,5 @@
 # Logs do damage-control
 **/harness/guard.log
+
+# Dependencias do CLI harness
+node_modules/

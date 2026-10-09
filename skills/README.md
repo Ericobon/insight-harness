@@ -38,5 +38,5 @@ metadata:
 1. Criar `skills/<nome>/SKILL.md` com o frontmatter acima.
 2. Listar o nome no bundle correspondente em `bundles.yaml`.
 3. Sem caminhos de máquina nem IDs de projeto fixos. Valores do projeto vêm do `PROJECT.md`.
-4. Conferir que aparece: `npx skills add <caminho-do-harness> --list`.
-5. Commit + push. Projetos novos já a encontram, e os existentes atualizam com `npx skills update -p -y`.
+4. Conferir: `npm test` (todo item do bundles.yaml existe) e `harness list`.
+5. Commit + push. Projetos novos já a encontram (`harness init`), e os existentes atualizam com `harness update`.

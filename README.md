@@ -76,7 +76,7 @@ graph TD
 
     %% 5. Setup & Inicialização
     subgraph Setup["Templates & Setup (templates/)"]
-        ST["setup.ps1<br>(Automação de Projeto)"]
+        ST["harness CLI<br>(init / update / doctor)"]
         TMP["Templates (.claude, rules, rules.yaml)"]
     end
 
@@ -112,24 +112,30 @@ insight-harness/
 ├── rules/             ← Regras por linguagem/domínio
 ├── skills/            ← Skills reutilizáveis (padrão agentskills.io — SKILL.md)
 ├── bundles.yaml       ← Catálogo: quais skills, por bundle, quando usar + terceiros aprovados
+├── bin/harness.mjs    ← CLI: init / update / doctor / list
+├── lib/  test/        ← implementação e testes do CLI (npm test)
 ├── design/            ← Módulo de design (ativar quando necessário)
 ├── model-router/      ← Pool multi-LLM com roteamento 3-tier
-└── templates/         ← setup.ps1 + templates de projeto (.claude, .codex, AGENTS/CLAUDE/PROJECT)
+└── templates/         ← templates de projeto (.claude, .codex, AGENTS/CLAUDE/PROJECT) + setup.ps1 (atalho)
 ```
 
-## Como usar em um novo projeto
+## Como usar em um projeto
 
-Guia completo: **[QUICKSTART.md](./QUICKSTART.md)**.
+Guia completo: **[QUICKSTART.md](./QUICKSTART.md)**. Uma vez por máquina: `npm install` (e, se quiser
+o comando global, `npm link`) na pasta do harness.
 
 ```powershell
-$H = "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness"
-& "$H\templates\setup.ps1" -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto" -Skills cloud-run-deploy
+cd C:\...\meu-projeto
+harness init      # detecta a stack (Firebase, BigQuery, Remotion…), sugere bundles e instala
+harness doctor    # diagnostica: acentos corrompidos, skills fora do padrão, hooks, legado…
+harness update    # traz a versão nova do harness sem pisar no que o projeto editou
 ```
 
-Cria `AGENTS.md` (constituição única), `CLAUDE.md` (`@AGENTS.md`), `PROJECT.md`, `.claude/` (hooks +
-permissões), `.codex/config.toml` e instala as skills escolhidas (+ core) em `.agents/skills/`, que o
-Codex lê direto, e em `.claude/skills/`, que é a cópia lida pelo Claude Code. Para atualizar as skills
-depois: `npx skills update -p -y`.
+O `init` cria `AGENTS.md` (constituição única), `CLAUDE.md` (`@AGENTS.md`), `PROJECT.md`, `.claude/`
+(hooks + permissões) e `.codex/config.toml`. Ele também instala as skills dos bundles em
+`.agents/skills/` (lida pelo Codex) e em `.claude/skills/` (cópia lida pelo Claude Code). O
+`.harness.json` guarda o hash de cada arquivo copiado do harness, e é isso que deixa o `update` saber
+o que pode substituir.
 
 ## Camadas do Harness
 

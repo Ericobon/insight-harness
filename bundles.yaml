@@ -9,10 +9,12 @@
 #              segurança (scripts, rede, segredos). `pin` = commit revisado.
 #   tools:     ferramentas que NÃO são skills (serviço, lib, CLI). Ficam registradas
 #              para consulta, não são instaladas pelo harness.
-#   detect:    sinais (arquivos/dependências) que fazem o `harness init` (etapa 2)
-#              sugerir o bundle. Vazio = só por escolha manual.
+#   detect:    sinais que fazem o `harness init` sugerir o bundle. Vazio = só manual.
+#                files: nome de arquivo (aceita *), procurado até 3 níveis de pasta
+#                deps:  dependência em package.json, requirements.txt ou pyproject.toml
+#   agents:    agentes de agents/ copiados para .claude/agents/
 #
-# Instalação manual (até a etapa 2 automatizar): ver QUICKSTART.md, seção 2.
+# Uso: node bin/harness.mjs init <projeto>   (ver QUICKSTART.md)
 # =============================================================================
 
 harness_repo: Ericobon/insight-harness
@@ -52,8 +54,7 @@ bundles:
   data:
     description: Coleta (scraping) e análise de dados (BigQuery).
     detect:
-      files: [pyproject.toml, requirements.txt]
-      deps: ["@google-cloud/bigquery", google-cloud-bigquery]
+      deps: ["@google-cloud/bigquery", google-cloud-bigquery, scrapling, beautifulsoup4, scrapy]
     skills: [web-scraping]
     agents: [bigquery-analyst]   # setup.ps1 -Agents (Claude Code; Codex na etapa 2)
 
