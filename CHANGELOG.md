@@ -17,7 +17,9 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
   (`name`, `description`, `developer_instructions`). Sem escrita/shell → `sandbox_mode = "read-only"`.
 - **`harness init --ci`:** cria `.github/workflows/harness-doctor.yml` (doctor em todo PR, roda no Linux).
 - `doctor` aceita hooks `.mjs`, avisa quando ainda são `.ps1` e aponta arquivo gerenciado faltando.
-- 31 testes.
+- `doctor` acusa erro quando o `.gitignore` esconde arquivo do harness (ex.: `*.json` engolindo
+  `.claude/settings.json`, que levava os hooks a sumir em outra máquina).
+- 32 testes.
 
 ## [3.1.0] - 2026-10-09
 

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -73,6 +74,14 @@ test('sem hook do guard no Codex é erro', () => {
 test('.gitignore sem .env é erro', () => {
   const dir = project({ ...healthy(), '.gitignore': 'node_modules/\n' });
   assert.ok(errorsOf(dir).some((e) => e.check === 'gitignore'));
+});
+
+test('doctor: erro quando o .gitignore esconde arquivo do harness', () => {
+  const dir = project({ ...healthy(), '.gitignore': `${GITIGNORE_ENTRIES.join('\n')}\n*.json\n` });
+  spawnSync('git', ['init', '-q', dir]);
+  const hit = runDoctor(dir, HARNESS).find((f) => f.check === 'gitignore' && f.level === 'error');
+  assert.ok(hit, 'deveria acusar settings.json ignorado');
+  assert.match(hit.message, /\.claude\/settings\.json/);
 });
 
 test('syncManaged: cria, mantém edição local e atualiza o intacto', () => {
