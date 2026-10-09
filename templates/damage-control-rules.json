@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "project": "{{PROJECT_NAME}}",
+    "comment": "Regras DO PROJETO, lidas pelo hook .claude/harness/guard.mjs (Claude Code e Codex), somadas as embutidas: rm -rf, DROP DATABASE/TRUNCATE TABLE e force push (bloqueio); reset --hard, git clean -f, deploys Firebase/Vercel/Cloud Run e Remove-Item -Recurse -Force (confirmacao). pattern = regex sem diferenciar caixa. Bloqueio vence confirmacao. Arquivos sensiveis (.env, *.pem) ficam em permissions.deny do settings.json."
+  },
+  "blockPatterns": [
+    { "pattern": "\\bgit\\s+checkout\\s+--\\s+\\.", "reason": "Descarta todas as mudancas locais nao commitadas" },
+    { "pattern": "\\bDROP\\s+(TABLE|SCHEMA)\\b", "reason": "Delecao de tabela ou schema" },
+    { "pattern": ":\\(\\)\\s*\\{\\s*:\\|:", "reason": "Fork bomb" }
+  ],
+  "confirmPatterns": [
+    { "pattern": "\\bgit\\s+branch\\s+-D\\b", "reason": "Forca delecao de branch sem checar merge" },
+    { "pattern": "\\bgit\\s+push\\b.*\\b(main|master)\\b", "reason": "Push direto na branch principal" },
+    { "pattern": "\\bDELETE\\s+FROM\\b", "reason": "Delecao em massa de registros" },
+    { "pattern": "\\bterraform\\s+(destroy|apply)\\b", "reason": "Modifica infraestrutura real" },
+    { "pattern": "\\bgcloud\\b.*\\bdelete\\b", "reason": "Delecao de recurso GCP" },
+    { "pattern": "\\bbq\\s+rm\\b", "reason": "Remocao de tabela/dataset BigQuery" },
+    { "pattern": "\\bnpm\\s+publish\\b", "reason": "Publicacao de pacote npm" }
+  ]
+}

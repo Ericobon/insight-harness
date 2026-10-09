@@ -5,12 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { evaluate } from '../templates/.claude-template/harness/guard.mjs';
+import { evaluate, loadProjectRules } from '../templates/.claude-template/harness/guard.mjs';
 import { syncSkills } from '../templates/.claude-template/harness/sync-skills.mjs';
 
 const HARNESS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GUARD = path.join(HARNESS, 'templates/.claude-template/harness/guard.mjs');
-const pre = (command) => evaluate({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } });
+const NO_RULES = { block: [], confirm: [] };
+const pre = (command, rules = NO_RULES) => evaluate({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } }, rules);
 
 test('guard: bloqueia comandos destrutivos', () => {
   for (const cmd of ['rm -rf /', 'rm -fr ./src', 'git push --force origin main', 'git push origin main -f', 'psql -c "DROP DATABASE x"']) {
@@ -42,6 +43,25 @@ test('guard: bloqueia secret no arquivo editado', () => {
   const post = (file_path) => evaluate({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path } });
   assert.equal(post(leak).exit, 2);
   assert.equal(post(clean).exit, 0);
+});
+
+test('guard: regras do projeto (JSON) endurecem e somam às embutidas', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rules-'));
+  const file = path.join(dir, 'damage-control-rules.json');
+  fs.writeFileSync(file, JSON.stringify({
+    blockPatterns: [{ pattern: 'git\\s+reset\\s+--hard', reason: 'projeto bloqueia' }, { pattern: '([', reason: 'regex quebrada' }],
+    confirmPatterns: [{ pattern: 'bq\\s+rm', reason: 'apaga tabela' }],
+  }));
+  const rules = loadProjectRules(file);
+  assert.equal(rules.block.length, 1, 'regex inválida é ignorada');
+  assert.equal(pre('git reset --hard HEAD', rules).exit, 2, 'confirmação embutida vira bloqueio');
+  assert.equal(JSON.parse(pre('bq rm -t ds.t', rules).stdout).hookSpecificOutput.permissionDecision, 'ask');
+  assert.equal(pre('git status', rules).exit, 0);
+  assert.deepEqual(loadProjectRules(path.join(dir, 'nao-existe.json')), NO_RULES);
+});
+
+test('guard: PowerShell Remove-Item -Recurse -Force pede confirmação', () => {
+  assert.equal(JSON.parse(pre('Remove-Item -Path dist -Recurse -Force').stdout).hookSpecificOutput.permissionDecision, 'ask');
 });
 
 test('guard: processo real lê stdin, sai 2 e escreve o motivo', () => {

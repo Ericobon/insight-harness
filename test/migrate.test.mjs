@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { toCodexAgent } from '../lib/codex.mjs';
 import { sha256 } from '../lib/fsutil.mjs';
 import { migrateHookText, migrateLegacyHooks } from '../lib/migrate.mjs';
+import { localAgentPairs, syncManaged } from '../lib/scaffold.mjs';
 
 const HARNESS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -64,4 +65,19 @@ test('toCodexAgent: todos os agentes do harness convertem', () => {
     const toml = toCodexAgent(fs.readFileSync(path.join(dir, f), 'utf8'), `agents/${f}`);
     assert.match(toml, /^developer_instructions = /m, f);
   }
+});
+
+test('localAgentPairs: agente do projeto vira .toml do Codex; agente do harness fica de fora', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'local-'));
+  fs.mkdirSync(path.join(dir, '.claude/agents'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.claude/agents/legal.md'), '---\nname: legal\ndescription: LGPD\ntools: Read\n---\nCorpo\n');
+  fs.writeFileSync(path.join(dir, '.claude/agents/planner.md'), '---\nname: planner\ndescription: x\n---\ny\n');
+  fs.writeFileSync(path.join(dir, '.claude/agents/quebrado.md'), 'sem frontmatter');
+  const pairs = localAgentPairs(dir, ['planner']);
+  assert.deepEqual(pairs.map((p) => p.dest).sort(), ['.codex/agents/legal.toml', '.codex/agents/quebrado.toml']);
+  const { results } = syncManaged(HARNESS, dir, pairs, {});
+  const by = Object.fromEntries(results.map((r) => [r.path, r.action]));
+  assert.equal(by['.codex/agents/legal.toml'], 'create');
+  assert.equal(by['.codex/agents/quebrado.toml'], 'invalid-source');
+  assert.match(fs.readFileSync(path.join(dir, '.codex/agents/legal.toml'), 'utf8'), /edite o \.md em \.claude\/agents/);
 });

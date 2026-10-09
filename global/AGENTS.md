@@ -174,7 +174,7 @@ Tipos: feat, fix, refactor, docs, test, chore, perf, ci
 │   ├── settings.json  ← Hooks automáticos de damage-control
 │   ├── skills/        ← Skills específicas do projeto
 │   └── agents/        ← Agentes específicos do projeto
-└── damage-control-rules.yaml  ← Política de operações destrutivas
+└── damage-control-rules.json  ← Política de operações destrutivas (aplicada pelo guard)
 ```
 
 ---

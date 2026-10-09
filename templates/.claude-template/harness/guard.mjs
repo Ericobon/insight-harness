@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Damage-Control Guard - InsightEsfera Harness (Node, sem dependencias: Windows, Linux, macOS).
-// Hook PreToolUse (Bash) e PostToolUse (Write/Edit) do Claude Code e PreToolUse do Codex.
+// Hook PreToolUse (Bash/PowerShell) e PostToolUse (Write/Edit) do Claude Code e PreToolUse do Codex.
+// Regras: as embutidas abaixo + as do projeto em .claude/damage-control-rules.json
+// ({ blockPatterns: [{pattern, reason}], confirmPatterns: [...] }, regex sem diferenciar caixa).
 //
 // Contrato: o payload chega via STDIN como JSON (mesmo formato nos dois executores):
 //   .hook_event_name      -> "PreToolUse" | "PostToolUse"
@@ -15,7 +17,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const LOG_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'guard.log');
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const LOG_FILE = path.join(HERE, 'guard.log');
+const RULES_FILE = path.join(HERE, '..', 'damage-control-rules.json');
 
 export const BLOCK = [
   { pattern: /\brm\s+-(?:[a-z]*r[a-z]*f|[a-z]*f[a-z]*r)[a-z]*\s+(?:["']?[/~.]|\*)/i, reason: 'Delecao recursiva destrutiva' },
@@ -29,6 +33,7 @@ export const CONFIRM = [
   { pattern: /\bfirebase\s+deploy/, reason: 'Deploy em producao (Firebase)' },
   { pattern: /\bvercel\s+.*(?:deploy|--prod)/, reason: 'Deploy em producao (Vercel)' },
   { pattern: /\bgcloud\s+run\s+deploy/, reason: 'Deploy em producao (Cloud Run)' },
+  { pattern: /Remove-Item\b(?=.*-Recurse)(?=.*-Force)/i, reason: 'Delecao recursiva forcada (PowerShell)' },
 ];
 
 export const SECRETS = [
@@ -47,19 +52,33 @@ function log(message, level = 'INFO') {
   try { fs.appendFileSync(LOG_FILE, `[${ts}] [${level}] ${message}\n`); } catch { /* log e opcional */ }
 }
 
+/** Regras do projeto. Arquivo ausente = nenhuma; regex invalida e ignorada (com log). */
+export function loadProjectRules(file = RULES_FILE) {
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, '')); } catch { return { block: [], confirm: [] }; }
+  const compile = (list) => (Array.isArray(list) ? list : []).flatMap((r) => {
+    try { return [{ pattern: new RegExp(r.pattern, 'i'), reason: r.reason ?? 'regra do projeto' }]; } catch {
+      log(`Regra invalida em damage-control-rules.json: ${r?.pattern}`, 'WARN');
+      return [];
+    }
+  });
+  return { block: compile(raw.blockPatterns), confirm: compile(raw.confirmPatterns) };
+}
+
 /** @returns {{exit: number, stdout?: string, stderr?: string}} */
-export function evaluate(payload) {
+export function evaluate(payload, rules = loadProjectRules()) {
   const command = payload?.tool_input?.command;
   const file = payload?.tool_input?.file_path;
   const event = payload?.hook_event_name ?? (command ? 'PreToolUse' : file ? 'PostToolUse' : null);
 
   if (event === 'PreToolUse' && command) {
-    const block = BLOCK.find((b) => b.pattern.test(command));
+    // Bloqueio vence confirmacao: o projeto pode endurecer uma regra embutida, nunca afrouxar.
+    const block = [...rules.block, ...BLOCK].find((b) => b.pattern.test(command));
     if (block) {
       log(`BLOCKED: ${block.reason} | CMD: ${command}`, 'WARN');
       return { exit: 2, stderr: `DAMAGE-CONTROL: comando bloqueado - ${block.reason}\nComando: ${command}` };
     }
-    const confirm = CONFIRM.find((c) => c.pattern.test(command));
+    const confirm = [...rules.confirm, ...CONFIRM].find((c) => c.pattern.test(command));
     if (confirm) {
       log(`CONFIRM-REQUIRED: ${confirm.reason} | CMD: ${command}`, 'WARN');
       return {

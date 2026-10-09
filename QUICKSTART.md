@@ -65,7 +65,7 @@ meu-projeto/
 │   ├── agents/            ← subagentes
 │   ├── settings.json      ← permissões + hooks (damage-control, sync de skills)
 │   ├── harness/           ← guard.mjs (Claude Code E Codex) + sync-skills.mjs
-│   └── damage-control-rules.yaml
+│   └── damage-control-rules.json   ← regras do projeto, aplicadas pelo guard
 ├── .codex/
 │   ├── config.toml        ← sandbox, aprovação, hook do guard
 │   └── agents/            ← os mesmos agentes no formato do Codex (gerados do .md)

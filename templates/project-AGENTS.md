@@ -28,7 +28,7 @@ Antes de qualquer ação relevante, leia `PROJECT.md` (fonte de verdade: objetiv
 ## Damage-control
 Hook `.claude/harness/guard.mjs` (Node, qualquer SO) roda nos dois executores (Claude Code via `.claude/settings.json`,
 Codex via `.codex/config.toml`). Ele bloqueia `rm -rf`, force push e DROP/TRUNCATE e pede confirmação
-antes de deploy em produção. Política específica do projeto: `.claude/damage-control-rules.yaml`.
+antes de deploy em produção. Regras do projeto (aplicadas pelo guard): `.claude/damage-control-rules.json`.
 Se o guard bloquear algo, **não contorne** — explique ao usuário e peça decisão.
 
 ## Economia de tokens

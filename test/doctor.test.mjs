@@ -47,6 +47,12 @@ test('detecta acentos corrompidos (caso saas_ambiente)', () => {
   assert.ok(errorsOf(dir).some((e) => e.check === 'encoding'));
 });
 
+test('mojibake citado como exemplo em código não é erro', () => {
+  const doc = `${SKILL('deploy')}\n| Encoding | sem mojibake (ex: \`Ã©\` em vez de \`é\`) |\n\n\`\`\`\nGuardiÃ£o\n\`\`\`\n`;
+  const dir = project({ ...healthy(), '.agents/skills/deploy/SKILL.md': doc, '.claude/skills/deploy/SKILL.md': doc });
+  assert.ok(!errorsOf(dir).some((e) => e.check === 'encoding'));
+});
+
 test('detecta skill.md minúsculo e skill sem frontmatter', () => {
   const dir = project({ ...healthy(), '.agents/skills/velha/skill.md': SKILL('velha'), '.agents/skills/crua/SKILL.md': '# sem frontmatter\n' });
   const msgs = errorsOf(dir).filter((e) => e.check === 'skills').map((e) => e.message);

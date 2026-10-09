@@ -4,6 +4,20 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.3.0] - 2026-10-09
+
+### Regras do projeto aplicadas de verdade + agentes do projeto no Codex
+
+- **`.claude/damage-control-rules.json`** passa a ser lido pelo `guard.mjs` (Claude Code e Codex),
+  somado às regras embutidas. Bloqueio vence confirmação: o projeto endurece, nunca afrouxa. Substitui
+  o `.yaml`, que nenhum hook lia; o `doctor` avisa quando só existe o `.yaml`.
+- Guard cobre a ferramenta **PowerShell** do Claude Code (matcher `Bash|PowerShell`) e pede confirmação
+  para `Remove-Item -Recurse -Force`. Ideia vinda do harness próprio do insight-assistant.
+- **Agentes do próprio projeto** (`.claude/agents` que não vieram do harness) também ganham versão
+  Codex em `.codex/agents/<nome>.toml`, regenerada no `harness update`.
+- `doctor`: mojibake citado como exemplo dentro de código não é mais erro.
+- 36 testes.
+
 ## [3.2.0] - 2026-10-09
 
 ### Multiplataforma + agentes no Codex (etapa 3)
