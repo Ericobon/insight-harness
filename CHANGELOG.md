@@ -4,6 +4,26 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.6.0] - 2026-10-12
+
+### Agentes em produção sobre o agents-cli + harness que aprende
+
+- **agents-cli como base dos projetos de agente** (o Agent Starter Pack está em manutenção):
+  registrado em `tools:` do bundle `ai-agents`, que também passa a ser detectado por
+  `agents-cli-manifest.yaml`. As skills do Google ficam no projeto (`uvx google-agents-cli setup`);
+  as `ia-agent-*` cobrem o que ele não traz.
+- **References com código e configuração verificados na documentação (12/10/2026):**
+  `ia-agent-design/references/agents-cli-baseline.md` (comandos, layout, escolha do alvo de deploy,
+  lacunas do scaffold), `ia-agent-evaluation/references/eval-pipeline.md` (formato novo do dataset,
+  mapa de métricas, `gate.py` e passo no CI, já que o `pr_checks` gerado não roda eval),
+  `ia-agent-guardrails/references/model-armor-adk.md` (plugin + `after_tool_callback`, porque o
+  plugin não filtra saída de tool), `ia-agent-governance/references/identity-gateway.md` (SPIFFE,
+  modos do gateway, limites, contornos enquanto o produto não atende).
+- **Ciclo de aprendizado:** `global/LEARNING.md` (captura → filtro de confidencialidade →
+  promoção → revalidação), `LEARNINGS.md` (inbox) e `IDEAS.md` (backlog com o porquê).
+- **Template `insight-playbook.md`** criado pelo `harness init` em `docs/references/`: o assistente
+  de reunião lê esse arquivo para embasar sugestões, contornos e perguntas.
+
 ## [3.5.0] - 2026-10-12
 
 ### Agentes de IA no Google Cloud, consultoria e skills de engenharia

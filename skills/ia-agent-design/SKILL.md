@@ -1,6 +1,6 @@
 ---
 name: ia-agent-design
-description: Designs and implements production AI agents on Google Cloud with ADK, Gemini and Gemini Enterprise Agent Platform (formerly Vertex AI) — multi-agent topology, model routing (Flash vs Pro), agent-as-microservice contracts, least-privilege MCP/tools, A2A, sessions and memory, deploy on Agent Runtime or Cloud Run. Use when designing, building or reviewing an agent or multi-agent system, choosing models, defining tools/MCP servers, or writing an agent design doc. Also triggers on "desenhar agente", "arquitetura multi-agente", "ADK", "A2A", "roteamento de modelo".
+description: Designs and implements production AI agents on Google Cloud with ADK, Gemini and Gemini Enterprise Agent Platform (formerly Vertex AI) — multi-agent topology, model routing (Flash vs Pro), agent-as-microservice contracts, least-privilege MCP/tools, A2A, sessions and memory, deploy on Agent Runtime or Cloud Run, scaffolded with Google's agents-cli (successor of Agent Starter Pack). Use when designing, building or reviewing an agent or multi-agent system, choosing models, defining tools/MCP servers, or writing an agent design doc. Also triggers on "desenhar agente", "arquitetura multi-agente", "ADK", "A2A", "roteamento de modelo", "agents-cli", "agent starter pack".
 metadata:
   bundle: ai-agents
   tags: "adk, gemini, agents, multi-agent, a2a, mcp, cloud-run, agent-runtime"
@@ -14,6 +14,14 @@ own after handoff.
 
 > Values come from `PROJECT.md`: `<GCP_PROJECT>`, `<REGION>`, deploy target, models allowed by the customer.
 > Product names change often: confirm against the current docs (`docs.cloud.google.com/gemini-enterprise-agent-platform`, `adk.dev`) before quoting them to a customer.
+
+## 0. Baseline: agents-cli, then our layer on top
+Scaffold with **agents-cli** (`uvx google-agents-cli setup`, `agents-cli create`). Agent Starter Pack
+is in maintenance mode. The generated project already brings ADK, FastAPI, Terraform per
+environment, CI/CD, eval and tracing, and the customer inherits a Google-maintained layout. This
+skill adds what the baseline leaves out: the design doc, business sign-off, the eval gate,
+tool-output guardrails, identity/gateway, rollback and handoff. Commands, layout, deploy-target
+choice and the list of gaps: `references/agents-cli-baseline.md`.
 
 ## When to use
 - Starting an agent or multi-agent system from requirements (after `consult-discovery`).
@@ -67,7 +75,8 @@ One page per agent, written before implementation (see `dev-spec-driven-ai`):
 
 ## 7. Deploy and operate
 - **One deploy target, documented:** Agent Runtime (managed) or Cloud Run (FastAPI + ADK; see
-  `infra-cloud-run-deploy`, `dev-fastapi`).
+  `infra-cloud-run-deploy`, `dev-fastapi`). Governance in scope (Agent Gateway ingress, Agent
+  Identity) points to Agent Runtime: see the decision table in `references/agents-cli-baseline.md`.
 - Docker multi-stage, non-root, base image pinned; `uv` + lockfile; config via Pydantic Settings;
   secrets in Secret Manager.
 - OpenTelemetry → Cloud Trace (GenAI conventions), structured logs, dashboards for cost, latency and
@@ -82,3 +91,4 @@ One page per agent, written before implementation (see `dev-spec-driven-ai`):
 - [ ] Managed sessions; memory only if needed and documented.
 - [ ] Eval gate and guardrails in place before production.
 - [ ] Managed Google component chosen wherever one exists; custom code justified.
+- [ ] Every gap or Preview dependency has an interim pattern and the feature that will replace it.

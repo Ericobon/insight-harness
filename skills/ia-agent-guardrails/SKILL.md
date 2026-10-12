@@ -29,10 +29,11 @@ user input ─► [1 input screen] ─► model ◄─► tools ─► [2 tool-o
 1. **Input screen** — Model Armor templates for prompt injection/jailbreak, harmful content and
    sensitive data (DLP) before the prompt reaches the model. In ADK, use the Model Armor plugin
    (model callbacks) instead of hand-written checks. Redact or reject personal data that the use case
-   does not need.
+   does not need. Code, options and limits: `references/model-armor-adk.md`.
 2. **Tool and retrieval outputs** — documents, web pages, emails and API responses can carry
    instructions (indirect injection). Screen them too, not only the user turn; never let retrieved
-   text change tool permissions.
+   text change tool permissions. The ADK Model Armor plugin **skips tool outputs**: screen them in an
+   `after_tool_callback` or at Agent Gateway egress (`references/model-armor-adk.md`).
 3. **Output validation** — the agent returns a Pydantic model; anything that does not parse is
    rejected and retried or answered with a safe fallback. Check that numbers come from tool results
    (grounding).
@@ -46,6 +47,9 @@ user input ─► [1 input screen] ─► model ◄─► tools ─► [2 tool-o
 
 ## Logging and privacy
 - No personal data in logs or traces; log the guardrail verdict and reason, not the raw content.
+- agents-cli deployments made with Terraform log **full prompts and responses** to GCS/BigQuery
+  (traces carry no content by default). Agree on retention and redaction with the customer before
+  go-live.
 - Keep an audit trail of blocked requests for the security team.
 
 ## Checklist

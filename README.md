@@ -107,11 +107,14 @@ insight-harness/
 │   ├── CLAUDE.md      ← Constituição global base
 │   ├── GRAPHIFY.md    ← Economia de tokens (uso obrigatório)
 │   ├── OBSIDIAN.md    ← Knowledge management (padrão ouro)
+│   ├── LEARNING.md    ← Como o harness aprende com os projetos
 │   └── AGENTS.md      ← Pool de agentes universal
 ├── agents/            ← Agentes reutilizáveis cross-projeto
 ├── rules/             ← Regras por linguagem/domínio
 ├── skills/            ← Skills reutilizáveis (padrão agentskills.io — SKILL.md)
 ├── bundles.yaml       ← Catálogo: quais skills, por bundle, quando usar + terceiros aprovados
+├── LEARNINGS.md       ← Inbox: descobertas dos projetos esperando virar padrão (global/LEARNING.md)
+├── IDEAS.md           ← Backlog de melhorias do harness e do assistente, com o porquê
 ├── bin/harness.mjs    ← CLI: init / update / doctor / list
 ├── lib/  test/        ← implementação e testes do CLI (npm test)
 ├── design/            ← Módulo de design (ativar quando necessário)

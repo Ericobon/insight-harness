@@ -55,6 +55,10 @@ delivery pipeline**, not a report at the end.
   user simulation. Efficiency metrics (tool calls, tokens, duration) are reported, not gated.
 - **Agent Platform evaluation** (Gen AI evaluation service) for managed metrics, rubrics and
   simulation at scale. Some ADK criteria call it.
+- **agents-cli** (the baseline scaffold): `agents-cli eval run | compare | analyze`, dataset in
+  `tests/eval/datasets/`, metrics in `tests/eval/eval_config.yaml`, code metrics for the
+  deterministic gates and LLM-as-judge metrics with a rubric. Its PR pipeline has **no eval gate**:
+  add one. Format, metric map, gate script and CI step: `references/eval-pipeline.md`.
 - Confirm criterion names against the current ADK docs (`adk.dev/evaluate`) — they evolve.
 
 ## 5. Gates in CI/CD

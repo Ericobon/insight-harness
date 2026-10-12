@@ -57,8 +57,20 @@ bundles:
   ai-agents:
     description: Agentes de IA em produção no Google Cloud — ADK, Gemini, avaliação, guardrails, governança e RAG.
     detect:
+      files: [agents-cli-manifest.yaml]
       deps: [google-adk, google-genai, google-cloud-aiplatform, a2a-sdk, "@google/adk", "@google/genai"]
     skills: [ia-agent-design, ia-agent-evaluation, ia-agent-guardrails, ia-agent-governance, ia-rag]
+    tools:
+      - name: agents-cli
+        url: https://github.com/google/agents-cli
+        license: Google (confirmar no repositório)
+        requires: uv, Python, projeto GCP
+        notes: >-
+          Sucessor oficial do Agent Starter Pack (em manutenção). Gera o projeto ADK com Terraform por
+          ambiente, CI/CD, eval e tracing, e instala skills próprias do Google no Claude Code/Codex
+          (`uvx google-agents-cli setup`, atualizar com `agents-cli update`). É a base dos projetos de
+          agente; as skills ia-agent-* cobrem o que ele não traz (ver
+          ia-agent-design/references/agents-cli-baseline.md). Não copiar as skills dele para o harness.
 
   consulting:
     description: Engajamentos de consultoria — discovery com stakeholders, requisitos, diagramas para não técnicos e handoff.

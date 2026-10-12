@@ -35,6 +35,9 @@ the Apigee model), now applied to agents.
 | Content safety | **Model Armor** | WAF / threat protection |
 | Visibility | Cloud Trace / Logging / Monitoring, unified trace viewer | API analytics |
 
+Hands-on details (SPIFFE principal, `.agent_engine_config.json`, gateway modes and limits) and
+interim patterns for when the product does not fit yet: `references/identity-gateway.md`.
+
 ## Design steps
 1. **Inventory:** register every agent, owner, purpose, tools, data classes, environment.
 2. **Identity:** one identity per agent; no shared service accounts; no user credentials in agents.
