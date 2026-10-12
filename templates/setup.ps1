@@ -4,7 +4,7 @@
 #
 # Uso (igual ao antigo):
 #   .\setup.ps1 -ProjectPath "C:\...\meu-projeto" -ProjectName "MeuProjeto"
-#   .\setup.ps1 -ProjectPath ... -ProjectName ... -Skills cloud-run-deploy -Agents bigquery-analyst
+#   .\setup.ps1 -ProjectPath ... -ProjectName ... -Skills infra-cloud-run-deploy -Agents bigquery-analyst
 #   .\setup.ps1 -ProjectPath ... -ProjectName ... -Bundles gcp-firebase,data -DryRun
 #
 # Sem -Bundles: instala os bundles detectados na stack (sem perguntar).

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { collectDeps, detectBundles, loadCatalog, resolveBundles } from '../lib/catalog.mjs';
 import { walk } from '../lib/fsutil.mjs';
+import { parse } from 'yaml';
 
 const HARNESS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -80,5 +81,28 @@ test('bundles.yaml real: toda skill listada existe em skills/ e todo agente em a
     for (const a of b.agents ?? []) {
       assert.ok(fs.existsSync(path.join(HARNESS, 'agents', `${a}.md`)), `${name}: agente ${a}`);
     }
+  }
+});
+
+const PREFIXES = ['dev', 'seg', 'infra', 'saas', 'mkt', 'midia', 'dados', 'design'];
+
+test('skills/: nome com prefixo de categoria, igual à pasta, e metadata.bundle igual ao bundle do catálogo', () => {
+  const cat = loadCatalog(HARNESS);
+  const bundleOf = Object.fromEntries(Object.entries(cat.bundles).flatMap(([b, d]) => (d.skills ?? []).map((s) => [s, b])));
+  const dirs = fs.readdirSync(path.join(HARNESS, 'skills'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  for (const dir of dirs) {
+    const fm = parse(fs.readFileSync(path.join(HARNESS, 'skills', dir, 'SKILL.md'), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)[1]);
+    assert.equal(fm.name, dir, `${dir}: name`);
+    assert.ok(PREFIXES.includes(dir.split('-')[0]), `${dir}: prefixo fora de ${PREFIXES.join('/')}`);
+    assert.ok(bundleOf[dir], `${dir}: não está em nenhum bundle`);
+    assert.equal(fm.metadata?.bundle, bundleOf[dir], `${dir}: metadata.bundle`);
+  }
+});
+
+test('renamed: todo nome novo existe em skills/ e nenhum nome antigo sobrou', () => {
+  const { renamed } = loadCatalog(HARNESS);
+  for (const [old, now] of Object.entries(renamed)) {
+    assert.ok(fs.existsSync(path.join(HARNESS, 'skills', now, 'SKILL.md')), `${old} → ${now}`);
+    assert.ok(!fs.existsSync(path.join(HARNESS, 'skills', old)), `${old} ainda existe`);
   }
 });

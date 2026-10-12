@@ -102,3 +102,10 @@ test('syncManaged: cria, mantém edição local e atualiza o intacto', () => {
   assert.equal(fs.readFileSync(path.join(proj, '.claude/agents/a.md'), 'utf8'), 'v2\n');
   assert.equal(fs.readFileSync(path.join(proj, '.claude/agents/b.md'), 'utf8'), 'meu\n');
 });
+
+test('skill com nome antigo (renamed) gera aviso com o nome novo', () => {
+  const dir = project({ ...healthy(), '.agents/skills/git-workflow/SKILL.md': SKILL('git-workflow'), '.claude/skills/git-workflow/SKILL.md': SKILL('git-workflow') });
+  const hit = runDoctor(dir, HARNESS).find((f) => f.check === 'renomeada');
+  assert.ok(hit);
+  assert.match(hit.message, /git-workflow → dev-git-workflow/);
+});

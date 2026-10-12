@@ -4,6 +4,24 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.4.0] - 2026-10-12
+
+### Biblioteca completa de skills, com prefixo por categoria
+
+- **Prefixo por categoria em todas as skills:** `dev-`, `seg-`, `infra-`, `saas-`, `mkt-`, `midia-`,
+  `dados-`, `design-` (ex.: `git-workflow` → `dev-git-workflow`). O mapa antigo → novo fica em
+  `renamed:` no `bundles.yaml`, e o `doctor` avisa o projeto que ainda tem o nome antigo.
+- **Do saas_ambiente, generalizadas** (sem nome de projeto, valores via `PROJECT.md`):
+  `seg-firestore-rules-audit`, `seg-lgpd-optout-check`, `saas-lead-entity-scaffold`,
+  `saas-campaign-worker` (bundle `saas-multitenant`), `dev-token-optimizer` (core), `design-system`.
+- **Terceiros copiados para dentro do harness** (MIT, LICENSE e commit de origem preservados em
+  `metadata.upstream*`): 13 skills de Instagram (`midia-ig-*`), 11 de LinkedIn (`midia-li-*`, antes
+  externas) e `design-anatomy` (ilustrações isométricas).
+- **Bundles novos:** `social` (redes sociais) e `design`.
+- **Ferramentas registradas** (não são skills): Shannon, ScrapeGraphAI, public-apis, OpenTakeoff,
+  Sandcastles MCP, ComfyUI-Ref2VA-VSA, awesome-opus5-5-videos e heretic (só uso interno; saiu de `rejected`). `harness list` mostra as ferramentas.
+- Testes garantem prefixo, `name` = pasta, `metadata.bundle` = bundle do catálogo e alvos do `renamed`. 39 testes.
+
 ## [3.3.0] - 2026-10-09
 
 ### Regras do projeto aplicadas de verdade + agentes do projeto no Codex

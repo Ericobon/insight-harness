@@ -22,41 +22,115 @@ harness_repo: Ericobon/insight-harness
 bundles:
 
   core:
-    description: Base de qualquer projeto — git e revisão de segurança.
+    description: Base de qualquer projeto — git, revisão de segurança, economia de tokens e documentação no Obsidian.
     always: true
-    skills: [git-workflow, security-review]
+    skills: [dev-git-workflow, seg-security-review, dev-token-optimizer, dev-obsidian-sync]
+    tools:
+      - name: Shannon
+        url: https://github.com/KeygraphHQ/shannon
+        license: AGPL-3.0
+        requires: Docker, chave de API de LLM
+        notes: >-
+          Pentester autônomo (white-box): lê o código, acha vetores e EXECUTA exploits reais para
+          provar a falha. Só contra app próprio, em local/staging, nunca em produção nem em alvo de
+          terceiros. Complementa seg-security-review; o resultado passa pelo agente security-sentinel.
+      - name: heretic
+        url: https://github.com/p-e-w/heretic
+        license: AGPL-3.0
+        requires: Python, GPU, PyTorch
+        notes: >-
+          Remove o alinhamento de segurança (recusas) de LLMs open-weight. SÓ uso interno/pesquisa:
+          nunca em produto, agente ou entrega para cliente. Cópia privada em Ericobon/heretic.
 
   gcp-firebase:
     description: Deploy no Cloud Run, Firebase Hosting, domínios e DNS.
     detect:
       files: [firebase.json, .firebaserc, "cloudbuild*.yaml", app.yaml]
-    skills: [cloud-run-deploy, firebase-custom-domain, domain-migration, porkbun-dns]
+    skills: [infra-cloud-run-deploy, infra-firebase-custom-domain, infra-domain-migration, infra-porkbun-dns]
 
   saas-multitenant:
-    description: SaaS Firebase org-scoped com LGPD (rules, opt-out, entidades).
+    description: SaaS Firebase org-scoped com LGPD (rules, opt-out, entidade Lead, campanhas).
     detect:
       files: [firestore.rules]
-    skills: []   # etapa 3: firestore-rules-audit, lgpd-optout-check, lead-entity-scaffold (do saas_ambiente)
+    skills: [seg-firestore-rules-audit, seg-lgpd-optout-check, saas-lead-entity-scaffold, saas-campaign-worker]
 
   marketing:
-    description: Pesquisa de mercado, copy, campanhas outbound e conteúdo social.
-    skills: [market-research, landing-page-copy, marketing-campaign, b2b-outbound-campaign, social-publisher]
-    external:
-      - repo: Jakeschincariol/linkedin-agent-skill
-        skills: [li-post, li-comment, li-reply, li-profile, li-plan, li-human, li-repurpose, li-carousel, li-audit, li-dm, li-inbox]
-        license: MIT
-        pin: add2c23882fe79180737d242ff80a5da205eda6a
-        reviewed: 2026-10-09
+    description: Pesquisa de mercado, copy, campanhas e outbound B2B.
+    skills: [mkt-market-research, mkt-landing-page-copy, mkt-marketing-campaign, mkt-b2b-outbound-campaign]
+
+  social:
+    description: Conteúdo e publicação em redes sociais (Instagram, LinkedIn, multi-plataforma).
+    skills:
+      - midia-social-publisher
+      # Instagram — Jakeschincariol/instagram-agent-skill @d03c56b (MIT), copiadas e renomeadas.
+      # Scripts Python stdlib-only, sem rede nem subprocess. Perfil de voz: midia-ig-human/voice-template.md
+      - midia-ig-audit
+      - midia-ig-caption
+      - midia-ig-carousel
+      - midia-ig-comment
+      - midia-ig-dm
+      - midia-ig-human
+      - midia-ig-plan
+      - midia-ig-profile
+      - midia-ig-reel
+      - midia-ig-reply
+      - midia-ig-repurpose
+      - midia-ig-story
+      - midia-ig-viral
+      # LinkedIn — Jakeschincariol/linkedin-agent-skill @add2c23 (MIT), copiadas e renomeadas.
+      # Só gera texto para colar; não posta nem automatiza (ToS). Perfil de voz: midia-li-human/voice-template.md
+      - midia-li-audit
+      - midia-li-carousel
+      - midia-li-comment
+      - midia-li-dm
+      - midia-li-human
+      - midia-li-inbox
+      - midia-li-plan
+      - midia-li-post
+      - midia-li-profile
+      - midia-li-reply
+      - midia-li-repurpose
+    tools:
+      - name: Sandcastles MCP
+        url: https://sandcastles.ai
+        license: comercial (planos Pro, Visionary ou Titan; o Starter não tem MCP)
         notes: >-
-          Só gera texto para colar manualmente; não posta nem automatiza o LinkedIn (de propósito,
-          por causa dos ToS). li-human tem 2 scripts Python stdlib-only, sem rede e sem subprocess.
+          MCP que liga o Claude à watchlist de vídeos analisados no Sandcastles, para achar padrões
+          de criadores em lote. Guia de setup + prompt de análise de criadores (PDF):
+          https://drive.google.com/file/d/1fNNlzQUNnsmt1PhgenX7rSpo7fGY9iav/view
 
   data:
     description: Coleta (scraping) e análise de dados (BigQuery).
     detect:
-      deps: ["@google-cloud/bigquery", google-cloud-bigquery, scrapling, beautifulsoup4, scrapy]
-    skills: [web-scraping]
+      deps: ["@google-cloud/bigquery", google-cloud-bigquery, scrapling, beautifulsoup4, scrapy, scrapegraphai]
+    skills: [dados-web-scraping]
     agents: [bigquery-analyst]   # setup.ps1 -Agents (Claude Code; Codex na etapa 2)
+    tools:
+      - name: ScrapeGraphAI
+        url: https://github.com/ScrapeGraphAI/Scrapegraph-ai
+        license: MIT
+        requires: Python 3.10+, Playwright, um LLM (OpenAI, Ollama etc.)
+        notes: >-
+          Scraping guiado por LLM: descreve o que quer em linguagem natural e recebe JSON.
+          Alternativa ao Scrapling (dados-web-scraping) quando o layout muda muito ou a extração é
+          semântica; custa tokens por página. Criar skill-wrapper quando um projeto adotar.
+      - name: public-apis
+        url: https://github.com/public-apis/public-apis
+        license: MIT
+        notes: Lista curada de APIs públicas gratuitas, para achar fonte de dados. Também citada no agente market-researcher.
+      - name: OpenTakeoff
+        url: https://github.com/Kentucky-ai/opentakeoff
+        license: AGPL-3.0
+        requires: Node.js (roda no browser; servidor MCP em mcp/)
+        notes: >-
+          Levantamento de quantitativos (takeoff) em PDF de planta, para construção e pisos, com MCP
+          nativo. Só para projeto do setor de construção. AGPL: não embutir em produto fechado.
+
+  design:
+    description: UI, design system e ilustrações técnicas.
+    skills: [design-system, design-anatomy]
+    # design-anatomy — wheresryan22/anatomy @689dcf9 (MIT), copiada sem os HTML gerados dos exemplos
+    # (recrie com `node examples/<nome>/build.mjs`). Scripts abrem Chrome headless local, sem rede externa.
 
   video:
     description: Produção de vídeo programático e avatares.
@@ -67,7 +141,9 @@ bundles:
         skills: ["*"]
         license: "ver repo"
         reviewed: null   # pendente — instaladas no saas_ambiente em 2026-10-03 sem revisão formal
-        notes: Skills oficiais do Remotion. Já em uso no saas_ambiente (skills-lock.json).
+        notes: >-
+          Skills oficiais do Remotion, mantidas pelo upstream; ficam com o nome remotion-*
+          (renomear exigiria copiar e perder o update). Já em uso no saas_ambiente (skills-lock.json).
     tools:
       - name: Duix-Avatar
         url: https://github.com/duixcom/Duix-Avatar
@@ -78,20 +154,54 @@ bundles:
         notes: >-
           Serviço local (TTS em :18180, vídeo em :8383/easy/submit). Criar uma skill-wrapper
           só quando um projeto (ex.: creatives-studio) for de fato usar avatar.
+      - name: ComfyUI-Ref2VA-VSA
+        url: https://github.com/Kablex/ComfyUI-Ref2VA-VSA
+        license: Apache-2.0
+        requires: ComfyUI, GPU NVIDIA de 24 GB (RTX 4090), modelo MiniMax H3 Ref2VA
+        notes: Custom node do ComfyUI que gera vídeo de 5 s a partir de imagens de referência do personagem (~72 s por vídeo).
+      - name: awesome-opus5-5-videos
+        url: https://github.com/yihui-dev/awesome-opus5-5-videos
+        license: MIT
+        notes: Coleção de vídeos virais feitos com Claude Opus 5.5 e os prompts por trás (pasta prompts/). Referência de prompt para vídeo.
 
   ios:
     description: Apps Apple (SwiftUI/UIKit).
     detect:
       files: ["*.xcodeproj", Package.swift]
-    skills: [liquid-glass-design]
+    skills: [design-liquid-glass]
+
+# Renomeações (nome antigo → novo). O `harness doctor` avisa o projeto que ainda tem o nome antigo.
+renamed:
+  git-workflow: dev-git-workflow
+  obsidian-sync: dev-obsidian-sync
+  security-review: seg-security-review
+  cloud-run-deploy: infra-cloud-run-deploy
+  firebase-custom-domain: infra-firebase-custom-domain
+  domain-migration: infra-domain-migration
+  porkbun-dns: infra-porkbun-dns
+  market-research: mkt-market-research
+  landing-page-copy: mkt-landing-page-copy
+  marketing-campaign: mkt-marketing-campaign
+  b2b-outbound-campaign: mkt-b2b-outbound-campaign
+  social-publisher: midia-social-publisher
+  web-scraping: dados-web-scraping
+  liquid-glass-design: design-liquid-glass
+  token-optimizer: dev-token-optimizer
+  firestore-rules-audit: seg-firestore-rules-audit
+  lgpd-optout-check: seg-lgpd-optout-check
+  lead-entity-scaffold: saas-lead-entity-scaffold
+  campaign-worker: saas-campaign-worker
+  li-audit: midia-li-audit
+  li-carousel: midia-li-carousel
+  li-comment: midia-li-comment
+  li-dm: midia-li-dm
+  li-human: midia-li-human
+  li-inbox: midia-li-inbox
+  li-plan: midia-li-plan
+  li-post: midia-li-post
+  li-profile: midia-li-profile
+  li-reply: midia-li-reply
+  li-repurpose: midia-li-repurpose
 
 # Avaliados e NÃO incluídos (registro da decisão):
-rejected:
-  - name: public-apis
-    url: https://github.com/public-apis/public-apis
-    reason: Lista de APIs, não é skill. Referenciado no agente market-researcher.
-  - name: heretic
-    url: https://github.com/p-e-w/heretic
-    reason: >-
-      Remove alinhamento de segurança de LLMs. Fora do escopo do harness e risco em
-      produto voltado a cliente. Cópia privada em Ericobon/heretic para referência futura.
+rejected: []
