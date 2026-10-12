@@ -24,7 +24,7 @@ bundles:
   core:
     description: Base de qualquer projeto — git, revisão de segurança, economia de tokens e documentação no Obsidian.
     always: true
-    skills: [dev-git-workflow, seg-security-review, dev-token-optimizer, dev-obsidian-sync]
+    skills: [dev-git-workflow, seg-security-review, seg-secure-code, dev-spec-driven-ai, dev-spec-miner, dev-token-optimizer, dev-obsidian-sync]
     tools:
       - name: Shannon
         url: https://github.com/KeygraphHQ/shannon
@@ -47,6 +47,34 @@ bundles:
     detect:
       files: [firebase.json, .firebaserc, "cloudbuild*.yaml", app.yaml]
     skills: [infra-cloud-run-deploy, infra-firebase-custom-domain, infra-domain-migration, infra-porkbun-dns]
+
+  gcp-platform:
+    description: Arquitetura em nuvem (GCP/multi-cloud), Terraform, SRE e observabilidade.
+    detect:
+      files: ["*.tf"]
+    skills: [infra-cloud-architect, infra-terraform, infra-sre, infra-monitoring]
+
+  ai-agents:
+    description: Agentes de IA em produção no Google Cloud — ADK, Gemini, avaliação, guardrails, governança e RAG.
+    detect:
+      deps: [google-adk, google-genai, google-cloud-aiplatform, a2a-sdk, "@google/adk", "@google/genai"]
+    skills: [ia-agent-design, ia-agent-evaluation, ia-agent-guardrails, ia-agent-governance, ia-rag]
+
+  consulting:
+    description: Engajamentos de consultoria — discovery com stakeholders, requisitos, diagramas para não técnicos e handoff.
+    skills: [consult-discovery, consult-handoff]
+
+  web:
+    description: Front-end e full-stack TypeScript — Next.js 16, TypeScript e testes E2E com Playwright.
+    detect:
+      deps: [next, "@playwright/test"]
+    skills: [dev-nextjs, dev-typescript, dev-playwright]
+
+  python-api:
+    description: APIs Python assíncronas com FastAPI e Pydantic.
+    detect:
+      deps: [fastapi]
+    skills: [dev-fastapi]
 
   saas-multitenant:
     description: SaaS Firebase org-scoped com LGPD (rules, opt-out, entidade Lead, campanhas).
@@ -103,7 +131,7 @@ bundles:
     description: Coleta (scraping) e análise de dados (BigQuery).
     detect:
       deps: ["@google-cloud/bigquery", google-cloud-bigquery, scrapling, beautifulsoup4, scrapy, scrapegraphai]
-    skills: [dados-web-scraping]
+    skills: [dados-web-scraping, dados-sql]
     agents: [bigquery-analyst]   # setup.ps1 -Agents (Claude Code; Codex na etapa 2)
     tools:
       - name: ScrapeGraphAI
@@ -169,6 +197,10 @@ bundles:
     detect:
       files: ["*.xcodeproj", Package.swift]
     skills: [design-liquid-glass]
+
+# jeffallan/claude-skills @1be15d8 (MIT), copiadas e renomeadas: infra-cloud-architect, infra-terraform,
+# infra-sre, infra-monitoring, dev-nextjs (adaptada ao Next.js 16), dev-typescript, dev-playwright,
+# dev-fastapi, dados-sql, ia-rag, seg-secure-code, dev-spec-miner. Só markdown, sem scripts.
 
 # Renomeações (nome antigo → novo). O `harness doctor` avisa o projeto que ainda tem o nome antigo.
 renamed:

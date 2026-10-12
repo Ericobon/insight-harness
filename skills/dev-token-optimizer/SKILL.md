@@ -57,6 +57,8 @@ A economia cresce com o tamanho do codebase; em repo pequeno, ler o arquivo pode
 
 ## 4. Delegação de custo zero (NVIDIA NIM)
 
+> **Pule esta seção** se o `PROJECT.md` proibir envio de código/dados a LLMs de terceiros (ex.: projetos de cliente).
+
 Tarefas mecânicas (formatar JSON, extrair lista, validar regex, resumir log) podem ir para um
 modelo gratuito do NVIDIA NIM, via o CLI do projeto que o `PROJECT.md` indicar (`<NIM_CLI>`).
 O catálogo de modelos muda: liste os disponíveis antes de fixar um nome.

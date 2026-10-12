@@ -4,6 +4,24 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.5.0] - 2026-10-12
+
+### Agentes de IA no Google Cloud, consultoria e skills de engenharia
+
+- **Bundle `ai-agents`** (detecta `google-adk`, `google-genai`, `a2a-sdk`...): `ia-agent-design`
+  (ADK, multi-agente, roteamento Flash/Pro, MCP com menor privilégio, A2A, Agent Runtime/Cloud Run),
+  `ia-agent-evaluation` (golden dataset, checagens determinísticas, LLM-as-judge, `adk eval`, gates
+  no CI), `ia-agent-guardrails` (Model Armor, saída validada com Pydantic, testes adversariais),
+  `ia-agent-governance` (Agent Registry, Agent Identity, Agent Gateway) e `ia-rag`.
+- **Bundle `consulting`:** `consult-discovery` (negócio → requisitos → diagrama para não técnico) e
+  `consult-handoff` (runbooks, treinamento, revisão de prontidão).
+- **Core:** `dev-spec-driven-ai` (spec antes do código e critérios de revisão de código gerado por IA),
+  `seg-secure-code`, `dev-spec-miner`.
+- **De jeffallan/claude-skills @1be15d8 (MIT):** bundles `gcp-platform` (`infra-cloud-architect`,
+  `infra-terraform`, `infra-sre`, `infra-monitoring`), `web` (`dev-nextjs` adaptada ao Next.js 16,
+  `dev-typescript`, `dev-playwright`), `python-api` (`dev-fastapi`) e `dados-sql`.
+- Prefixos novos: `ia-` e `consult-`. `dev-token-optimizer` respeita projeto que proíbe LLM de terceiros.
+
 ## [3.4.0] - 2026-10-12
 
 ### Biblioteca completa de skills, com prefixo por categoria

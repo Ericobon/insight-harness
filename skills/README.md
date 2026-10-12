@@ -20,10 +20,12 @@ Todo nome de skill começa com a categoria (o `npm test` confere):
 
 | Prefixo | Categoria | Exemplos |
 |---|---|---|
-| `dev-` | fluxo de desenvolvimento | `dev-git-workflow`, `dev-token-optimizer`, `dev-obsidian-sync` |
+| `dev-` | desenvolvimento e linguagens | `dev-git-workflow`, `dev-spec-driven-ai`, `dev-nextjs`, `dev-fastapi` |
 | `seg-` | segurança e LGPD | `seg-security-review`, `seg-firestore-rules-audit`, `seg-lgpd-optout-check` |
-| `infra-` | deploy, domínio, DNS | `infra-cloud-run-deploy`, `infra-porkbun-dns` |
+| `infra-` | nuvem, deploy, DNS, SRE | `infra-cloud-run-deploy`, `infra-cloud-architect`, `infra-sre` |
 | `saas-` | entidades e workers de SaaS | `saas-lead-entity-scaffold`, `saas-campaign-worker` |
+| `ia-` | agentes de IA e RAG | `ia-agent-design`, `ia-agent-evaluation`, `ia-rag` |
+| `consult-` | engajamentos de consultoria | `consult-discovery`, `consult-handoff` |
 | `mkt-` | marketing, copy, pesquisa | `mkt-market-research`, `mkt-landing-page-copy` |
 | `midia-` | mídia e redes sociais | `midia-social-publisher`, `midia-ig-reel`, `midia-li-post` |
 | `dados-` | coleta e análise de dados | `dados-web-scraping` |
@@ -46,7 +48,7 @@ skills/<nome>/
 name: <prefixo>-<nome>           # = nome da pasta; minúsculas e hífens
 description: O que faz e QUANDO usar.
 metadata:
-  bundle: core | gcp-firebase | saas-multitenant | marketing | social | data | design | video | ios
+  bundle: core | gcp-firebase | gcp-platform | ai-agents | consulting | web | python-api | saas-multitenant | marketing | social | data | design | video | ios
   tags: "palavras, chave"
 ---
 ```

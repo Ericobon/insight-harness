@@ -84,7 +84,7 @@ test('bundles.yaml real: toda skill listada existe em skills/ e todo agente em a
   }
 });
 
-const PREFIXES = ['dev', 'seg', 'infra', 'saas', 'mkt', 'midia', 'dados', 'design'];
+const PREFIXES = ['dev', 'seg', 'infra', 'saas', 'ia', 'consult', 'mkt', 'midia', 'dados', 'design'];
 
 test('skills/: nome com prefixo de categoria, igual à pasta, e metadata.bundle igual ao bundle do catálogo', () => {
   const cat = loadCatalog(HARNESS);
