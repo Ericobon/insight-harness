@@ -25,6 +25,7 @@ bundles:
     description: Base de qualquer projeto — git, revisão de segurança, economia de tokens e documentação no Obsidian.
     always: true
     skills: [dev-git-workflow, seg-security-review, seg-secure-code, dev-spec-driven-ai, dev-spec-miner, dev-token-optimizer, dev-obsidian-sync]
+    agents: [haiku-worker]   # tarefas mecânicas em Haiku (dev-token-optimizer)
     tools:
       - name: Shannon
         url: https://github.com/KeygraphHQ/shannon

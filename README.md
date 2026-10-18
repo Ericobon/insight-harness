@@ -7,7 +7,7 @@ Repositório de setup padrão para todos os projetos InsightEsfera. Clone, perso
 Um harness é a "constituição" que governa como agentes de IA (Claude, Gemini, Codex, Cursor, etc.) se comportam dentro de um projeto. Ele define:
 
 - **Regras de comportamento** — o que o agente pode/não pode fazer
-- **Agentes especializados** — papéis como tech-lead, security-sentinel, planner, antagonist-reviewer (advogado do diabo) e revisores dedicados (agent-reviewer, python-reviewer, mle-reviewer, analytics-reviewer)
+- **Agentes especializados** — papéis como tech-lead, security-sentinel, planner, antagonist-reviewer (advogado do diabo) e revisores dedicados (agent-reviewer, python-reviewer, mle-reviewer, analytics-reviewer) e o `haiku-worker`, que roda tarefas mecânicas em Haiku
 - **Gatilhos** — hook `.claude/harness/triggers.mjs` que, pelo pedido ou pelo arquivo editado, sugere a skill ou o agente certo (só o que está instalado, uma vez por sessão); regras do projeto em `.claude/triggers.json`
 - **Skills reutilizáveis** — workflows encapsulados por domínio
 - **Hooks automáticos** — guardrails que interceptam operações perigosas
@@ -165,7 +165,7 @@ O harness suporta múltiplos executores e modelos. A escolha do modelo certo oti
 
 ### 2. Roteamento 3-Tier
 - **Tier 1 — Determinístico/codemod**: $0, < 1ms (Prettier, Regex, Scripts).
-- **Tier 2 — Modelo Leve**: Baixa complexidade (Flash, Haiku, Kimi).
+- **Tier 2 — Modelo Leve**: Baixa complexidade (Flash, Haiku, Kimi). No Claude Code, o agente `haiku-worker` (bundle core) cobre esse tier, inclusive em projeto de cliente que proíbe NIM.
 - **Tier 3 — Modelo Pesado**: Raciocínio complexo (Sonnet, Opus, Pro).
 
 ### 3. Delegação Autônoma (NVIDIA NIM — Gratuito)

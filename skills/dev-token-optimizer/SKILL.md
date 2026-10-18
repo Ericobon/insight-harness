@@ -1,10 +1,10 @@
 ---
 name: dev-token-optimizer
-description: Otimiza o consumo de tokens e a gestão de contexto para Claude, Gemini, Codex e outros agentes. Use em sessões longas, antes de explorar código desconhecido, antes de comandos com saída longa e ao escrever CLAUDE.md/AGENTS.md. Prioriza consultas via Graphify, filtra saídas de terminal e delega tarefas mecânicas.
+description: Otimiza o consumo de tokens e a gestão de contexto para Claude, Gemini, Codex e outros agentes. Use em sessões longas, antes de explorar código desconhecido, antes de comandos com saída longa e ao escrever CLAUDE.md/AGENTS.md. Prioriza consultas via Graphify, filtra saídas de terminal e delega tarefas mecânicas (subagente Haiku ou NVIDIA NIM).
 metadata:
   origin: saas_ambiente
   bundle: core
-  tags: "tokens, contexto, graphify, delegacao, nvidia-nim"
+  tags: "tokens, contexto, graphify, delegacao, haiku, subagentes, nvidia-nim"
 ---
 
 # Token Optimizer
@@ -25,7 +25,7 @@ Gemini/Antigravity, Cursor, Codex).
 1. ESTRUTURA       → regras e prompts enxutos; skills sob demanda
 2. NAVEGAÇÃO       → Graphify primeiro (resumo do grafo vs ler arquivos brutos)
 3. RUNTIME HYGIENE → filtros no terminal (head/tail/grep) e leituras parciais
-4. DELEGAÇÃO       → tarefas mecânicas em modelo gratuito (NVIDIA NIM)
+4. DELEGAÇÃO       → tarefas mecânicas em modelo barato (subagente Haiku; NIM onde permitido)
 ```
 
 ## 1. Estrutura & prompts enxutos
@@ -55,16 +55,37 @@ A economia cresce com o tamanho do codebase; em repo pequeno, ler o arquivo pode
 - **Leitura cirúrgica:** usar ranges de linha em arquivos grandes; não despejar 500+ linhas para achar uma função.
 - **Sem re-leitura** de arquivo que não mudou.
 
-## 4. Delegação de custo zero (NVIDIA NIM)
+## 4. Delegação de tarefas mecânicas
 
-> **Pule esta seção** se o `PROJECT.md` proibir envio de código/dados a LLMs de terceiros (ex.: projetos de cliente).
+Tarefa sem julgamento (varrer arquivos e trazer só a conclusão, resumir log, rodar testes e
+relatar falhas, converter formato, extrair lista, preencher boilerplate de um modelo explícito) não
+precisa do modelo de topo. Revisão, segurança, arquitetura, regra de negócio e qualquer decisão
+ficam no modelo principal.
 
-Tarefas mecânicas (formatar JSON, extrair lista, validar regex, resumir log) podem ir para um
-modelo gratuito do NVIDIA NIM, via o CLI do projeto que o `PROJECT.md` indicar (`<NIM_CLI>`).
-O catálogo de modelos muda: liste os disponíveis antes de fixar um nome.
+**Compensa** quando a tarefa gera muita saída ou exige muitas leituras: o subagente gasta o contexto
+dele e devolve só o resumo. **Não compensa** para tarefa pequena: cada subagente começa do zero e o
+custo de montar o contexto come a economia.
+
+### 4a. Subagente Haiku (padrão, inclusive em projeto de cliente)
+
+No Claude Code, o agente `haiku-worker` (bundle `core`, `model: haiku`) faz esse trabalho. Ele é
+do mesmo provedor da sessão principal, então vale em projeto confidencial que proíbe LLM de
+terceiros, a menos que o cliente restrinja o uso de IA como um todo (aí nada é delegado).
+
+- Chame com a tarefa fechada: arquivos, comando, formato de saída. Ambiguidade volta como pergunta.
+- Qualquer outro subagente pode rodar em Haiku com `model: haiku` no frontmatter, ou com o
+  parâmetro `model` ao chamar a ferramenta Agent. Revisores ficam em `sonnet` (ou acima).
+- No Codex o modelo não é traduzido: o agente herda o modelo da sessão.
+
+### 4b. NVIDIA NIM (custo zero, só em projeto próprio)
+
+> **Pule esta subseção** se o `PROJECT.md` proibir envio de código/dados a LLMs de terceiros (ex.: projetos de cliente).
+
+Tarefas mecânicas podem ir para um modelo gratuito do NVIDIA NIM, via o CLI do projeto que o
+`PROJECT.md` indicar (`<NIM_CLI>`). O catálogo de modelos muda: liste os disponíveis antes de fixar
+um nome.
 
 - Registrar a delegação no log que o projeto definir (ex.: `docs/glm-delegation-log.md`).
-- Reservar modelos de topo para arquitetura, segurança e lógica de negócio.
 - Nunca enviar segredos, `.env` ou dados pessoais (LGPD) para o modelo delegado.
 
 ## Checklist rápido
@@ -73,4 +94,4 @@ O catálogo de modelos muda: liste os disponíveis antes de fixar um nome.
 - [ ] Consultei o `graphify` antes de ler vários arquivos?
 - [ ] Comando executado com saída limitada?
 - [ ] Leitura restrita às linhas relevantes?
-- [ ] Tarefa mecânica delegada ao modelo gratuito?
+- [ ] Tarefa mecânica grande delegada ao `haiku-worker` (ou ao NIM, onde permitido)?

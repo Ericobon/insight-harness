@@ -4,6 +4,20 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.9.0] - 2026-10-18
+
+### Delegação para Haiku
+
+- **Agente `haiku-worker`** (bundle `core`, `model: haiku`): tarefas mecânicas sem julgamento
+  (varrer arquivos, resumir log, rodar testes e relatar, converter formato, boilerplate). Não
+  apaga arquivo, não muda estado do git, não instala nem faz deploy; decisão volta como pergunta.
+- **`dev-token-optimizer`**: delegação dividida em subagente Haiku (padrão, vale em projeto de
+  cliente por ser o mesmo provedor) e NVIDIA NIM (só em projeto próprio).
+- **`harness update`** passa a instalar agentes que entraram num bundle já instalado (antes só
+  `init` fazia isso). Não sobrescreve agente local de mesmo nome.
+
+---
+
 ## [3.8.0] - 2026-10-18
 
 ### Peças do ECC, revisores dedicados e gatilhos
