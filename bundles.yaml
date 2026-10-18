@@ -166,6 +166,13 @@ bundles:
           Levantamento de quantitativos (takeoff) em PDF de planta, para construção e pisos, com MCP
           nativo. Só para projeto do setor de construção. AGPL: não embutir em produto fechado.
 
+  data-science:
+    description: Ciência de dados e analytics consultivo — enquadrar a decisão de negócio, modelagem preditiva, experimentos e inferência causal, storytelling para diretoria.
+    detect:
+      deps: [scikit-learn, xgboost, lightgbm, catboost, statsmodels, shap, causalml, econml]
+    skills: [dados-analytics-consulting, dados-ml-modeling, dados-experimentation]
+    agents: [bigquery-analyst]
+
   design:
     description: UI, design system e ilustrações técnicas.
     skills: [design-system, design-anatomy]

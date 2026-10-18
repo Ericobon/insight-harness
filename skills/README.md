@@ -28,7 +28,7 @@ Todo nome de skill começa com a categoria (o `npm test` confere):
 | `consult-` | engajamentos de consultoria | `consult-discovery`, `consult-handoff` |
 | `mkt-` | marketing, copy, pesquisa | `mkt-market-research`, `mkt-landing-page-copy` |
 | `midia-` | mídia e redes sociais | `midia-social-publisher`, `midia-ig-reel`, `midia-li-post` |
-| `dados-` | coleta e análise de dados | `dados-web-scraping` |
+| `dados-` | coleta, análise e ciência de dados | `dados-web-scraping`, `dados-sql`, `dados-ml-modeling`, `dados-experimentation` |
 | `design-` | UI e ilustração | `design-system`, `design-anatomy`, `design-liquid-glass` |
 
 Ao renomear uma skill, registre `antigo: novo` em `renamed:` no `bundles.yaml`: o `harness doctor`

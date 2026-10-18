@@ -1,7 +1,9 @@
 # Insight playbook — {{PROJECT_NAME}}
 
 Read by the InsightEsfera meeting assistant on every answer and every "Ideas" request (Ctrl+I), as
-the project's standard for suggestions. Keep it short and current. Write general practice only: no
+the team's repertoire, not a script. Keep it short and current; deeper background goes in
+`knowledge/*.md` next to this file (one topic per file, `## ` sections pulled in only when they
+relate to the moment). Write general practice only: no
 customer data, code or internal names. Project facts live in `PROJECT.md` and `docs/notes/`.
 
 ## How to contribute in a meeting
@@ -73,3 +75,9 @@ customer data, code or internal names. Project facts live in `PROJECT.md` and `d
 ## Project-specific notes
 
 <!-- Standards, decisions or lessons that apply to this project only. Keep customer data out. -->
+
+## Open questions about this project
+
+<!-- What is still unknown (scope, owners, data, platform, rituals). The assistant uses it to ask
+     pertinent questions; move each answer to PROJECT.md once known. -->
+

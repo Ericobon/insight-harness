@@ -4,6 +4,20 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.7.0] - 2026-10-18
+
+### Ciência de dados consultiva + base de conhecimento do assistente
+
+- **Bundle `data-science`** (detecta `scikit-learn`, `xgboost`, `lightgbm`, `statsmodels`, `shap`...):
+  `dados-analytics-consulting` (decisão → pergunta analítica → árvore de KPIs → auditoria de dados →
+  dimensionamento → storytelling), `dados-ml-modeling` (churn, propensão, LTV, segmentação,
+  previsão; validação out-of-time, métricas ligadas à ação, SHAP, LGPD, BigQuery ML/Vertex) e
+  `dados-experimentation` (teste A/B, CUPED, holdout de campanha, uplift, diff-in-diff, controle
+  sintético).
+- **Template `insight-playbook.md`:** passa a ser repertório, não roteiro; aponta para
+  `docs/references/knowledge/*.md` (base de conhecimento lida pelo assistente por relevância) e
+  ganha a seção "Open questions about this project".
+
 ## [3.6.0] - 2026-10-12
 
 ### Agentes em produção sobre o agents-cli + harness que aprende
