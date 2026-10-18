@@ -59,7 +59,8 @@ bundles:
     detect:
       files: [agents-cli-manifest.yaml]
       deps: [google-adk, google-genai, google-cloud-aiplatform, a2a-sdk, "@google/adk", "@google/genai"]
-    skills: [ia-agent-design, ia-agent-evaluation, ia-agent-guardrails, ia-agent-governance, ia-rag]
+    skills: [ia-agent-design, ia-agent-evaluation, ia-agent-guardrails, ia-agent-governance, ia-rag, ia-agent-security-hardening, ia-agent-tool-design, dev-eval-driven-dev, seg-mcp-dependency-review]
+    agents: [agent-reviewer]
     tools:
       - name: agents-cli
         url: https://github.com/google/agents-cli
@@ -86,7 +87,8 @@ bundles:
     description: APIs Python assíncronas com FastAPI e Pydantic.
     detect:
       deps: [fastapi]
-    skills: [dev-fastapi]
+    skills: [dev-fastapi, dev-contract-first]
+    agents: [python-reviewer]
 
   saas-multitenant:
     description: SaaS Firebase org-scoped com LGPD (rules, opt-out, entidade Lead, campanhas).
@@ -170,8 +172,8 @@ bundles:
     description: Ciência de dados e analytics consultivo — enquadrar a decisão de negócio, modelagem preditiva, experimentos e inferência causal, storytelling para diretoria.
     detect:
       deps: [scikit-learn, xgboost, lightgbm, catboost, statsmodels, shap, causalml, econml]
-    skills: [dados-analytics-consulting, dados-ml-modeling, dados-experimentation]
-    agents: [bigquery-analyst]
+    skills: [dados-analytics-consulting, dados-ml-modeling, dados-experimentation, dados-mle-workflow]
+    agents: [bigquery-analyst, mle-reviewer, analytics-reviewer]
 
   design:
     description: UI, design system e ilustrações técnicas.
@@ -220,6 +222,13 @@ bundles:
 # jeffallan/claude-skills @1be15d8 (MIT), copiadas e renomeadas: infra-cloud-architect, infra-terraform,
 # infra-sre, infra-monitoring, dev-nextjs (adaptada ao Next.js 16), dev-typescript, dev-playwright,
 # dev-fastapi, dados-sql, ia-rag, seg-secure-code, dev-spec-miner. Só markdown, sem scripts.
+# affaan-m/ECC @76aaa77 (MIT), copiadas, renomeadas e adaptadas ao harness (referências a peças do
+# ECC trocadas pelas equivalentes daqui, seção GCP/ADK acrescentada): ia-agent-security-hardening
+# (agent-security-hardening), ia-agent-tool-design (agent-harness-construction), dev-eval-driven-dev
+# (eval-harness, sem os utilitários de scripts/ do ECC), seg-mcp-dependency-review, dev-contract-first,
+# dados-mle-workflow; agentes python-reviewer e mle-reviewer. Só markdown, sem scripts nem rede.
+# NÃO adotados do ECC: continuous-learning (grava sessões via hook) e council-multi-model (envia
+# trechos para a OpenAI) — incompatíveis com workspaces de cliente confidencial.
 
 # Renomeações (nome antigo → novo). O `harness doctor` avisa o projeto que ainda tem o nome antigo.
 renamed:

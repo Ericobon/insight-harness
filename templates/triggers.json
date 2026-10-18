@@ -1,0 +1,5 @@
+{
+  "comment": "Gatilhos DO PROJETO, somados aos embutidos em .claude/harness/triggers.mjs. on: file (path/content = regex no caminho relativo e no conteudo do arquivo editado) ou prompt (regex no pedido, sem acentos e em minusculas). Cada gatilho so cita skills/agentes instalados e dispara uma vez por sessao. disable: ids embutidos a desligar (ex.: python).",
+  "disable": [],
+  "triggers": []
+}

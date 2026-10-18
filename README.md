@@ -7,7 +7,8 @@ Repositório de setup padrão para todos os projetos InsightEsfera. Clone, perso
 Um harness é a "constituição" que governa como agentes de IA (Claude, Gemini, Codex, Cursor, etc.) se comportam dentro de um projeto. Ele define:
 
 - **Regras de comportamento** — o que o agente pode/não pode fazer
-- **Agentes especializados** — papéis como tech-lead, security-sentinel, planner, antagonist-reviewer (advogado do diabo)
+- **Agentes especializados** — papéis como tech-lead, security-sentinel, planner, antagonist-reviewer (advogado do diabo) e revisores dedicados (agent-reviewer, python-reviewer, mle-reviewer, analytics-reviewer)
+- **Gatilhos** — hook `.claude/harness/triggers.mjs` que, pelo pedido ou pelo arquivo editado, sugere a skill ou o agente certo (só o que está instalado, uma vez por sessão); regras do projeto em `.claude/triggers.json`
 - **Skills reutilizáveis** — workflows encapsulados por domínio
 - **Hooks automáticos** — guardrails que interceptam operações perigosas
 - **Pool multi-LLM** — roteamento inteligente entre modelos por complexidade

@@ -4,6 +4,26 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.8.0] - 2026-10-18
+
+### Peças do ECC, revisores dedicados e gatilhos
+
+- **De affaan-m/ECC @76aaa77 (MIT), copiadas e adaptadas** (referências a peças do ECC trocadas
+  pelas do harness, seção GCP/ADK acrescentada, sem scripts nem rede):
+  `ia-agent-security-hardening`, `ia-agent-tool-design`, `dev-eval-driven-dev` e
+  `seg-mcp-dependency-review` (bundle `ai-agents`), `dev-contract-first` (`python-api`),
+  `dados-mle-workflow` (`data-science`); agentes `python-reviewer` (`python-api`) e `mle-reviewer`
+  (`data-science`). Não adotados: `continuous-learning` (grava sessões) e `council-multi-model`
+  (envia trechos para a OpenAI), incompatíveis com cliente confidencial.
+- **Agentes novos:** `agent-reviewer` (go/no-go de agente no Google Cloud, `ai-agents`) e
+  `analytics-reviewer` (análise, readout ou deck antes de chegar à área, `data-science`).
+- **Gatilhos** (`.claude/harness/triggers.mjs`, gerenciado): hook `UserPromptSubmit` e
+  `PostToolUse` que injeta uma dica com a skill/agente certo quando o pedido ou o arquivo editado
+  batem com uma regra (código ADK, `.mcp.json`, notebook, treino de modelo, SQL, "revisa o
+  agente", "teste A/B"...). Nunca bloqueia, só cita o que está instalado e dispara uma vez por
+  sessão. Regras do projeto em `.claude/triggers.json` (`disable` + `triggers`). `harness update`
+  acrescenta o hook ao `settings.json` de projetos antigos; o `doctor` avisa quando falta.
+
 ## [3.7.0] - 2026-10-18
 
 ### Ciência de dados consultiva + base de conhecimento do assistente
