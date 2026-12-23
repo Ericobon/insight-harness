@@ -84,6 +84,13 @@ Ao final de cada sessão **relevante**, documentar no vault Obsidian:
 
 > **Obsidian ≠ memória nativa.** Obsidian é a base de conhecimento *humana* (decisões, arquitetura, wikilinks). A **memória nativa file-based** do Claude Code (`.claude/.../memory/` + `MEMORY.md`) é para fatos operacionais do agente (preferências suas, feedback, contexto de projeto não derivável do código). Use as duas: fato operacional curto → memória nativa; conhecimento de sessão relevante → Obsidian.
 
+### 📓 NotebookLM
+
+Acesso pelo MCP `notebooklm` (skill `notebooklm-research`) ou pelo MCP oficial do Google
+(`https://notebook.googleapis.com/mcp`, OAuth). Erro "CSRF token not found" = sessão vencida →
+usuário roda `uvx --from "notebooklm-py[browser]" notebooklm login`. Repos PleasePrompto estão
+arquivados. **Documentação completa**: `@NOTEBOOKLM.md`
+
 ---
 
 ## 🧰 Recursos Nativos do Claude Code (usar antes de reinventar)
