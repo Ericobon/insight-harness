@@ -37,6 +37,8 @@ Se o guard bloquear algo, **não contorne** — explique ao usuário e peça dec
 - **Delegação NIM** para tarefas mecânicas (resumo, boilerplate, copy, tradução):
   `python "{{NVIDIA_CLI_PATH}}" --model nemotron -n 2000 "<prompt>"`.
   Nunca delegar arquitetura, segurança ou código de produção. Roteamento: `insight-harness/model-router/router.md`.
+- **Contexto:** perto do limite, o executor resume a conversa e segue sozinho. Grave na hora, em arquivo do projeto, decisão do
+  dono, etapa concluída e próximo passo.
 
 ## Knowledge management
 Ao final de sessão relevante, documentar em `{{OBSIDIAN_VAULT}}\Projects\{{PROJECT_NAME}}\` (nome por

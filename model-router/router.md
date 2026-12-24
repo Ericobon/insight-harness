@@ -16,7 +16,7 @@ O harness suporta múltiplos executores de IA. A escolha do modelo certo para ca
   - Geração de boilerplate via templates
 
 ### Tier 2 — Modelos Intermediários e Especializados (Delegation)
-- **Modelos**: `nvidia/nemotron-3.5-lightning-30b-a3b` (NIM, gratuito), `z-ai/glm-5.3` (NIM, gratuito), `openai/gpt-oss-20b` (NIM, gratuito), `claude-haiku-4-5`, `gemini-2.5-flash`
+- **Modelos**: `nvidia/nemotron-3.5-lightning-30b-a3b` (NIM, gratuito), `z-ai/glm-5.3` (NIM, gratuito), `openai/gpt-oss-20b` (NIM, gratuito), `haiku` (Claude), `gemini-2.5-flash`
 - **Custo**: Baixo/zero (NIM é gratuito nesta conta)
 - **Quando usar**: 
   - Tasks simples (< 30% complexidade)
@@ -24,7 +24,7 @@ O harness suporta múltiplos executores de IA. A escolha do modelo certo para ca
   - Edições únicas em arquivos e formatações pesadas de conteúdo.
 
 ### Tier 3 — Modelo Pesado
-- **Modelos**: `claude-sonnet-4-6`, `claude-opus-4-8`, `gemini-2.5-pro`
+- **Modelos**: `sonnet` e `opus` (Claude), `gemini-2.5-pro`
 - **Custo**: Alto ($0.003-0.015/req)
 - **Latência**: 2-10s
 - **Quando usar**: Raciocínio complexo (> 30% complexidade)
@@ -59,6 +59,22 @@ Complexidade < 30%? (edição simples, pergunta, doc)
     ▼
 Tier 3 (Sonnet/Opus/Pro)
 ```
+
+## Modelos do Claude
+
+Use o apelido (`haiku`, `sonnet`, `opus`), nunca o nome com versão: o apelido acompanha o modelo atual.
+
+- **`haiku`**: trabalho mecânico com muita leitura ou muita saída, pelo agente `haiku-worker`.
+- **`sonnet`**: dia a dia com escopo claro, como código, textos e revisões. É o padrão dos agentes do harness.
+- **`opus`**: arquitetura, segurança, decisão difícil e tarefa longa em várias etapas. É o modelo do `antagonist-reviewer`.
+
+**Esforço (`/effort`)**: o gasto sobe com o nível. `medium` para rotina, `high` quando errar sai caro e `max` só em problema
+difícil: a [documentação](https://code.claude.com/docs/en/model-config) avisa que ele pode render pouco a mais.
+
+**Onde definir**: a sessão, em `model` no `settings.json` ou com `/model`; o agente, em `model:` no frontmatter. Trocar de
+modelo no meio da conversa relê tudo sem cache, então escolha no começo.
+
+**Contexto**: a conversa é resumida sozinha aos 200 mil tokens. A regra está em `global/CLAUDE.md`.
 
 ## Delegação Autônoma (NVIDIA NIM — gratuito)
 
@@ -146,18 +162,6 @@ langchain.com/blog/building-a-harness-with-jev · arize.com/blog/typesafe-jev-ll
 
 ## Configuração por Projeto
 
-Copie `config.toml` para `{projeto}/.agents/config.toml` e ajuste:
-
-```toml
-# Modelo padrão para o projeto
-model = "claude-sonnet-4-6"  # ou "gemini-2.5-pro"
-
-# Profile padrão
-[profiles.dev]
-approval_policy = "on-request"
-sandbox_mode = "workspace-write"
-
-[profiles.ci]
-approval_policy = "never"
-sandbox_mode = "workspace-write"
-```
+- **Claude Code**: `model` em `{projeto}/.claude/settings.json`, só se o projeto precisar de um modelo diferente do seu padrão.
+- **Codex**: `{projeto}/.codex/config.toml`, criado pelo `harness init`. O modelo fica no config de usuário
+  (`~/.codex/config.toml`).
