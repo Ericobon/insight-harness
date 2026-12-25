@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +7,7 @@ import { toCodexAgent } from '../lib/codex.mjs';
 import { sha256 } from '../lib/fsutil.mjs';
 import { migrateHookText, migrateLegacyHooks } from '../lib/migrate.mjs';
 import { localAgentPairs, syncManaged } from '../lib/scaffold.mjs';
+import { tempDir } from './helpers/temp.mjs';
 
 const HARNESS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -28,7 +28,7 @@ test('migrateHookText: settings.json (aspas escapadas) e config.toml (sem aspas)
 });
 
 test('migrateLegacyHooks: migra, apaga .ps1 intacto e mantém .ps1 editado', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'migrate-'));
+  const dir = tempDir('migrate-');
   const put = (rel, text) => {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     fs.writeFileSync(path.join(dir, rel), text);
@@ -68,7 +68,7 @@ test('toCodexAgent: todos os agentes do harness convertem', () => {
 });
 
 test('localAgentPairs: agente do projeto vira .toml do Codex; agente do harness fica de fora', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'local-'));
+  const dir = tempDir('local-');
   fs.mkdirSync(path.join(dir, '.claude/agents'), { recursive: true });
   fs.writeFileSync(path.join(dir, '.claude/agents/legal.md'), '---\nname: legal\ndescription: LGPD\ntools: Read\n---\nCorpo\n');
   fs.writeFileSync(path.join(dir, '.claude/agents/planner.md'), '---\nname: planner\ndescription: x\n---\ny\n');

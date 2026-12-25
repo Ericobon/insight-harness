@@ -4,6 +4,24 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.11.0] - 2026-12-25
+
+### Harness valendo na máquina inteira
+
+- **Mapa do código sempre em dia:** `global/harness/graph-index.mjs` (hooks `SessionStart` e `Stop`) refaz o mapa do Graphify quando
+  o código muda, em segundo plano e sem IA, e mostra ao agente onde consultar. Vale para projeto que já tem mapa na raiz.
+- **Modelo do subagente pela tarefa:** `global/harness/subagent-model.mjs` devolve o pedido de subagente genérico sem `model`, que
+  herdaria o modelo mais caro.
+- **Guard:** reconhece chaves da Anthropic, OpenAI por projeto, OpenRouter, GitHub, NVIDIA, Stripe, Telegram e AWS (antes, só
+  formatos antigos e do Google); bloqueia `rm -r -f`, `rm --recursive --force` e `git push origin +branch`; também lê `.md`, `.tf`, `.ipynb` e `.sql`.
+  O log não grava mais chaves e para de crescer em 1 MB.
+- **Agentes:** seis pediam a ferramenta `Search`, que não existe, e ficavam sem busca. Agora usam `Grep` e `Glob`. O `doctor` avisa
+  quando um agente do projeto pede ferramenta inexistente.
+- **`harness update`** atualiza só as skills do harness. Antes, trazia junto versões novas de skills de terceiros sem revisão.
+- Testes apagam as próprias pastas temporárias.
+
+---
+
 ## [3.10.0] - 2026-12-24
 
 ### Contexto resumido aos 80% e roteamento do Claude

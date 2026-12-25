@@ -33,15 +33,15 @@ para editar um arquivo já conhecido, Read direto. Tool real: CLI Python `graphi
 (`pip install graphifyy`) — NÃO npm; `graphify scan` não existe.
 
 ```bash
-# Setup (uma vez por projeto): graphify update src   (AST puro, sem LLM, ~1s; extrai TS/JS E Python)
-# Explorar antes de Read:  cd <projeto>/src && graphify explain "<Componente>"
+# Ligar um projeto (uma vez, na raiz): graphify update .   (AST puro, sem LLM, 2 a 13s; extrai TS/JS E Python)
+# Explorar antes de Read:  graphify explain "<Componente>"
 # Impact analysis:         graphify path "A" "B"  |  graphify affected "X"
 # Economia real no projeto: graphify benchmark
 ```
 
-**Re-indexar quando usar**: se o graph existe e a sessão mudou estrutura relevante (novos
-serviços/rotas/componentes/imports), rode `graphify update src` antes de fechar — graph
-desatualizado engana. Não gerar graph proativamente em projeto que não vai consultá-lo.
+**O mapa se atualiza sozinho** onde os hooks da máquina estão instalados (`global/harness/graph-index.mjs`): ao abrir a sessão e
+ao fim de cada tarefa, se o código mudou, em segundo plano e sem IA. Só vale para projeto que já tem mapa na raiz. Sem o hook,
+rode `graphify update .` antes de fechar: mapa desatualizado engana. Não ligar em projeto pequeno, que não vai consultá-lo.
 
 **Documentação completa**: `@GRAPHIFY.md`
 
@@ -68,6 +68,7 @@ entre "faço eu ou delego", delegue e revise o resultado:
 python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <flash|glm|deepseek> -n <tokens> "<prompt>"
 ```
 
+- Sem o NIM (como na VPS) ou em projeto de cliente, delegue ao agente `haiku-worker`. Subagente genérico sempre com `model` explícito.
 - Registrar cada delegação em `docs/glm-delegation-log.md` do projeto.
 - Detalhes de modelos e roteamento: seção "Pool Multi-LLM" abaixo.
 

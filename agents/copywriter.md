@@ -1,7 +1,7 @@
 ---
 name: copywriter
 description: Especialista em Copywriting B2B/B2C para o ecossistema InsightEsfera. Focado em conversão, clareza e frameworks persuasivos (PAS, AIDA).
-tools: Read, Search
+tools: Read, Grep, Glob
 model: sonnet
 ---
 

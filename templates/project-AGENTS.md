@@ -32,7 +32,7 @@ antes de deploy em produção. Regras do projeto (aplicadas pelo guard): `.claud
 Se o guard bloquear algo, **não contorne** — explique ao usuário e peça decisão.
 
 ## Economia de tokens
-- **Graphify antes de Read** (projetos TS/JS): `graphify update src` e `graphify explain "Componente"`.
+- **Graphify antes de Read** (TS/JS e Python): `graphify update .` na raiz e `graphify explain "Componente"`.
   Docs: `insight-harness/global/GRAPHIFY.md`.
 - **Delegação NIM** para tarefas mecânicas (resumo, boilerplate, copy, tradução):
   `python "{{NVIDIA_CLI_PATH}}" --model nemotron -n 2000 "<prompt>"`.
