@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { runDoctor } from '../lib/doctor.mjs';
-import { sha256 } from '../lib/fsutil.mjs';
+import { runDoctor, unknownTools } from '../lib/doctor.mjs';
+import { readFrontmatter, sha256 } from '../lib/fsutil.mjs';
 import { GITIGNORE_ENTRIES, syncManaged } from '../lib/scaffold.mjs';
+import { tempDir } from './helpers/temp.mjs';
 
 const HARNESS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKILL = (name) => `---\nname: ${name}\ndescription: faz algo\n---\ncorpo\n`;
@@ -15,7 +15,7 @@ const TEMPLATE_SETTINGS = fs.readFileSync(path.join(HARNESS, 'templates/.claude-
 const TEMPLATE_CODEX = fs.readFileSync(path.join(HARNESS, 'templates/.codex-template/config.toml'), 'utf8');
 
 function project(files) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doctor-'));
+  const dir = tempDir('doctor-');
   for (const [rel, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     fs.writeFileSync(path.join(dir, rel), content);
@@ -108,4 +108,12 @@ test('skill com nome antigo (renamed) gera aviso com o nome novo', () => {
   const hit = runDoctor(dir, HARNESS).find((f) => f.check === 'renomeada');
   assert.ok(hit);
   assert.match(hit.message, /git-workflow → dev-git-workflow/);
+});
+
+test('agentes: nenhum do harness pede ferramenta inexistente, e o doctor saberia avisar', () => {
+  for (const f of fs.readdirSync(path.join(HARNESS, 'agents'))) {
+    assert.deepEqual(unknownTools(readFrontmatter(path.join(HARNESS, 'agents', f)).tools), [], f);
+  }
+  assert.deepEqual(unknownTools('Read, Search, Bash(git log:*, ls), mcp__x__y'), ['Search']);
+  assert.deepEqual(unknownTools(undefined), []);
 });

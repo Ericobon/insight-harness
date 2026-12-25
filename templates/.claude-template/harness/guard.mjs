@@ -19,12 +19,14 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LOG_FILE = path.join(HERE, 'guard.log');
+const LOG_MAX_BYTES = 1_000_000;
 const RULES_FILE = path.join(HERE, '..', 'damage-control-rules.json');
 
 export const BLOCK = [
-  { pattern: /\brm\s+-(?:[a-z]*r[a-z]*f|[a-z]*f[a-z]*r)[a-z]*\s+(?:["']?[/~.]|\*)/i, reason: 'Delecao recursiva destrutiva' },
+  { pattern: /\brm\s+(?=(?:-\S+\s+)*-(?:-recursive|[a-z]*r[a-z]*)\s)(?=(?:-\S+\s+)*-(?:-force|[a-z]*f[a-z]*)\s)(?:-\S+\s+)+(?:["']?[/~.]|\*)/i, reason: 'Delecao recursiva destrutiva' },
   { pattern: /DROP\s+DATABASE|TRUNCATE\s+TABLE/i, reason: 'Operacao destrutiva de banco' },
   { pattern: /\bgit\s+push\b[^\n;&|]*(?:--force(?!-with-lease)|\s-f\b)/, reason: 'Force push pode destruir historico remoto' },
+  { pattern: /\bgit\s+push\b[^\n;&|]*\s\+[\w./-]+/, reason: 'Force push (+branch) pode destruir historico remoto' },
 ];
 
 export const CONFIRM = [
@@ -39,17 +41,27 @@ export const CONFIRM = [
 export const SECRETS = [
   /AIza[0-9A-Za-z_-]{35}/, // Google API key
   /sk-[a-zA-Z0-9]{20,}/, // OpenAI key
+  /\bsk-(?:ant|proj|or|svcacct)-[\w-]{20,}/, // Anthropic, OpenAI por projeto, OpenRouter
+  /\bgh[opsur]_[A-Za-z0-9]{36,}|\bgithub_pat_\w{40,}/, // GitHub
+  /\bnvapi-[\w-]{40,}/, // NVIDIA
+  /\b[rs]k_live_[A-Za-z0-9]{20,}|\bwhsec_[A-Za-z0-9]{24,}/, // Stripe
+  /\b\d{8,10}:AA[\w-]{33}\b/, // bot do Telegram
+  /\bAKIA[A-Z0-9]{16}\b/, // AWS
   /ya29\.[0-9A-Za-z_-]+/, // Google OAuth token
   /-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/, // chave privada PEM
   /service_account.*private_key/, // service account GCP
   /password\s*[:=]\s*['"][^'"]{8,}/i, // senha hardcoded
 ];
 
-const SCANNED_EXT = new Set(['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.html', '.css', '.json', '.py', '.yaml', '.yml', '.env', '.sh', '.ps1', '.toml']);
+const SCANNED_EXT = new Set(['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.html', '.css', '.json', '.py', '.yaml', '.yml', '.env', '.sh', '.ps1', '.toml', '.md', '.tf', '.ipynb', '.sql']);
 
 function log(message, level = 'INFO') {
   const ts = new Date().toISOString().replace('T', ' ').slice(0, 19);
-  try { fs.appendFileSync(LOG_FILE, `[${ts}] [${level}] ${message}\n`); } catch { /* log e opcional */ }
+  const safe = SECRETS.reduce((text, s) => text.replace(new RegExp(s.source, `${s.flags}g`), '[segredo]'), message);
+  try {
+    if (fs.statSync(LOG_FILE, { throwIfNoEntry: false })?.size > LOG_MAX_BYTES) fs.writeFileSync(LOG_FILE, fs.readFileSync(LOG_FILE).subarray(-LOG_MAX_BYTES / 2));
+    fs.appendFileSync(LOG_FILE, `[${ts}] [${level}] ${safe}\n`);
+  } catch { /* log e opcional */ }
 }
 
 /** Regras do projeto. Arquivo ausente = nenhuma; regex invalida e ignorada (com log). */

@@ -10,8 +10,7 @@ economia). Extrai **TS/JS E Python**. Confirme o ganho real com `graphify benchm
 ## Workflow Padrão
 
 ```bash
-# 1. ANTES de Read, perguntar ao graphify:
-cd <diretório-do-projeto>/src
+# 1. ANTES de Read, perguntar ao graphify (na raiz do projeto):
 graphify explain "<ComponenteOuArquivo>"
 
 # 2. Se info suficiente → usar diretamente (economia escala com o codebase)
@@ -42,13 +41,12 @@ graphify explain "<ComponenteOuArquivo>"
 # Instalar (primeira vez) — pacote PyPI chama-se "graphifyy" (dois "y"); expõe o comando `graphify`
 pip install graphifyy
 
-# No projeto TypeScript/JavaScript, gerar o graph:
-cd apps/<projeto>
-graphify update src        # AST puro, SEM LLM, ~1s — primeira escolha, custo zero
+# Na raiz do projeto (monorepo inteiro num mapa só), gerar o graph:
+graphify update .          # AST puro, SEM LLM, 2 a 13s — primeira escolha, custo zero
 # ou:
-graphify extract src       # AST + extração semântica via LLM (precisa API key: GEMINI/OPENAI/etc)
+graphify extract .         # AST + extração semântica via LLM (precisa API key: GEMINI/OPENAI/etc)
 
-# Gera <path>/graphify-out/ com:
+# Gera graphify-out/ com:
 # - graph.json (graph completo)
 # - GRAPH_REPORT.md (god nodes, surprising connections, communities)
 # - graph.html (visualização)
@@ -60,12 +58,21 @@ graphify extract src       # AST + extração semântica via LLM (precisa API ke
 **/graphify-out/
 ```
 
+## Mapa Sempre em Dia (hooks da máquina)
+
+`global/harness/graph-index.mjs` roda nos hooks `SessionStart` e `Stop` do Claude Code, instalado uma vez por máquina. Na VPS, quem
+instala é o `esfera-ops/harness/install.sh`.
+
+- Cuida só de projeto com `graphify-out/graph.json` na raiz. Para ligar um projeto: `graphify update .` uma vez.
+- Refaz o mapa só quando algum arquivo de código mudou, com ou sem commit. Roda em segundo plano e não usa IA.
+- Ao abrir a sessão, diz ao agente onde está o mapa e como consultar.
+- Última atualização e erro, se houver: `graphify-out/.harness-index.json`.
+
 ## Comandos Principais
 
 ### 1. `explain` — Entender um componente
 
 ```bash
-cd <projeto>/src   # ex: apps/<serviço>/src num monorepo
 graphify explain "LeadService"
 ```
 
@@ -93,7 +100,7 @@ LeadService → LeadController → AgentService (2 hops)
 ### 3. `GRAPH_REPORT.md` — Visão Arquitetural
 
 ```bash
-cat <projeto>/src/graphify-out/GRAPH_REPORT.md
+cat graphify-out/GRAPH_REPORT.md
 ```
 
 **Contém:**
@@ -140,7 +147,6 @@ graph via MCP em vez de hook.
 ### CLI `graphify` (consulta manual via Bash)
 
 ```bash
-cd apps/<projeto>/src            # onde está graphify-out/
 graphify explain "AuthService"   # o que é + vizinhos
 graphify path "A" "B"            # caminho mais curto (impact analysis)
 graphify affected "AuthService"  # quem é impactado por mudar X (traversal reverso)

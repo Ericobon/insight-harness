@@ -1,7 +1,7 @@
 ---
 name: security-sentinel
 description: Guardião de segurança e LGPD. Use antes de commits, em código sensível, ao lidar com dados pessoais ou antes de qualquer deploy em produção.
-tools: Read, Bash, Search
+tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 

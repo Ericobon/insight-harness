@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { collectDeps, detectBundles, loadCatalog, resolveBundles } from '../lib/catalog.mjs';
 import { walk } from '../lib/fsutil.mjs';
 import { parse } from 'yaml';
+import { tempDir } from './helpers/temp.mjs';
 
 const HARNESS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -21,7 +21,7 @@ const CATALOG = {
 };
 
 function fixture(files) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-'));
+  const dir = tempDir('harness-');
   for (const [rel, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     fs.writeFileSync(path.join(dir, rel), content);

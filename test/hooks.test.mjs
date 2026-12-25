@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { evaluate, loadProjectRules } from '../templates/.claude-template/harness/guard.mjs';
+import { evaluate, loadProjectRules, SECRETS } from '../templates/.claude-template/harness/guard.mjs';
 import { syncSkills } from '../templates/.claude-template/harness/sync-skills.mjs';
+import { tempDir } from './helpers/temp.mjs';
 
 const HARNESS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GUARD = path.join(HARNESS, 'templates/.claude-template/harness/guard.mjs');
@@ -14,13 +14,13 @@ const NO_RULES = { block: [], confirm: [] };
 const pre = (command, rules = NO_RULES) => evaluate({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } }, rules);
 
 test('guard: bloqueia comandos destrutivos', () => {
-  for (const cmd of ['rm -rf /', 'rm -fr ./src', 'git push --force origin main', 'git push origin main -f', 'psql -c "DROP DATABASE x"']) {
+  for (const cmd of ['rm -rf /', 'rm -fr ./src', 'rm -r -f /x', 'rm --recursive --force ~/x', 'git push origin +main', 'git push --force origin main', 'git push origin main -f', 'psql -c "DROP DATABASE x"']) {
     assert.equal(pre(cmd).exit, 2, cmd);
   }
 });
 
 test('guard: libera comandos seguros e --force-with-lease', () => {
-  for (const cmd of ['git status', 'git push origin feat/x', 'git push --force-with-lease', 'rm -rf node_modules', 'git fetch -f']) {
+  for (const cmd of ['git status', 'git push origin feat/x', 'git push --force-with-lease', 'rm -rf node_modules', 'rm -r ./x && ls -f /', 'git fetch -f']) {
     assert.equal(pre(cmd).exit, 0, cmd);
     assert.equal(pre(cmd).stdout, undefined, cmd);
   }
@@ -35,7 +35,7 @@ test('guard: pede confirmação para deploy e reset --hard', () => {
 });
 
 test('guard: bloqueia secret no arquivo editado', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-'));
+  const dir = tempDir('guard-');
   const leak = path.join(dir, 'a.ts');
   fs.writeFileSync(leak, `const k = "AIza${'x'.repeat(35)}";`);
   const clean = path.join(dir, 'b.ts');
@@ -46,7 +46,7 @@ test('guard: bloqueia secret no arquivo editado', () => {
 });
 
 test('guard: regras do projeto (JSON) endurecem e somam às embutidas', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rules-'));
+  const dir = tempDir('rules-');
   const file = path.join(dir, 'damage-control-rules.json');
   fs.writeFileSync(file, JSON.stringify({
     blockPatterns: [{ pattern: 'git\\s+reset\\s+--hard', reason: 'projeto bloqueia' }, { pattern: '([', reason: 'regex quebrada' }],
@@ -74,7 +74,7 @@ test('guard: processo real lê stdin, sai 2 e escreve o motivo', () => {
 });
 
 test('sync-skills: copia nova/alterada e preserva cópia editada', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-'));
+  const root = tempDir('sync-');
   const write = (rel, text, mtime) => {
     const p = path.join(root, rel);
     fs.mkdirSync(path.dirname(p), { recursive: true });
@@ -92,4 +92,19 @@ test('sync-skills: copia nova/alterada e preserva cópia editada', () => {
   assert.deepEqual(conflicts, ['editada']);
   assert.equal(fs.readFileSync(path.join(root, '.claude/skills/mudou/SKILL.md'), 'utf8'), 'v2');
   assert.equal(fs.readFileSync(path.join(root, '.claude/skills/editada/SKILL.md'), 'utf8'), 'copia editada');
+});
+
+test('guard: reconhece as chaves dos serviços em uso e não as grava no log', () => {
+  const x = (n) => 'aB3'.repeat(30).slice(0, n);
+  const keys = [`sk-ant-api03-${x(40)}`, `sk-proj-${x(40)}`, `sk-or-v1-${x(60)}`, `ghp_${x(36)}`, `github_pat_${x(50)}`, `nvapi-${x(50)}`, `sk_live_${x(24)}`, `1234567890:AA${x(33)}`, `AKIA${'A1'.repeat(8)}`];
+  for (const key of keys) assert.ok(SECRETS.some((s) => s.test(`k = "${key}"`)), key.slice(0, 9));
+  for (const text of ['sk-learn-pipeline', 'task-force-one', 'id 1234567890:AB', 'ghp_curto']) assert.ok(!SECRETS.some((s) => s.test(text)), text);
+
+  const dir = tempDir('log-');
+  const copy = path.join(dir, 'guard.mjs');
+  fs.copyFileSync(GUARD, copy);
+  spawnSync(process.execPath, [copy], { input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_input: { command: `curl -H ${keys[0]} https://x` } }) });
+  const log = fs.readFileSync(path.join(dir, 'guard.log'), 'utf8');
+  assert.match(log, /\[segredo\]/);
+  assert.ok(!log.includes(keys[0]));
 });

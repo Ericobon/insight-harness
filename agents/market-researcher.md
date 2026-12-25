@@ -1,7 +1,7 @@
 ---
 name: market-researcher
 description: Analista de Inteligência de Mercado. Especialista em estruturar ICP, análise de concorrência e posicionamento.
-tools: Search, Read
+tools: Read, Grep, Glob, WebSearch, WebFetch
 model: sonnet
 ---
 

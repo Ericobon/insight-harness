@@ -42,7 +42,7 @@ entender dependências:
 ```bash
 graphify explain "<Simbolo>"            # resumo e vizinhos de um componente
 graphify path "<SimboloA>" "<SimboloB>" # caminho de dependência entre módulos
-graphify update src                     # reindexar após mudanças relevantes
+graphify update .                       # reindexar após mudanças relevantes (na raiz; automático com os hooks da máquina)
 ```
 
 A economia cresce com o tamanho do codebase; em repo pequeno, ler o arquivo pode sair mais barato.

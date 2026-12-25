@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Revisão de qualidade de código. Use após escrever ou modificar código, antes de qualquer PR ou commit relevante.
-tools: Read, Search, Bash
+tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 

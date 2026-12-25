@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { BUILTIN, evaluate, installedIn, loadRules } from '../templates/.claude-template/harness/triggers.mjs';
 import { ensureTriggerHooks } from '../lib/migrate.mjs';
+import { tempDir } from './helpers/temp.mjs';
 
 const ALL = {
   skills: new Set(BUILTIN.flatMap((r) => r.skills)),
@@ -14,7 +14,7 @@ const ctx = (text) => JSON.parse(text).hookSpecificOutput.additionalContext;
 const prompt = (p, opts = {}) => evaluate({ hook_event_name: 'UserPromptSubmit', prompt: p }, { rules: BUILTIN, installed: ALL, ...opts });
 
 function tmpFile(name, content) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trg-'));
+  const dir = tempDir('trg-');
   const file = path.join(dir, name);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, content);
@@ -78,7 +78,7 @@ test('gatilhos: regras do projeto desligam embutidas e acrescentam proprias', ()
 });
 
 test('gatilhos: installedIn le .claude/skills e .claude/agents', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trg-proj-'));
+  const dir = tempDir('trg-proj-');
   fs.mkdirSync(path.join(dir, '.claude', 'skills', 'dados-sql'), { recursive: true });
   fs.mkdirSync(path.join(dir, '.claude', 'agents'), { recursive: true });
   fs.writeFileSync(path.join(dir, '.claude', 'agents', 'mle-reviewer.md'), '---\n---');
@@ -87,7 +87,7 @@ test('gatilhos: installedIn le .claude/skills e .claude/agents', () => {
 });
 
 test('migracao: acrescenta o hook de gatilhos uma vez, preservando o resto', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trg-mig-'));
+  const dir = tempDir('trg-mig-');
   fs.mkdirSync(path.join(dir, '.claude'));
   const p = path.join(dir, '.claude', 'settings.json');
   fs.writeFileSync(p, JSON.stringify({ permissions: { allow: ['Bash(ls*)'] }, hooks: { PostToolUse: [{ matcher: 'Write|Edit|MultiEdit', hooks: [{ type: 'command', command: 'node guard.mjs' }] }] } }));
