@@ -4,6 +4,20 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.10.0] - 2026-12-24
+
+### Contexto resumido aos 80% e roteamento do Claude
+
+- **Contexto:** `global/settings.json` define janela de 250 mil tokens com resumo em 80% dela (200 mil) e resume conversa
+  parada a partir de 100 mil. O Claude Code resume e continua sozinho, sem `/clear`. `global/CLAUDE.md` diz o que gravar na
+  hora e o que o resumo deve preservar; `global/AGENTS.md` e o template de projeto levam a regra ao Codex.
+- **Roteamento:** `model-router/router.md` citava versões antigas do Claude e um `.agents/config.toml` que o Codex não lê.
+  Agora usa apelidos (`haiku`, `sonnet`, `opus`) e diz quando subir o esforço.
+- **Para valer:** copiar os três campos novos de `global/settings.json` para `~/.claude/settings.json` em cada máquina.
+- Teste novo (`test/custo.test.mjs`) impede definir a porcentagem sem a janela e citar modelo por versão. 52 testes.
+
+---
+
 ## [3.9.0] - 2026-10-18
 
 ### Delegação para Haiku

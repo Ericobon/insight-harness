@@ -77,6 +77,8 @@ Cada agente roda com **contexto próprio** e devolve só a conclusão — o outp
 - Frentes independentes → **lance vários agentes numa só mensagem** (execução paralela).
 - Sempre que possível, **graphify ANTES de Read**; **agente ANTES de varredura manual**. Os dois juntos são a espinha de economia de tokens do harness.
 - Não delegue o que cabe inline — spawn frio custa; o ganho vem de tarefas com muito I/O ou muitas frentes.
+- **Salve o contexto na hora.** Perto do limite, o executor resume a conversa e segue sozinho, às vezes no meio da tarefa. Decisão do dono, etapa concluída e próximo passo vão logo para um arquivo do projeto. No Claude Code o limite é 200 mil tokens (`global/settings.json`).
+- **Modelo e esforço pela tarefa**, não pelo máximo: ver `model-router/router.md`.
 
 ### Gatilho do Antagonista (tarefas complexas)
 

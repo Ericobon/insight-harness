@@ -45,6 +45,18 @@ desatualizado engana. Não gerar graph proativamente em projeto que não vai con
 
 **Documentação completa**: `@GRAPHIFY.md`
 
+### 🧹 Contexto: resumir aos 80% e seguir — AUTOMÁTICO
+
+O Claude Code resume a conversa sozinho e continua a tarefa. Para isso, ninguém precisa dar `/clear`, nem o usuário nem
+outro agente. O limite fica em `global/settings.json` (vale depois de copiado para `~/.claude/settings.json`): janela de 250 mil
+tokens e resumo em 80% dela, 200 mil. Conversa parada por cerca de 1 hora é resumida a partir de 100 mil.
+
+- **Nunca defina só a porcentagem.** Sem `autoCompactWindow`, os 80% contam sobre 1 milhão e o resumo só vem aos 800 mil
+  tokens; o padrão do Claude Code é perto de 367 mil. O `/context` também conta sobre 1 milhão: ali, 200 mil aparece como 20%.
+- **Salve na hora, não no fim.** O resumo pode chegar no meio da tarefa: decisão do dono, restrição, etapa concluída e
+  próximo passo vão logo para o arquivo do projeto.
+- **Assunto novo pede conversa nova.** Sugira `/clear` ao usuário, que não gasta nada. O agente não consegue dar esse comando.
+
 ### 🤖 Delegação Multi-LLM — OBRIGATÓRIO (checar em TODA tarefa)
 
 **ANTES de executar qualquer subtarefa, perguntar: "isso precisa do meu julgamento?"**
@@ -240,3 +252,16 @@ Ver `@../model-router/router.md` para detalhes e roteamento 3-tier.
 - Lighthouse Performance > 90 para interfaces
 - Sem vulnerabilidades CRITICAL/HIGH não resolvidas
 - Toda mudança em produção: smoke test antes e depois
+
+---
+
+# Compact instructions
+
+Ao resumir a conversa, preserve:
+- pedidos e correções do usuário, com as palavras dele, e as perguntas que ele ainda não respondeu;
+- decisões, regras e proibições em vigor;
+- arquivos mudados (caminho completo), branch e o que está sem commit;
+- testes rodados, com o resultado, e erros já resolvidos;
+- o próximo passo exato.
+
+Descarte conteúdo de arquivo que dá para reler, saída de comando e tentativa abandonada.

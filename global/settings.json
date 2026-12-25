@@ -1,8 +1,11 @@
 {
   "model": "sonnet",
+  "autoCompactWindow": 250000,
   "env": {
     "INSIGHT_HARNESS_VERSION": "2.1.0",
-    "INSIGHT_HARNESS_PATH": "$HOME/Desktop/projects/Insight-esfera/insight-harness"
+    "INSIGHT_HARNESS_PATH": "$HOME/Desktop/projects/Insight-esfera/insight-harness",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "80",
+    "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "100000"
   },
   "permissions": {
     "allow": [
