@@ -18,6 +18,10 @@ Recomendação: oficial para perguntar sobre fontes; o `notebooklm` só para ger
 
 ## MCP oficial — configuração
 
+> Máquina Boni: configurado em 26/12/2026 como `notebooklm-google` (escopo user) e testado com `list_notebooks`.
+> App ainda em modo "teste". Se pedir login de novo, o usuário roda `claude mcp login notebooklm-google` num
+> terminal interativo (não funciona pelo Bash do agente).
+
 Ferramentas (10): `ask_notebook`, `create_notebook`, `get_notebook`, `list_notebooks`,
 `update_notebook`, `create_source`, `upload_source`, `get_source`, `list_sources`,
 `read_source_content`.
@@ -27,10 +31,11 @@ O Google **não** oferece Dynamic Client Registration nem CIMD (os metadados de
 OAuth pré-configuradas" de https://code.claude.com/docs/pt/mcp:
 
 1. Google Cloud Console, projeto **pessoal** (nunca de cliente):
-   - APIs e serviços → Biblioteca → ativar a API do NotebookLM (`notebook.googleapis.com`; nome
-     exato na tela não confirmado).
+   - APIs e serviços → Biblioteca → ativar a **Gemini Notebook API** (`notebook.googleapis.com`).
    - Tela de consentimento OAuth → Externo → adicionar o próprio Gmail como usuário de teste.
-   - Credenciais → ID do cliente OAuth → tipo **App para computador**.
+   - Credenciais → ID do cliente OAuth → tipo **App para computador**, marcando "Use this client for an
+     AI-powered agent" (o Google pede isso para quem usa as ferramentas MCP dele).
+   - O secret aparece ao criar o cliente: copiar antes de fechar a janela.
 2. Num terminal próprio (o secret é pedido com entrada mascarada; **nunca colar no chat nem em
    arquivo versionado**):
    ```
@@ -39,7 +44,11 @@ OAuth pré-configuradas" de https://code.claude.com/docs/pt/mcp:
 3. `claude mcp login notebooklm-google` (ou `/mcp` na sessão) → autoriza no navegador.
 
 Em modo "teste" o Google pode exigir novo login a cada 7 dias; publicar o app (uso pessoal)
-evita isso.
+evita isso. O botão "Publish app" só libera com URL de página inicial e de política de privacidade
+preenchidas em Branding.
+
+Custo: gratuita durante a prévia pública (https://developers.google.com/notebook/docs/rate-limits);
+preço posterior não publicado (verificado em 26/12/2026).
 
 ## `notebooklm` não oficial — quando a sessão vence
 
@@ -49,6 +58,11 @@ evita isso.
   uvx --from "notebooklm-py[browser]" notebooklm login
   ```
   Precisa do extra `[browser]`. Na primeira vez: `uvx --from playwright playwright install chromium`.
+- Tarefa agendada `NotebookLM-manter-login` (máquina Boni, a cada 20 min): em 26/12/2026 a sessão estava vencida e a
+  tarefa ainda mostrava resultado 0, porque o `conhost --headless` não repassa o erro. Não confie nela; teste com
+  `notebooklm auth refresh --verify`.
+- `notebooklm login --master-token` evita relogin, mas grava um token de acesso amplo à conta Google, que não expira com
+  troca de senha. A documentação do `notebooklm-py` manda usar só conta descartável: não usar na conta pessoal.
 - Os helpers `notebooklm-auth` / `notebooklm-skill` citados na skill podem não estar no PATH;
   o `uvx` acima funciona sem instalar.
 - Nunca ler, imprimir, copiar ou commitar `~/.notebooklm/profiles/*/storage_state.json`.
