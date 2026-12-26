@@ -54,3 +54,5 @@ Mais recente primeiro.
 - **Base:** revisão de código
 - **Destino proposto:** `ia-agent-design`, `ia-agent-evaluation`
 - **Status:** incorporada (3.5.0 e 3.6.0)
+
+- Os testes também rodam em Ubuntu 24.04 (ensaio na VPS).
