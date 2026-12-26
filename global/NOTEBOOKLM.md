@@ -19,7 +19,8 @@ Recomendação: oficial para perguntar sobre fontes; o `notebooklm` só para ger
 ## MCP oficial — configuração
 
 > Máquina Boni: configurado em 26/12/2026 como `notebooklm-google` (escopo user) e testado com `list_notebooks`.
-> App ainda em modo "teste". Se pedir login de novo, o usuário roda `claude mcp login notebooklm-google` num
+> App publicado ("In production") no mesmo dia; autorização feita antes da publicação ainda pode vencer em 7 dias,
+> então refaça o login uma vez depois de publicar. Se pedir login de novo, o usuário roda `claude mcp login notebooklm-google` num
 > terminal interativo (não funciona pelo Bash do agente).
 
 Ferramentas (10): `ask_notebook`, `create_notebook`, `get_notebook`, `list_notebooks`,
@@ -45,7 +46,7 @@ OAuth pré-configuradas" de https://code.claude.com/docs/pt/mcp:
 
 Em modo "teste" o Google pode exigir novo login a cada 7 dias; publicar o app (uso pessoal)
 evita isso. O botão "Publish app" só libera com URL de página inicial e de política de privacidade
-preenchidas em Branding.
+preenchidas em Branding, com o domínio delas em "Authorized domains".
 
 Custo: gratuita durante a prévia pública (https://developers.google.com/notebook/docs/rate-limits);
 preço posterior não publicado (verificado em 26/12/2026).
