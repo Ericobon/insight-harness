@@ -4,6 +4,13 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.12.0] - 2026-12-26
+
+### Voz
+
+- **Agente `voz-natural` e bundle `voz`:** especialista em TTS, clonagem e STT em português do Brasil. Acha a camada do defeito (texto, referência, motor ou treino)
+  e mede antes e depois.
+
 ## [3.11.0] - 2026-12-25
 
 ### Harness valendo na máquina inteira
