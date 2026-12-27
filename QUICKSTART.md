@@ -103,6 +103,7 @@ Os agentes do harness são gerados nos dois formatos: `.claude/agents/<nome>.md`
 | Rodar o doctor em todo PR (GitHub Actions) | `harness init --ci` + secret `HARNESS_TOKEN` (token só-leitura do insight-harness) |
 | Adicionar um bundle depois | `harness init --bundles <nome>` |
 | Adicionar uma skill ao harness | criar `skills/<nome>/SKILL.md`, listar no bundle em `bundles.yaml`, `npm test`, push |
+| Mudar a `description` de uma skill do `core` | `npm run eval:skills` antes e depois: mede se ela dispara quando deve. Gasta a assinatura |
 | Criar skill **só deste projeto** | criar em `.agents/skills/<nome>/SKILL.md` (nunca em `.claude/skills`) |
 | Aprovar skill de terceiro | revisar scripts/rede/segredos, adicionar em `external` no `bundles.yaml` com `pin` |
 
