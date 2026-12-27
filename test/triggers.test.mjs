@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -84,6 +85,56 @@ test('gatilhos: installedIn le .claude/skills e .claude/agents', () => {
   fs.writeFileSync(path.join(dir, '.claude', 'agents', 'mle-reviewer.md'), '---\n---');
   const got = installedIn(dir);
   assert.ok(got.skills.has('dados-sql') && got.agents.has('mle-reviewer'));
+});
+
+test('gatilhos: recurso nativo e sugerido sem nada instalado', () => {
+  const none = { skills: new Set(), agents: new Set() };
+  const casos = {
+    'revisa o código desse PR': '/code-review', 'faz uma revisão de segurança antes do merge': '/security-review',
+    'quero refatorar o módulo de pedidos': 'Plan Mode', 'confere isso a cada 15 dias': '/schedule',
+  };
+  for (const [pedido, comando] of Object.entries(casos)) {
+    const r = prompt(pedido, { installed: none });
+    assert.ok(r.stdout && ctx(r.stdout).includes(`\`${comando}\``), pedido);
+  }
+  for (const pedido of ['bom dia, tudo bem?', 'qual a cotação do dólar?', 'corrige o texto do botão']) {
+    assert.equal(prompt(pedido, { installed: none }).stdout, undefined, pedido);
+  }
+});
+
+test('gatilhos: novidade de plugin chama o refinador; no maximo 3 dicas por vez', () => {
+  assert.ok(prompt('vale instalar algum plugin novo?').fired.includes('a-refiner'));
+  const r = prompt('refatorar com MCP, corrigir o bug, revisar o código e fazer um dashboard de churn com teste a/b');
+  assert.equal(r.fired.length, 3);
+});
+
+test('gatilhos: installedIn enxerga tambem a maquina', () => {
+  const home = tempDir('trg-home-');
+  fs.mkdirSync(path.join(home, '.claude', 'skills', 'skill-creator'), { recursive: true });
+  assert.ok(installedIn(tempDir('trg-vazio-'), home).skills.has('skill-creator'));
+});
+
+test('gatilhos: como hook da maquina, guarda estado no home e cala se o projeto ja tem o seu', () => {
+  const [home, projeto, maquina] = ['h', 'p', 'm'].map((n) => tempDir(`trg-${n}-`));
+  const fonte = new URL('../templates/.claude-template/harness/triggers.mjs', import.meta.url);
+  const script = path.join(maquina, 'triggers.mjs');
+  fs.copyFileSync(fonte, script);
+  fs.mkdirSync(path.join(home, '.claude'));
+  const rodar = (session, extra = {}) => {
+    const feito = spawnSync('node', [script], {
+      input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: session, prompt: 'revisa o código do PR', ...extra }),
+      env: { ...process.env, HOME: home, USERPROFILE: home, CLAUDE_PROJECT_DIR: projeto }, encoding: 'utf8',
+    });
+    assert.equal(feito.status, 0, feito.stderr);
+    return feito.stdout;
+  };
+  assert.equal(rodar('a', { permission_mode: 'dontAsk' }), '', 'rotina automatica nao recebe dica');
+  assert.ok(rodar('a').includes('/code-review'));
+  assert.equal(rodar('a'), '', 'uma vez por sessao');
+  assert.deepEqual(fs.readdirSync(maquina), ['triggers.mjs'], 'nada gravado ao lado do script');
+  fs.mkdirSync(path.join(projeto, '.claude', 'harness'), { recursive: true });
+  fs.copyFileSync(fonte, path.join(projeto, '.claude', 'harness', 'triggers.mjs'));
+  assert.equal(rodar('b'), '');
 });
 
 test('migracao: acrescenta o hook de gatilhos uma vez, preservando o resto', () => {
