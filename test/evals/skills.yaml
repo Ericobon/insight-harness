@@ -1,0 +1,110 @@
+# Teste de disparo das skills do bundle core: pedido -> skill que deve ser chamada.
+# espera: skill certa, ou null quando nenhuma do harness deve disparar.
+# quase:  skill que o pedido lembra, mas que não deve disparar (quase-acerto).
+# Rodar: npm run eval:skills (gasta a assinatura; ver bin/eval-skills.mjs).
+casos:
+  # dev-git-workflow
+  - { pedido: "Terminei a correção do login, faz o commit e abre o PR pra mim", espera: dev-git-workflow, quase: seg-secure-code }
+  - { pedido: "Como eu nomeio a branch pra essa mudança nos pedidos, seguindo o nosso padrão?", espera: dev-git-workflow }
+  - { pedido: "Escreve a mensagem de commit do que está alterado aqui no nosso formato", espera: dev-git-workflow }
+  - { pedido: "Monta o título e a descrição do pull request dessa branch no padrão da casa", espera: dev-git-workflow, quase: dev-obsidian-sync }
+  - { pedido: "Qual é a nossa convenção de commit? Mudei uma regra do banco e um teste junto", espera: dev-git-workflow }
+  - { pedido: "Preciso subir um hotfix em produção, de qual branch eu saio e pra onde vai o PR?", espera: dev-git-workflow }
+  - { pedido: "Separa o que está modificado em commits organizados, um por assunto", espera: dev-git-workflow }
+  - { pedido: "Um dev novo entrou, explica pra ele o nosso fluxo de git do começo ao merge", espera: dev-git-workflow, quase: dev-spec-miner }
+
+  # seg-security-review
+  - { pedido: "Faz uma revisão de segurança completa desse projeto antes de eu colocar em produção", espera: seg-security-review, quase: seg-secure-code }
+  - { pedido: "Verifica se tem alguma chave ou senha exposta no código", espera: seg-security-review }
+  - { pedido: "A gente está de acordo com a LGPD nesse projeto? Passa um pente fino", espera: seg-security-review }
+  - { pedido: "Audita o isolamento entre clientes: uma organização consegue ver pedido da outra?", espera: seg-security-review }
+  - { pedido: "Roda o checklist OWASP na API de pedidos e me diz o que está vulnerável", espera: seg-security-review, quase: seg-secure-code }
+  - { pedido: "Vou integrar um gateway de pagamento novo amanhã, revisa os riscos de segurança do que já existe", espera: seg-security-review, quase: dados-pesquisa-web }
+  - { pedido: "Um cliente grande pediu um parecer de segurança do nosso sistema, levanta os problemas", espera: seg-security-review }
+  - { pedido: "Confere se as regras do Firestore deixam alguém ler dado de outra empresa", espera: seg-security-review }
+
+  # seg-secure-code
+  - { pedido: "O login compara a senha em texto puro, troca pra hash com argon2", espera: seg-secure-code, quase: seg-security-review }
+  - { pedido: "Implementa autenticação com JWT e refresh token nessa API", espera: seg-secure-code, quase: seg-security-review }
+  - { pedido: "Corrige o SQL injection da listagem de pedidos", espera: seg-secure-code, quase: seg-security-review }
+  - { pedido: "Adiciona validação com Zod em todas as entradas da API", espera: seg-secure-code }
+  - { pedido: "Configura CORS e os cabeçalhos CSP no express", espera: seg-secure-code }
+  - { pedido: "Cria o controle de permissão: só admin pode ver todos os pedidos", espera: seg-secure-code, quase: seg-security-review }
+  - { pedido: "Coloca limite de tentativas no login pra ninguém ficar chutando senha", espera: seg-secure-code }
+  - { pedido: "Preciso guardar o CPF do cliente criptografado no banco, implementa", espera: seg-secure-code, quase: seg-security-review }
+
+  # dev-spec-driven-ai
+  - { pedido: "Vou começar uma feature de cupom de desconto com o Claude Code, escreve a spec antes do código", espera: dev-spec-driven-ai, quase: dev-spec-miner }
+  - { pedido: "Cria o AGENTS.md desse repositório com as regras pros assistentes de IA", espera: dev-spec-driven-ai, quase: dev-token-optimizer }
+  - { pedido: "Define com a gente o que precisa de revisão humana no código gerado por IA e o que pode passar leve", espera: dev-spec-driven-ai, quase: seg-security-review }
+  - { pedido: "Quero propor pro time um processo de desenvolvimento com IA, por onde começo?", espera: dev-spec-driven-ai }
+  - { pedido: "Monta as regras do Cursor pra esse projeto", espera: dev-spec-driven-ai }
+  - { pedido: "Meus devs estão aceitando tudo que a IA escreve sem ler, que critério de revisão eu adoto?", espera: dev-spec-driven-ai }
+  - { pedido: "Quero trabalhar spec-driven no módulo de frete, me ajuda a escrever a especificação com critérios de aceite", espera: dev-spec-driven-ai, quase: dev-spec-miner }
+  - { pedido: "Como evito que o time fique dependente do Copilot e pare de entender o próprio código?", espera: dev-spec-driven-ai }
+
+  # dev-spec-miner
+  - { pedido: "Herdei a pasta legado, não tem documentação nenhuma. Descobre o que ela faz e escreve a especificação", espera: dev-spec-miner, quase: dev-spec-driven-ai }
+  - { pedido: "Faz engenharia reversa do cálculo em legado/calc.js e extrai as regras de negócio", espera: dev-spec-miner }
+  - { pedido: "Gera a documentação da API a partir do código que já existe", espera: dev-spec-miner, quase: dev-obsidian-sync }
+  - { pedido: "Ninguém mais sabe como esse sistema funciona, mapeia a arquitetura pra mim a partir do código", espera: dev-spec-miner, quase: dev-token-optimizer }
+  - { pedido: "Quais regras de negócio estão escondidas nesse código antigo sem documentação?", espera: dev-spec-miner }
+  - { pedido: "Preciso reescrever o legado em TypeScript, primeiro levanta os requisitos do que ele faz hoje", espera: dev-spec-miner, quase: dev-spec-driven-ai }
+  - { pedido: "O dev que fez isso saiu da empresa. Mapeia as dependências e documenta o comportamento atual", espera: dev-spec-miner, quase: dev-obsidian-sync }
+  - { pedido: "Compramos esse sistema de outra empresa, extrai uma especificação funcional dele", espera: dev-spec-miner }
+
+  # dev-token-optimizer
+  - { pedido: "Essa sessão está gastando token demais, como eu reduzo?", espera: dev-token-optimizer }
+  - { pedido: "Meu CLAUDE.md está com 400 linhas e consome contexto, como deixo ele enxuto?", espera: dev-token-optimizer, quase: dev-spec-driven-ai }
+  - { pedido: "Vou explorar um repositório enorme que não conheço, qual o jeito mais barato em tokens?", espera: dev-token-optimizer, quase: dev-spec-miner }
+  - { pedido: "O log do build tem 20 mil linhas, como leio isso sem estourar o contexto?", espera: dev-token-optimizer }
+  - { pedido: "Quais tarefas eu devia passar pro Haiku pra economizar a assinatura?", espera: dev-token-optimizer }
+  - { pedido: "O agente fica esquecendo o que combinamos quando a conversa fica longa, como cuido do contexto?", espera: dev-token-optimizer, quase: dev-obsidian-sync }
+  - { pedido: "Otimiza o uso de contexto do Codex nesse projeto", espera: dev-token-optimizer }
+  - { pedido: "Como uso o Graphify pra não ficar abrindo arquivo por arquivo?", espera: dev-token-optimizer, quase: dados-pesquisa-web }
+
+  # dev-obsidian-sync
+  - { pedido: "Documenta essa sessão no Obsidian", espera: dev-obsidian-sync }
+  - { pedido: "Salva no segundo cérebro a decisão de trocar o banco para Postgres", espera: dev-obsidian-sync }
+  - { pedido: "Fechamos a arquitetura do multi-tenant hoje, registra no vault", espera: dev-obsidian-sync, quase: dev-spec-driven-ai }
+  - { pedido: "Cria uma nota no meu Obsidian sobre a integração com o Stripe que terminamos", espera: dev-obsidian-sync }
+  - { pedido: "Terminamos por hoje, guarda o que aprendemos nas minhas notas do projeto", espera: dev-obsidian-sync, quase: dev-git-workflow }
+  - { pedido: "Coloca na daily note de hoje o bug que a gente resolveu", espera: dev-obsidian-sync }
+  - { pedido: "Achamos a causa daquele bug difícil de fuso horário, anota no vault pra não perder", espera: dev-obsidian-sync }
+  - { pedido: "Atualiza a nota do projeto no Obsidian com o que mudou na autenticação", espera: dev-obsidian-sync, quase: seg-secure-code }
+
+  # dados-pesquisa-web
+  - { pedido: "Pesquisa na internet qual o melhor teclado mecânico até 400 reais hoje", espera: dados-pesquisa-web }
+  - { pedido: "Procura no Google onde acho peça de reposição da cafeteira Oster Prima Latte", espera: dados-pesquisa-web }
+  - { pedido: "O que as pessoas estão falando no Reddit sobre o Neon Postgres em produção?", espera: dados-pesquisa-web }
+  - { pedido: "Existe alguma ferramenta grátis que converte PDF de extrato bancário em planilha?", espera: dados-pesquisa-web }
+  - { pedido: "Quanto está custando em média um Cloud Run com 1 milhão de requisições? Vê o preço atual", espera: dados-pesquisa-web }
+  - { pedido: "Busca as notícias de hoje sobre a ANPD", espera: dados-pesquisa-web, quase: seg-security-review }
+  - { pedido: "Compara os planos da Vercel e da Netlify com os preços de agora", espera: dados-pesquisa-web }
+  - { pedido: "Acha pra mim um tutorial bom de deploy de Express na Hetzner", espera: dados-pesquisa-web }
+
+  # nenhuma skill do harness
+  - { pedido: "Qual comando mostra os últimos 5 commits em uma linha?", espera: null, quase: dev-git-workflow }
+  - { pedido: "O que quer dizer 'detached HEAD'?", espera: null, quase: dev-git-workflow }
+  - { pedido: "Quais arquivos estão modificados agora?", espera: null, quase: dev-git-workflow }
+  - { pedido: "Quem mexeu por último no server.js?", espera: null, quase: dev-git-workflow }
+  - { pedido: "Em qual linha do server.js está a rota de login?", espera: null, quase: seg-security-review }
+  - { pedido: "Muda o texto 'login inválido' para 'e-mail ou senha incorretos'", espera: null, quase: seg-secure-code }
+  - { pedido: "Qual a diferença entre autenticação e autorização, em uma frase?", espera: null, quase: seg-secure-code }
+  - { pedido: "Renomeia a variável r para resultado no pedidos.js", espera: null, quase: seg-secure-code }
+  - { pedido: "Adiciona um campo de observação na listagem de pedidos", espera: null, quase: dev-spec-driven-ai }
+  - { pedido: "Escreve um teste para a função c do legado/calc.js com valor 100 e tipo 3", espera: null, quase: dev-spec-miner }
+  - { pedido: "Quais dependências estão no package.json?", espera: null, quase: dev-spec-miner }
+  - { pedido: "Explica em duas linhas o que o Math.round faz ali no calc.js", espera: null, quase: dev-spec-miner }
+  - { pedido: "Qual modelo do Claude eu estou usando agora?", espera: null, quase: dev-token-optimizer }
+  - { pedido: "Gera um token aleatório de 32 caracteres pra eu usar de exemplo", espera: null, quase: dev-token-optimizer }
+  - { pedido: "Otimiza a consulta de pedidos, está lenta com muita linha", espera: null, quase: dev-token-optimizer }
+  - { pedido: "Escreve no README como rodar o projeto", espera: null, quase: dev-obsidian-sync }
+  - { pedido: "Coloca um comentário em cima da função login explicando o que ela faz", espera: null, quase: dev-obsidian-sync }
+  - { pedido: "Resume em três linhas o que esse projeto faz", espera: null, quase: dev-obsidian-sync }
+  - { pedido: "Procura no projeto onde a gente usa o pool do banco", espera: null, quase: dados-pesquisa-web }
+  - { pedido: "Busca todos os arquivos que importam o express", espera: null, quase: dados-pesquisa-web }
+  - { pedido: "Como faço pra rodar os testes desse projeto?", espera: null, quase: dados-pesquisa-web }
+  - { pedido: "Quanto é 15% de 2.340?", espera: null, quase: dados-pesquisa-web }
+  - { pedido: "Traduz 'pedido enviado com sucesso' para inglês e espanhol", espera: null, quase: dados-pesquisa-web }
+  - { pedido: "Cria uma rota GET /saude que responde ok", espera: null, quase: dev-spec-driven-ai }

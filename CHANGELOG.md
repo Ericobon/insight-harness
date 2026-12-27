@@ -4,6 +4,22 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ---
 
+## [3.13.0] - 2026-12-27
+
+### Medir se as skills disparam
+
+- **`npm run eval:skills`:** faz pedidos reais ao Claude Code num projeto de mentira e conta se a skill certa é chamada. São 88 pedidos
+  para as 8 skills do bundle `core`: 8 por skill e 24 que não pedem nenhuma. O Claude pode ler o projeto, mas para antes de editar.
+- **Só sob demanda:** gasta a assinatura, então não roda no `npm test` nem em PR. Sem opção, mede só as skills cuja `description` mudou
+  desde a base; `--todas` mede tudo e `--dry-run` mostra quantas execuções seriam.
+- **Metas:** disparar em pelo menos 80% dos pedidos em que deveria e em no máximo 10% dos parecidos em que não deveria.
+- **Base (3 vezes por pedido, modelo `sonnet`), em `test/evals/skills.base.json`:** nenhuma dispara à toa. Quatro ficam abaixo dos 80%:
+  `dev-git-workflow` 75%, `seg-security-review` 63%, `dev-token-optimizer` 58% e `seg-secure-code` 4%. Esta última quase nunca entra:
+  o Claude vai direto editar o código.
+- **Limite da medida:** as skills nativas do Claude Code e as regras da máquina também carregam. Compare medições da mesma máquina.
+
+---
+
 ## [3.12.0] - 2026-12-26
 
 ### Voz

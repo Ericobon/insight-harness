@@ -7,7 +7,7 @@ Status: `aberta` · `em andamento` · `feita (<versão>)` · `descartada (<motiv
 
 | # | Ideia | Por quê (base) | Esforço | Status |
 |---|---|---|---|---|
-| 1 | **Eval das próprias skills:** golden set "pedido → skill esperada", checagem determinística de colisão entre `description`s, rodando no `doctor`/CI | Quem roteia é o campo `description`. Hoje uma edição pode tirar uma skill do ar sem nenhum teste falhar. É o mesmo gap de eval que os clientes têm. | médio | aberta |
+| 1 | **Eval das próprias skills:** golden set "pedido → skill esperada", checagem determinística de colisão entre `description`s, rodando no `doctor`/CI | Quem roteia é o campo `description`. Hoje uma edição pode tirar uma skill do ar sem nenhum teste falhar. É o mesmo gap de eval que os clientes têm. | médio | em andamento: `npm run eval:skills` mede o bundle `core`; faltam os outros bundles e a colisão no `doctor` |
 | 2 | **Atualizar o `model-router/router.md`** para a família Claude 5 e os Gemini atuais | O arquivo ainda cita modelos antigos (Sonnet 4.6, Opus 4.8, Gemini 2.5) | baixo | aberta |
 | 3 | **Política declarada por projeto:** `"confidential": true` no `.harness.json`; o guard bloqueia NIM/LLM de terceiros e o `doctor` confere | Hoje o "sem NIM" do workspace google é só texto, e o router global manda delegar ao NIM. É a lógica do Agent Gateway (política central, default deny) aplicada ao harness. | médio | aberta |
 | 4 | **"Caminhos críticos" no template do `PROJECT.md`** (auth, dados pessoais, cobrança, infra), lidos pelo `code-reviewer` e pelos gatilhos do `antagonist-reviewer` | Torna concreto o critério da `dev-spec-driven-ai` sobre o que pede revisão profunda e o que aceita revisão leve no código gerado por IA | baixo | aberta |

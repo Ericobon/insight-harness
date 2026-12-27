@@ -1,0 +1,46 @@
+{
+  "modelo": "sonnet",
+  "vezes": 3,
+  "skills": {
+    "dev-git-workflow": {
+      "digital": "3d0b592de333",
+      "acerto": 0.75,
+      "indevido": 0
+    },
+    "seg-security-review": {
+      "digital": "160887ea0d8e",
+      "acerto": 0.625,
+      "indevido": 0
+    },
+    "seg-secure-code": {
+      "digital": "4b85dd5dc2be",
+      "acerto": 0.041666666666666664,
+      "indevido": 0
+    },
+    "dev-spec-driven-ai": {
+      "digital": "b56bf9ee1543",
+      "acerto": 0.9583333333333334,
+      "indevido": 0
+    },
+    "dev-spec-miner": {
+      "digital": "7cbdaadf7acb",
+      "acerto": 1,
+      "indevido": 0
+    },
+    "dev-token-optimizer": {
+      "digital": "c0552a251e72",
+      "acerto": 0.5833333333333334,
+      "indevido": 0
+    },
+    "dev-obsidian-sync": {
+      "digital": "de96161b2236",
+      "acerto": 0.9583333333333334,
+      "indevido": 0
+    },
+    "dados-pesquisa-web": {
+      "digital": "152a915a6338",
+      "acerto": 0.8333333333333334,
+      "indevido": 0
+    }
+  }
+}
