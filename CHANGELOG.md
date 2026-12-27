@@ -2,6 +2,30 @@
 
 Todas as mudanças notáveis neste harness serão documentadas aqui.
 
+## Não lançado
+
+### Regras globais mais curtas
+
+- **`global/CLAUDE.md`** caiu de 269 para 130 linhas, em tom calmo: menos regra absoluta, mais motivo. O que é proibição de verdade
+  (segredo, serviço que fatura, dado para terceiro) continua como proibição.
+- **NVIDIA (NIM) só com texto público.** A regra antiga mandava delegar "sem hesitar", com log de exemplo. A NVIDIA guarda o que recebe, então
+  código privado, dado do dono, de cliente ou lead, e-mail, conta, chave e estudo próprio ficam fora e vão para o `haiku-worker`.
+  Ajustados também o roteador, o template de projeto, o README, o guia rápido e a skill `dev-token-optimizer`.
+- **Três regras novas:** testar só o que mudou e a suíte completa uma vez no fim; listar trabalho extra em vez de fazer; contar o que falhou,
+  foi presumido ou não foi verificado.
+- **O que saiu e que problema resolvia** (se o problema voltar, a linha volta):
+  - Tabela de modelos do NIM: evitava chamar modelo morto. Está em `model-router/router.md`.
+  - Instalação e ganho medido do Graphify: evitava instalar o pacote errado. Está em `global/GRAPHIFY.md`.
+  - Passo a passo de login do NotebookLM: sessão vencida. Está em `global/NOTEBOOKLM.md`.
+  - Modelo de nota do Obsidian: padronizar as notas. Está em `global/OBSIDIAN.md`.
+  - "Concorrência: tudo em uma mensagem": acelerar leituras. O Claude Code já instrui isso sozinho.
+  - Lista de tarefas a partir de 3 passos, `fork` e `SendMessage`: não perder passos nem recriar agente. As ferramentas já se explicam.
+  - "Sempre leia antes de editar": evitar edição às cegas. A ferramenta de edição já recusa.
+  - Passo a passo do workflow (ler, planejar, implementar, revisar, commitar): repetia outras seções; o formato do commit ficou.
+- **Teste novo** (`test/regras.test.mjs`): limite de 200 linhas, títulos que a VPS usa para separar o que só existe no PC e a proibição da NVIDIA
+  em todo arquivo que ensina a chamá-la.
+- **Para valer:** no PC, copiar `global/CLAUDE.md` para `~/.claude/CLAUDE.md`. A VPS se atualiza sozinha.
+
 ---
 
 ## [3.12.0] - 2026-12-26

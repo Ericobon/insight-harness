@@ -232,7 +232,7 @@ cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\obsi
 1. **Ler PROJECT.md** antes de qualquer ação relevante
 2. **Usar graphify** antes de Read em código TypeScript/JavaScript
 3. **Documentar no Obsidian** ao final de sessão relevante
-4. **Delegar ao NIM** (`nemotron`) subtarefas de baixa complexidade (copy, resumo, boilerplate)
+4. **Delegar** subtarefas sem julgamento: texto público ao NIM (`nemotron`), o resto ao `haiku-worker`
 5. **Nunca commitar segredos** (.env, chaves, credenciais)
 
 ### ❌ Nunca
@@ -242,6 +242,7 @@ cp "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-harness\templates\obsi
 3. Usar data/dia em nome de arquivo Obsidian (usar tema/assunto)
 4. Hardcode de secrets (sempre Secret Manager ou `.env` local)
 5. Delegar decisões técnicas ao NIM (arquitetura, segurança, refactor)
+6. Mandar ao NIM código privado, dado do dono, de cliente ou lead, e-mail, conta, chave ou estudo próprio: a NVIDIA guarda
 
 ---
 
@@ -267,7 +268,7 @@ graphify update src          # incremental; use --force se um refactor deletou c
 
 ```powershell
 # Comando completo (workhorse = nemotron)
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model nemotron -n 2000 "resuma este log: ..."
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model nemotron -n 2000 "resuma este artigo público: ..."
 
 # Modelos: nemotron (padrão ~0.7-2.6s) | glm (glm-5.3, 2ª) | gpt (gpt-oss-20b, rápido) | kimi/deepseek (long-context, lento)
 # Catálogo gira — se der 410/404, rode: nvidia_cli.py --list-models

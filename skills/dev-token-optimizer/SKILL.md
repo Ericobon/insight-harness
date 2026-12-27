@@ -86,7 +86,8 @@ Tarefas mecânicas podem ir para um modelo gratuito do NVIDIA NIM, via o CLI do 
 um nome.
 
 - Registrar a delegação no log que o projeto definir (ex.: `docs/glm-delegation-log.md`).
-- Nunca enviar segredos, `.env` ou dados pessoais (LGPD) para o modelo delegado.
+- Só texto público: a NVIDIA guarda o que recebe. Nunca enviar código de repositório privado, segredos, `.env`, dado do dono, de
+  cliente ou lead (LGPD), e-mail, conta ou estudo próprio. Isso vai para o `haiku-worker`.
 
 ## Checklist rápido
 
