@@ -176,6 +176,12 @@ bundles:
     skills: [dados-analytics-consulting, dados-ml-modeling, dados-experimentation, dados-mle-workflow]
     agents: [bigquery-analyst, mle-reviewer, analytics-reviewer]
 
+  voz:
+    description: Voz de IA em português do Brasil — síntese (TTS), clonagem, transcrição (STT), escolha de motor e ajuste fino.
+    detect:
+      deps: [qwen-tts, chatterbox-tts, pocket-tts, voxcpm, kokoro, piper-tts, f5-tts, coqui-tts, onnx-asr, faster-whisper]
+    agents: [voz-natural, mle-reviewer]
+
   design:
     description: UI, design system e ilustrações técnicas.
     skills: [design-system, design-anatomy]
