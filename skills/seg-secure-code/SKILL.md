@@ -1,6 +1,6 @@
 ---
 name: seg-secure-code
-description: Use when implementing authentication/authorization, securing user input, or preventing OWASP Top 10 vulnerabilities — including custom security implementations such as hashing passwords with bcrypt/argon2, sanitizing SQL queries with parameterized statements, configuring CORS/CSP headers, validating input with Zod, and setting up JWT tokens. Invoke for authentication, authorization, input validation, encryption, OWASP Top 10 prevention, secure session management, and security hardening. For pre-built OAuth/SSO integrations or standalone security audits, consider a more specialized skill.
+description: Padrões para escrever ou corrigir código de segurança — login, senha com hash (argon2, bcrypt), JWT e sessão, permissão por papel, validação de entrada (Zod), SQL injection, CORS e CSP, limite de tentativas e criptografia de dado pessoal. Use sempre que for implementar ou consertar qualquer um desses, antes de editar o código, mesmo que a mudança pareça pequena. Para só auditar, use seg-security-review.
 license: MIT
 metadata:
   origin: community

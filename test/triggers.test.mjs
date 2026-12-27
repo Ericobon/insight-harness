@@ -149,3 +149,8 @@ test('migracao: acrescenta o hook de gatilhos uma vez, preservando o resto', () 
   assert.equal(s.hooks.PostToolUse.length, 2);
   assert.deepEqual(ensureTriggerHooks(dir), [], 'idempotente');
 });
+
+test('gatilhos: critica visual de tela, sem disparar em mudanca comum', () => {
+  for (const p of ['avalia o visual dessa tela', 'essa landing ficou feia']) assert.ok(prompt(p).fired.includes('p-ui-critique'), p);
+  for (const p of ['cria uma tela de login', 'corrige o erro da pagina de pedidos']) assert.ok(!prompt(p).fired.includes('p-ui-critique'), p);
+});

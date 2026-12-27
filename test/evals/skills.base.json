@@ -3,18 +3,18 @@
   "vezes": 3,
   "skills": {
     "dev-git-workflow": {
-      "digital": "3d0b592de333",
-      "acerto": 0.75,
+      "digital": "bded6ba598a3",
+      "acerto": 1,
       "indevido": 0
     },
     "seg-security-review": {
-      "digital": "160887ea0d8e",
-      "acerto": 0.625,
+      "digital": "6b7aff9d0108",
+      "acerto": 1,
       "indevido": 0
     },
     "seg-secure-code": {
-      "digital": "4b85dd5dc2be",
-      "acerto": 0.041666666666666664,
+      "digital": "5a1e6fea6622",
+      "acerto": 1,
       "indevido": 0
     },
     "dev-spec-driven-ai": {
@@ -28,8 +28,8 @@
       "indevido": 0
     },
     "dev-token-optimizer": {
-      "digital": "c0552a251e72",
-      "acerto": 0.5833333333333334,
+      "digital": "0e2561e8c6fe",
+      "acerto": 1,
       "indevido": 0
     },
     "dev-obsidian-sync": {

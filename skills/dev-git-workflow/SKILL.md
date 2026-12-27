@@ -1,6 +1,6 @@
 ---
 name: dev-git-workflow
-description: Skill de workflow Git para o ecossistema InsightEsfera. Convenções de commit, branch strategy e PR workflow.
+description: Padrão de git da casa — nome de branch, mensagem de commit, título e descrição de PR, hotfix e fluxo até o merge. Use sempre que for commitar, separar mudanças em commits, criar branch, abrir PR ou explicar o fluxo de git do time, mesmo que o pedido seja só "faz o commit". Não use para dúvida geral de comando git nem para consultar histórico ou status.
 metadata:
   bundle: core
   tags: "git, commits, branches, pr"
