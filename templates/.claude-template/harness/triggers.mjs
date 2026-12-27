@@ -2,26 +2,32 @@
 // Gatilhos - InsightEsfera Harness (Node, sem dependencias).
 // Hook UserPromptSubmit e PostToolUse (Write/Edit) do Claude Code. Nunca bloqueia: quando o pedido
 // ou o arquivo editado batem com um gatilho, devolve uma dica curta (additionalContext) dizendo qual
-// skill ou agente usar. So cita o que esta instalado no projeto (.claude/skills, .claude/agents) e
-// cada gatilho dispara uma vez por sessao.
+// skill, agente ou comando nativo usar. So cita skill e agente instalados no projeto ou na maquina
+// (.claude/ do projeto e ~/.claude/). Cada gatilho dispara uma vez por sessao, no maximo 3 por vez.
+// Tambem serve como hook da maquina inteira: fora da pasta do projeto, cala onde o projeto ja tem o seu
+// e guarda o estado em ~/.claude, porque a pasta do script pode ser so leitura.
 // Regras: as embutidas abaixo + .claude/triggers.json do projeto
-// ({ disable: [ids], triggers: [{ id, on: "file"|"prompt", path, content, prompt, why, skills, agents }] },
+// ({ disable: [ids], triggers: [{ id, on: "file"|"prompt", path, content, prompt, why, skills, agents, commands }] },
 // regex sem diferenciar caixa; no "prompt" o texto chega sem acentos e em minusculas).
 // Arquivo gerenciado pelo insight-harness: edite no harness, nao no projeto.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIR = process.env.CLAUDE_PROJECT_DIR || path.resolve(HERE, '..', '..');
-const RULES_FILE = path.join(HERE, '..', 'triggers.json');
-const STATE_FILE = path.join(HERE, 'triggers.state.json');
+const PROJECT_HOOK = path.join(PROJECT_DIR, '.claude', 'harness', 'triggers.mjs');
+const FROM_MACHINE = path.resolve(HERE) !== path.resolve(path.dirname(PROJECT_HOOK));
+const RULES_FILE = path.join(PROJECT_DIR, '.claude', 'triggers.json');
+const STATE_FILE = FROM_MACHINE ? path.join(os.homedir(), '.claude', 'harness-triggers.state.json') : path.join(HERE, 'triggers.state.json');
 const MAX_SESSIONS = 20;
+const MAX_TIPS = 3;
 const MAX_SCAN_BYTES = 1_000_000;
 const TEXT_EXT = new Set(['.py', '.ipynb', '.sql', '.json', '.yaml', '.yml', '.toml', '.md', '.tf', '.proto', '.ts', '.js', '.mjs', '.html']);
 
 const file = (id, why, { path: p, content, skills = [], agents = [] }) => ({ id, on: 'file', why, path: p, content, skills, agents });
-const prompt = (id, why, re, { skills = [], agents = [] }) => ({ id, on: 'prompt', why, prompt: re, skills, agents });
+const prompt = (id, why, re, { skills = [], agents = [], commands = [] }) => ({ id, on: 'prompt', why, prompt: re, skills, agents, commands });
 
 export const BUILTIN = [
   // Agentes de IA (Google Cloud)
@@ -45,7 +51,7 @@ export const BUILTIN = [
   prompt('p-eval', 'avaliacao de agente / prompt', /\bavaliac|\bevals?\b|golden dataset|llm.as.(a.)?judge|pass@k/, { skills: ['ia-agent-evaluation', 'dev-eval-driven-dev'] }),
   prompt('p-guardrails', 'guardrails e dados pessoais', /prompt injection|guardrail|model armor|\bpii\b|dados pessoais|jailbreak/, { skills: ['ia-agent-guardrails', 'ia-agent-security-hardening'] }),
   prompt('p-governance', 'governanca de agentes', /governanc|agent (gateway|identity|registry)/, { skills: ['ia-agent-governance'] }),
-  prompt('p-mcp', 'MCP', /\bmcp\b/, { skills: ['seg-mcp-dependency-review', 'ia-agent-tool-design'] }),
+  prompt('p-mcp', 'MCP', /\bmcp\b/, { skills: ['seg-mcp-dependency-review', 'ia-agent-tool-design', 'mcp-builder'] }),
   prompt('p-contract', 'contrato de API', /\bcontrato\b|openapi|asyncapi|contract.first|schema da api/, { skills: ['dev-contract-first'] }),
   prompt('p-analytics', 'enquadramento / comunicacao de analytics', /dashboard|\bkpis?\b|diretoria|storytelling|readout|prioriz|backlog de analytics/, { skills: ['dados-analytics-consulting'] }),
   prompt('p-modeling', 'modelagem preditiva', /churn|propens|\bltv\b|segmentac|previsao de demanda|forecast|modelo preditivo|feature engineering|\bshap\b/, { skills: ['dados-ml-modeling'] }),
@@ -53,6 +59,17 @@ export const BUILTIN = [
   prompt('p-experiment', 'experimento / causalidade', /teste a\/?b|a\/b test|grupo de controle|holdout|incrementalidade|causal|diff.?in.?diff|uplift|tamanho de amostra/, { skills: ['dados-experimentation'] }),
   prompt('p-analysis-review', 'revisao de analise ou apresentacao', /\b(revis|review)\w*\b.{0,40}(analise|apresentac|deck|notebook|readout|dashboard)/, { agents: ['analytics-reviewer'] }),
   prompt('p-model-review', 'revisao de modelo', /\b(revis|review)\w*\b.{0,40}\bmodel/, { agents: ['mle-reviewer'] }),
+  // Recursos nativos do Claude Code e skills oficiais da Anthropic
+  prompt('c-code-review', 'revisao de codigo', /\b(revis|review)\w*\b.{0,30}\b(codigo|diff|prs?|pull request|branch|mudancas?)\b/, { commands: ['/code-review'] }),
+  prompt('c-security', 'revisao de seguranca do que mudou', /\b(revis|audit|analis|verific|confer)\w*\b.{0,40}\b(seguranca|vulnerab)/, { commands: ['/security-review'] }),
+  prompt('c-simplify', 'limpeza de codigo', /\bsimplifi\w*\b.{0,30}\bcodigo|codigo (duplicado|repetido|morto)|\blimp\w* o codigo/, { commands: ['/simplify'] }),
+  prompt('c-plan', 'mudanca grande: planejar antes de editar', /\brefator|\bmigr(ar|acao)\b|\breescrev|\bvarios arquivos\b|\b(mud|redesenh|troc)\w*\b.{0,20}\barquitetura/, { commands: ['Plan Mode'] }),
+  prompt('c-recurring', 'tarefa repetida (/loop com a sessao aberta, /schedule na nuvem)', /\ba cada \d+ ?(min|h|dia|semana)|\b(todo dia|toda semana|diariamente|semanalmente)\b/, { commands: ['/loop', '/schedule'] }),
+  prompt('c-permissions', 'pedidos de permissao repetidos', /\bpermiss(ao|oes)\b.{0,30}\b(toda hora|o tempo todo|demais|de novo)\b/, { commands: ['/fewer-permission-prompts'] }),
+  prompt('s-skill', 'criar ou melhorar skill', /\b(cri|melhor|edit|test|escrev)\w*\b.{0,30}\bskills?\b/, { skills: ['skill-creator'] }),
+  prompt('s-debug', 'bug ou teste falhando', /\bbugs?\b|\btraceback\b|\bstack ?trace\b|\btestes? (falh|quebr)/, { skills: ['systematic-debugging'] }),
+  prompt('s-webapp', 'testar tela no navegador', /\btest\w*\b.{0,30}\b(telas?|site|interface|frontend|pagina)\b/, { skills: ['webapp-testing', 'dev-playwright'] }),
+  prompt('a-refiner', 'novidades da Anthropic e melhoria do harness', /\b(atualiz|melhor|refin|novidade)\w*\b.{0,40}\b(harness|anthropic|claude code)\b|\b(plugins?|skills?)\b.{0,30}\b(nov[oa]s?|instal\w*|oficia(l|is))\b/, { agents: ['harness-refiner'] }),
 ];
 
 const normalize = (text) => String(text ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -64,18 +81,20 @@ export function loadRules(file = RULES_FILE, builtin = BUILTIN) {
   const disabled = new Set(Array.isArray(raw.disable) ? raw.disable : []);
   const re = (s) => { if (!s) return undefined; try { return new RegExp(s, 'i'); } catch { return null; } };
   const own = (Array.isArray(raw.triggers) ? raw.triggers : []).flatMap((t) => {
-    const compiled = { ...t, path: re(t.path), content: re(t.content), prompt: re(t.prompt), skills: t.skills ?? [], agents: t.agents ?? [] };
+    const compiled = { ...t, path: re(t.path), content: re(t.content), prompt: re(t.prompt), skills: t.skills ?? [], agents: t.agents ?? [], commands: t.commands ?? [] };
     return t.id && ['file', 'prompt'].includes(t.on) && ![compiled.path, compiled.content, compiled.prompt].includes(null) ? [compiled] : [];
   });
   return [...builtin.filter((r) => !disabled.has(r.id)), ...own];
 }
 
-/** Skills e agentes que existem no projeto. */
-export function installedIn(projectDir = PROJECT_DIR) {
-  const list = (dir, pick) => { try { return fs.readdirSync(dir, { withFileTypes: true }).flatMap(pick); } catch { return []; } };
+/** Skills e agentes que existem no projeto e na maquina do usuario. */
+export function installedIn(projectDir = PROJECT_DIR, home = os.homedir()) {
+  const list = (kind, pick) => [projectDir, home].flatMap((root) => {
+    try { return fs.readdirSync(path.join(root, '.claude', kind), { withFileTypes: true }).flatMap(pick); } catch { return []; }
+  });
   return {
-    skills: new Set(list(path.join(projectDir, '.claude', 'skills'), (d) => (d.isDirectory() ? [d.name] : []))),
-    agents: new Set(list(path.join(projectDir, '.claude', 'agents'), (d) => (d.isFile() && d.name.endsWith('.md') ? [d.name.slice(0, -3)] : []))),
+    skills: new Set(list('skills', (d) => (d.isDirectory() ? [d.name] : []))),
+    agents: new Set(list('agents', (d) => (d.isFile() && d.name.endsWith('.md') ? [d.name.slice(0, -3)] : []))),
   };
 }
 
@@ -107,16 +126,18 @@ export function evaluate(payload, { rules = loadRules(), installed = installedIn
   const hits = rules
     .filter((r) => !seen.has(r.id) && matches(r, event, payload))
     .map((r) => ({ ...r, skills: r.skills.filter((s) => installed.skills.has(s)), agents: r.agents.filter((a) => installed.agents.has(a)) }))
-    .filter((r) => r.skills.length || r.agents.length);
+    .filter((r) => r.skills.length || r.agents.length || r.commands?.length)
+    .slice(0, MAX_TIPS);
   if (!hits.length) return { exit: 0, fired: [] };
   const lines = hits.map((r) => {
     const parts = [
       r.skills.length ? `skill ${r.skills.map((s) => `\`${s}\``).join(', ')}` : '',
       r.agents.length ? `agente ${r.agents.map((a) => `\`${a}\``).join(', ')}` : '',
+      r.commands?.length ? `recurso nativo ${r.commands.map((c) => `\`${c}\``).join(', ')}` : '',
     ].filter(Boolean);
     return `- ${r.why}: ${parts.join(' e/ou ')}`;
   });
-  const context = ['[harness] Gatilhos (use se fizer sentido para a tarefa; ignore se nao):', ...lines].join('\n');
+  const context = ['[harness] Gatilhos (use se fizer sentido para a tarefa; ignore se nao):', ...lines, 'Se valer a pena, diga ao usuario em uma linha: "para esta tarefa vale rodar X, porque Y".'].join('\n');
   return {
     exit: 0,
     fired: hits.map((r) => r.id),
@@ -135,6 +156,7 @@ function saveState(state, sessionId, fired) {
 }
 
 function main() {
+  if (FROM_MACHINE && fs.existsSync(PROJECT_HOOK)) return 0; // o gatilho do projeto ja avisa
   let payload;
   try { payload = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { return 0; }
   const sessionId = payload.session_id ?? 'default';
