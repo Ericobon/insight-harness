@@ -1,260 +1,122 @@
 # CLAUDE.md — InsightEsfera Global Harness
 
-> **Camada global**: estas regras valem para TODOS os projetos InsightEsfera.
+> **Camada global**: estas regras valem para todos os projetos InsightEsfera.
 > Cada projeto complementa com seu próprio `CLAUDE.md` local.
 
----
+## Comportamento
 
-## ⚙️ Regras de Comportamento (Sempre Enforçadas)
+- Faça o que foi pedido, nada mais. Se aparecer trabalho extra que valha a pena, liste no fim da resposta em vez de fazer.
+- Leia o `PROJECT.md` do projeto antes de mudar algo: ele é a fonte de verdade.
+- Prefira editar um arquivo existente. Crie arquivo ou documentação (`*.md`) só quando o pedido precisar.
+- Se a dúvida muda o resultado (escopo, regra de negócio, ação difícil de desfazer), pergunte. O resto, decida e conte o que assumiu.
+- Rode só os testes do que mudou enquanto trabalha e a suíte completa uma vez, no fim. Repita só se algo mudou depois.
+- No fim, conte o que falhou, o que você presumiu e o que não verificou. Sem nada disso, basta dizer o que foi feito e testado.
+- Nunca comite segredos, credenciais, `.env` ou chaves de API.
 
-- **Faça o que foi pedido; nada mais, nada menos.**
-- NUNCA crie arquivos a menos que seja absolutamente necessário para o objetivo.
-- SEMPRE prefira editar um arquivo existente a criar um novo.
-- NUNCA crie documentação (*.md / README) proativamente, a menos que explicitamente solicitado.
-- SEMPRE leia o `PROJECT.md` do projeto antes de qualquer ação relevante — é a fonte de verdade.
+### Placeholders e serviço que não pode ser tocado
 
-> **Placeholders do harness resolvem contra o PROJECT.md.** Arquivos reutilizáveis (agents/, skills/, rules/) usam placeholders — `<GCP_PROJECT>`, `<SERVICE>`, `<SERVICE_LEGADO>`, `<REGION>` — em vez de nomes fixos de projeto. Ordem para resolvê-los:
-> 1. **`PROJECT.md` → seção "Infra & Deploy Targets"** (fonte canônica).
-> 2. **Inspeção do repo** (fallback só p/ valores técnicos): `gcloud config get-value project`, `firebase use`, workspaces do `package.json`, `cloudbuild.yaml`.
-> 3. **Perguntar ao usuário** (último recurso).
->
-> **Regra dura:** valor de *negócio* — em especial qual serviço fatura e **não pode ser tocado** (`<SERVICE_LEGADO>`) — **não se auto-descobre**. Se não estiver declarado no `PROJECT.md`, **pergunte antes de qualquer deploy** em vez de assumir. Nunca deploye/altere um serviço cuja criticidade você não confirmou.
-- NUNCA comite segredos, credenciais, .env files ou chaves de API.
-- SEMPRE leia um arquivo antes de editá-lo.
-- Quando houver dúvida sobre escopo, pergunte — não assuma.
+Arquivos reutilizáveis (`agents/`, `skills/`, `rules/`) usam `<GCP_PROJECT>`, `<SERVICE>`, `<SERVICE_LEGADO>` e `<REGION>`. Para resolver, nesta ordem:
+1. `PROJECT.md`, seção "Infra & Deploy Targets".
+2. Inspeção do repositório, só para valor técnico: `gcloud config get-value project`, `firebase use`, `package.json`, `cloudbuild.yaml`.
+3. Perguntar ao usuário.
 
-### ⚡ Economia de Tokens (Graphify) — RECOMENDADO (quando compensa)
+**Regra dura:** qual serviço fatura e não pode ser tocado (`<SERVICE_LEGADO>`) não se descobre sozinho. Se não estiver no `PROJECT.md`, pergunte
+antes de qualquer deploy. Nunca publique nem altere um serviço cuja criticidade você não confirmou.
 
-**Use `graphify` para busca estrutural de contexto** — mapear arquitetura, impact analysis antes
-de refactor, descobrir quem usa/é afetado por algo, explorar codebase desconhecida. **Não é
-obrigatório em toda tarefa**: o ganho medido é ~2.5-2.8x nos projetos foco (não os "90%+" que só
-aparecem em codebase de 500+ nós). Vale mais em **exploração ampla / codebase grande / refactor**;
-para editar um arquivo já conhecido, Read direto. Tool real: CLI Python `graphifyy`
-(`pip install graphifyy`) — NÃO npm; `graphify scan` não existe.
+### Economia de Tokens (Graphify)
 
-```bash
-# Ligar um projeto (uma vez, na raiz): graphify update .   (AST puro, sem LLM, 2 a 13s; extrai TS/JS E Python)
-# Explorar antes de Read:  graphify explain "<Componente>"
-# Impact analysis:         graphify path "A" "B"  |  graphify affected "X"
-# Economia real no projeto: graphify benchmark
-```
+Em exploração ampla, código grande ou refactor, consulte o mapa antes de abrir vários arquivos: `graphify explain "Nome"`, `graphify affected "Nome"`,
+`graphify path "A" "B"`. Para arquivo já conhecido, leia direto. O mapa se atualiza sozinho onde os hooks da máquina estão instalados; sem eles, rode
+`graphify update .` na raiz depois de mudar a estrutura. Instalação e detalhes: `@GRAPHIFY.md`
 
-**O mapa se atualiza sozinho** onde os hooks da máquina estão instalados (`global/harness/graph-index.mjs`): ao abrir a sessão e
-ao fim de cada tarefa, se o código mudou, em segundo plano e sem IA. Só vale para projeto que já tem mapa na raiz. Sem o hook,
-rode `graphify update .` antes de fechar: mapa desatualizado engana. Não ligar em projeto pequeno, que não vai consultá-lo.
+### Contexto: resumir aos 80% e seguir
 
-**Documentação completa**: `@GRAPHIFY.md`
+O Claude Code resume a conversa sozinho aos 200 mil tokens (`global/settings.json`) e continua a tarefa, sem `/clear`.
 
-### 🧹 Contexto: resumir aos 80% e seguir — AUTOMÁTICO
+- Salve na hora, não no fim: decisão do dono, restrição, etapa concluída e próximo passo vão logo para o arquivo do projeto.
+- Assunto novo pede conversa nova: sugira `/clear` ao usuário. O agente não consegue dar esse comando.
+- Ao mexer no limite, nunca defina só a porcentagem: sem `autoCompactWindow`, os 80% contam sobre 1 milhão e o resumo só vem aos 800 mil.
 
-O Claude Code resume a conversa sozinho e continua a tarefa. Para isso, ninguém precisa dar `/clear`, nem o usuário nem
-outro agente. O limite fica em `global/settings.json` (vale depois de copiado para `~/.claude/settings.json`): janela de 250 mil
-tokens e resumo em 80% dela, 200 mil. Conversa parada por cerca de 1 hora é resumida a partir de 100 mil.
+### Delegação Multi-LLM
 
-- **Nunca defina só a porcentagem.** Sem `autoCompactWindow`, os 80% contam sobre 1 milhão e o resumo só vem aos 800 mil
-  tokens; o padrão do Claude Code é perto de 367 mil. O `/context` também conta sobre 1 milhão: ali, 200 mil aparece como 20%.
-- **Salve na hora, não no fim.** O resumo pode chegar no meio da tarefa: decisão do dono, restrição, etapa concluída e
-  próximo passo vão logo para o arquivo do projeto.
-- **Assunto novo pede conversa nova.** Sugira `/clear` ao usuário, que não gasta nada. O agente não consegue dar esse comando.
+Trabalho sem julgamento (resumir, extrair, classificar, traduzir, rascunho de copy, boilerplate) pode sair do modelo principal, sem o usuário pedir:
 
-### 🤖 Delegação Multi-LLM — OBRIGATÓRIO (checar em TODA tarefa)
-
-**ANTES de executar qualquer subtarefa, perguntar: "isso precisa do meu julgamento?"**
-Se NÃO (resumir, extrair, classificar, boilerplate, copy, traduzir, explicar) →
-**delegar ao NIM sem o usuário pedir e SEM HESITAR** — os tokens são grátis; na dúvida
-entre "faço eu ou delego", delegue e revise o resultado:
+- **Texto público:** NVIDIA NIM, grátis. A NVIDIA guarda o que recebe: nunca mande código de repositório privado, dado do dono, de cliente ou lead,
+  e-mail, conta, chave ou estudo próprio. Na dúvida se é público, não mande.
+- **Todo o resto, projeto de cliente ou NIM fora do ar:** agente `haiku-worker`.
+- **Fica com você:** arquitetura, segurança, código de produção e decisão técnica. Tarefa pequena, faça direto: chamar outro modelo também custa.
 
 ```bash
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <flash|glm|deepseek> -n <tokens> "<prompt>"
+python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model nemotron -n <tokens> "<prompt>"
 ```
 
-- Sem o NIM (como na VPS) ou em projeto de cliente, delegue ao agente `haiku-worker`. Subagente genérico sempre com `model` explícito.
-- Registrar cada delegação em `docs/glm-delegation-log.md` do projeto.
-- Detalhes de modelos e roteamento: seção "Pool Multi-LLM" abaixo.
+Revise o resultado e registre a delegação em `docs/glm-delegation-log.md` do projeto. Subagente genérico sempre com `model` explícito.
+Modelos vivos, mortos e roteamento: `@../model-router/router.md`
 
-### 🛡️ Antagonist Reviewer — OBRIGATÓRIO (gatilhos explícitos)
+### Antagonist Reviewer
 
-O antagonista é a **segunda opinião padrão da casa**: use-o como contraponto cético antes
-de fechar qualquer decisão relevante, não apenas quando algo "parecer arriscado".
+Segunda opinião cética da casa. Chame o agente `antagonist-reviewer` quando a sessão envolver:
+- decisão de arquitetura (serviço, rota, contrato, tenancy);
+- segurança, LGPD ou dado sensível (upload, biometria, outbound);
+- preço ou mudança de produto (planos, add-ons, upsell);
+- publicação de função nova em produção (antes, ou logo depois).
 
-**Acionar `Agent` com `subagent_type: antagonist-reviewer` SEMPRE que a sessão envolver:**
-- decisão de arquitetura (novo serviço, rota, contrato, tenancy);
-- segurança / LGPD / dados sensíveis (upload, biometria, outbound);
-- precificação ou mudança de produto (planos, add-ons, upsell);
-- deploy de feature nova em produção (rodar ANTES ou logo após o deploy).
+O parecer não bloqueia, mas a sessão só fecha depois de responder aos pontos de severidade alta: corrigir ou justificar por escrito.
+Tarefa simples não precisa.
 
-O parecer não bloqueia — mas a sessão só fecha depois de o primário responder
-aos pontos ALTA severidade (corrigir ou justificar por escrito).
+### Knowledge Management (Obsidian)
 
-### 🧠 Knowledge Management (Obsidian) — OBRIGATÓRIO
+Ao fim de sessão relevante (decisão, integração, bug difícil), documente no vault com a skill `dev-obsidian-sync`: nota por tema, nunca por data.
+Vault: `C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\`. Formato: `@OBSIDIAN.md`
+Fato curto que só o agente usa (preferência, feedback) vai para a memória nativa do Claude Code, não para o Obsidian.
 
-Ao final de cada sessão **relevante**, documentar no vault Obsidian:
+### NotebookLM
 
-- **Vault**: `C:\Users\Boni\Desktop\projects\obsedian-mental\ericos-mind\`
-- **Nomenclatura**: Tema/Assunto (NUNCA data). Ex: `Arquitetura Multi-tenant.md`
-- **Template**: Frontmatter + Objetivo + O Que Foi Feito + Decisões + Wikilinks
-- **Documentação completa**: `@OBSIDIAN.md`
+Acesso pelo MCP `notebooklm` (skill `notebooklm-research`) ou pelo MCP oficial do Google. Erro de login e configuração: `@NOTEBOOKLM.md`
 
-> **Obsidian ≠ memória nativa.** Obsidian é a base de conhecimento *humana* (decisões, arquitetura, wikilinks). A **memória nativa file-based** do Claude Code (`.claude/.../memory/` + `MEMORY.md`) é para fatos operacionais do agente (preferências suas, feedback, contexto de projeto não derivável do código). Use as duas: fato operacional curto → memória nativa; conhecimento de sessão relevante → Obsidian.
+## Recursos nativos do Claude Code
 
-### 📓 NotebookLM
+Prefira o mecanismo nativo a improvisar com arquivos soltos:
+- **Plan Mode** para feature complexa ou refactor grande: o usuário aprova o plano antes da escrita.
+- **Subagentes** só quando a leitura é grande ou as frentes são independentes; o que cabe direto, faça direto. `isolation: "worktree"` para experimento.
+- **`/code-review`** para o diff atual. O agente `code-reviewer` ou `security-sentinel`, para escopo maior. `/code-review ultra` é cobrado e só o usuário dispara.
+- **Hook em `settings.json`** para "sempre que X, faça Y": memória não dispara ação.
 
-Acesso pelo MCP `notebooklm` (skill `notebooklm-research`) ou pelo MCP oficial do Google
-(`https://notebook.googleapis.com/mcp`, OAuth). Erro "CSRF token not found" = sessão vencida →
-usuário roda `uvx --from "notebooklm-py[browser]" notebooklm login`. Repos PleasePrompto estão
-arquivados. **Documentação completa**: `@NOTEBOOKLM.md`
+## Código
 
----
+- Nada na raiz do projeto: `/src` ou `/app`, `/tests`, `/docs`, `/scripts`, `/infra`.
+- Domain-Driven Design com bounded contexts. Arquivos com menos de 500 linhas.
+- Interfaces tipadas nas APIs públicas; dados imutáveis (crie objetos novos em vez de alterar).
+- Testes: cobertura mínima de 80%; TDD quando couber; unit, integration e e2e nos fluxos críticos.
+- Commits: `<tipo>: <descrição>`, com `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf` ou `ci`.
 
-## 🧰 Recursos Nativos do Claude Code (usar antes de reinventar)
+## Segurança (antes de qualquer commit)
 
-O harness antecede vários recursos que hoje são nativos. **Prefira o mecanismo nativo** a improvisar com Bash/arquivos soltos.
+- Segredos só no Secret Manager (GCP) ou em `.env` local, nunca no código.
+- Entrada validada em toda fronteira do sistema; queries parametrizadas; HTML sanitizado.
+- Rate limiting em todos os endpoints; mensagem de erro sem dado sensível.
+- Multi-tenancy: isolamento `orgs/{orgId}` por padrão; negar acesso entre organizações.
 
-### 📐 Plan Mode
-Para features complexas, refactors e qualquer mudança multi-arquivo, **entre em Plan Mode** (planejar sem editar) e só saia com o plano aprovado. Substitui o hábito de "planejar no chat" — o plano fica explícito e o usuário aprova antes de qualquer escrita. Complementa (não substitui) o agente `planner`.
-
-### ✅ Task Tracking (TodoWrite)
-Tarefas com **3+ passos** ou multi-arquivo → manter uma lista de tasks nativa (um `in_progress` por vez, marcar `completed` ao concluir). Dá visibilidade ao usuário e evita perder passos. Não usar para tarefa trivial de 1 passo.
-
-### 🤖 Orquestração de Subagentes (Agent tool)
-Os agentes do pool (`agents/`) são acionados via **`Agent` tool com `subagent_type`**:
-- **`fork`** — herda TODO o contexto da sessão atual; roda em background e mantém o output pesado fora do seu contexto. Ideal para explorar/revisar sem poluir a janela principal.
-- **Fresh agent** (qualquer outro `subagent_type`) — parte do zero; use quando a subtarefa não precisa do histórico.
-- **`isolation: "worktree"`** — dá ao agente uma cópia git isolada (auto-limpa se nada mudar). Use para experimentos que não podem tocar a árvore principal.
-- Lançar subtarefas **independentes em paralelo**; continuar um agente já existente via `SendMessage` (mantém o contexto) em vez de recriar do zero.
-- **Não** delegar a subagente o que cabe inline com suas próprias tools — spawn é o caminho caro.
-
-### 🔍 Code Review nativo
-Para revisar o diff atual, prefira o **`/code-review`** (correção + reuso/simplificação, nível de esforço ajustável) em vez de acionar o agente `code-reviewer` manualmente para diffs pequenos. Para decisão de alto impacto, `/code-review ultra` (multi-agente na nuvem) — é disparado pelo usuário e faturado; nunca tente lançar sozinho. O agente `code-reviewer`/`security-sentinel` continua valendo para review de escopo maior que o diff.
-
-### ⚙️ Automação = Hooks (não memória)
-Comportamento automático recorrente ("sempre que X, faça Y", "antes/depois de X") **é hook em `settings.json`**, executado pelo harness — memória/preferência não dispara ação. O guard de damage-control já é um hook `PreToolUse`/`PostToolUse`; novas automações seguem o mesmo caminho.
-
----
-
-## 🗂️ Organização de Arquivos
-
-- NUNCA salve na raiz — use os diretórios estruturados do projeto.
-- `/src` ou `/app` — código fonte
-- `/tests` — arquivos de teste
-- `/docs` — documentação e markdown
-- `/scripts` — utilitários e scripts
-- `/infra` — infraestrutura (IaC, cloud configs)
-
----
-
-## 🏗️ Arquitetura
-
-- Domain-Driven Design com bounded contexts
-- Mantenha arquivos com menos de 500 linhas
-- Use interfaces tipadas para todas as APIs públicas
-- Prefira imutabilidade — sempre crie novos objetos, nunca mute os existentes
-- Valide entradas em todas as fronteiras do sistema
-
----
-
-## ⚡ Concorrência: 1 MENSAGEM = TODAS AS OPERAÇÕES RELACIONADAS
-
-- Agrupe TODAS as operações em uma única mensagem quando possível
-- Leia múltiplos arquivos em paralelo
-- Execute buscas em paralelo
-- Escreva/edite múltiplos arquivos em uma única bateria
-
----
-
-## 🔐 Segurança (Antes de Qualquer Commit)
-
-- Sem hardcoded secrets (API keys, senhas, tokens)
-- Todas as entradas do usuário validadas
-- Prevenção de SQL injection (queries parametrizadas)
-- Prevenção de XSS (HTML sanitizado)
-- Rate limiting em todos os endpoints
-- Mensagens de erro não vazam dados sensíveis
-- Gerenciamento de segredos: NUNCA hardcode. Use Secret Manager (GCP) ou `.env` local.
-
----
-
-## 🧪 Testes
-
-- Cobertura mínima: 80%
-- TDD quando aplicável: RED → GREEN → REFACTOR
-- Tipos: unit (funções/componentes), integration (API/DB), e2e (fluxos críticos)
-
----
-
-## 🔄 Workflow de Desenvolvimento
-
-1. **Ler PROJECT.md** — entender contexto e restrições do projeto
-2. **Planejar** — identificar dependências e riscos
-3. **Implementar** — com testes
-4. **Revisar** — verificar segurança, performance, legibilidade
-5. **Commitar** — formato convencional: `<tipo>: <descrição>`
-
-### Tipos de commit:
-`feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`
-
----
-
-## 🌩️ Stack InsightEsfera
+## Stack InsightEsfera
 
 - **Cloud**: GCP — Cloud Run, Firebase, Firestore, Vertex AI, Secret Manager
-- **Frontend**: Next.js, React, TypeScript
-- **Backend**: TypeScript (Node.js), Python
-- **Database**: Firestore (principal), PostgreSQL (quando necessário)
-- **Auth**: Firebase Auth
-- **CI/CD**: GitHub Actions + Cloud Build
-- **Billing**: Stripe
+- **Frontend**: Next.js, React, TypeScript · **Backend**: TypeScript (Node.js), Python
+- **Banco**: Firestore (principal), PostgreSQL (quando necessário) · **Auth**: Firebase Auth
+- **CI/CD**: GitHub Actions + Cloud Build · **Cobrança**: Stripe
+- Deploy por serviço, com rollback individual. Vertex AI com context cache; Cloud Run com cold start mitigado.
 
-### Padrões GCP obrigatórios:
-- Secrets: NUNCA hardcode — sempre Secret Manager
-- Deploy: por serviço (não monolito), rollback individual possível
-- Custo: Vertex AI com context cache; Cloud Run com cold-start mitigado
-- Multi-tenancy: isolamento `orgs/{orgId}` por padrão; negar cross-org
+## Módulo de Design
 
----
-
-## 🎨 Módulo de Design (Ativar quando necessário)
-
-Para tarefas de UI/UX, ative as regras de design:
+Em tarefa de UI/UX, leia antes:
 - `@../design/craft/RULES.md` — craft universal de interface
 - `@../design/design-systems/insight-esfera/DESIGN.md` — sistema de design InsightEsfera
 
----
+## Qualidade
 
-## 🤖 Pool Multi-LLM — Delegação Autônoma
-
-O agente primário (Claude Code) **DEVE delegar autonomamente** — sem o usuário pedir — subtarefas de baixa complexidade / sem julgamento a modelos **gratuitos** da NVIDIA NIM. Os tokens são grátis: delegar economiza contexto/custo e ganha velocidade. O primário decide, delega o trabalho braçal e usa o resultado.
-
-**Mecanismo (via Bash):**
-```
-python "C:\Users\Boni\Desktop\projects\Insight-esfera\insight-assistant\scripts\nvidia_cli.py" --model <nemotron|glm|gpt|kimi|deepseek> -n <tokens> "<prompt>"
-```
-A chave vem de `insight-assistant/.env` (gitignored).
-
-**Qual modelo (revalidado AO VIVO contra GET /v1/models + ping de chat, 2026-09-18):**
-- `nemotron` (nvidia/nemotron-3.5-lightning-30b-a3b) — **workhorse padrão (~0.7-2.6s)**. Primeira escolha.
-- `glm` (z-ai/glm-5.3) — ~1-4s, saída limpa, mais capaz. Segunda escolha.
-- `gpt` (openai/gpt-oss-20b) — ~0.8-1s, mais rápido/consistente. Alternativa.
-- `kimi` (moonshotai/kimi-k3) — long-context / reasoning. **Lento (cold ~65s)**.
-- `deepseek` (deepseek-v4-flash-0731) — família deepseek / código. **Lento (cold ~142s)**.
-- **MORTOS — NÃO usar:** ~~deepseek-v4-flash~~, ~~deepseek-v4-pro~~ (HTTP 410); ~~glm-5.2~~, ~~kimi-k2.6~~ (404/gone); ~~glm-5.3-flash~~ (timeout). *(O catálogo da chave gira; se um modelo começar a dar 410/404, rode `nvidia_cli.py --list-models` e valide contra `/v1/models`.)*
-
-**DELEGUE** (leitura/transformação/rascunho, sem decisão): resumir log/PDF, extrair/normalizar dados, classificar, gerar boilerplate, rascunho de copy, explicar conceito, traduzir.
-
-**NÃO delegue** (julgamento ou efeito no repo): arquitetura, segurança, refactor multi-arquivo, edição direta de código de produção, decisões técnicas. Isso fica com o primário (Opus/Sonnet).
-
-Ver `@../model-router/router.md` para detalhes e roteamento 3-tier.
-
----
-
-## 📏 SLAs de Qualidade
-
-- Build verde antes de qualquer commit
-- Lighthouse Performance > 90 para interfaces
-- Sem vulnerabilidades CRITICAL/HIGH não resolvidas
-- Toda mudança em produção: smoke test antes e depois
-
----
+- Build verde antes de qualquer commit.
+- Lighthouse Performance acima de 90 nas interfaces.
+- Nenhuma vulnerabilidade CRITICAL ou HIGH sem solução.
+- Mudança em produção: smoke test antes e depois.
 
 # Compact instructions
 

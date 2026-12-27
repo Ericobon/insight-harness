@@ -169,7 +169,7 @@ O harness suporta múltiplos executores e modelos. A escolha do modelo certo oti
 - **Tier 3 — Modelo Pesado**: Raciocínio complexo (Sonnet, Opus, Pro).
 
 ### 3. Delegação Autônoma (NVIDIA NIM — Gratuito)
-O agente primário (Claude Code/Antigravity) delega subtarefas sem julgamento a modelos gratuitos no terminal via atalhos rápidos:
+O agente primário (Claude Code/Antigravity) delega subtarefas sem julgamento sobre texto público a modelos gratuitos no terminal via atalhos rápidos. A NVIDIA guarda o que recebe: nunca mande código de repositório privado, dado do dono, de cliente ou lead, e-mail, conta, chave ou estudo próprio:
 
 | Alias | Modelo NIM | Latência (quente) | Papel / Especialidade |
 |---|---|---|---|
@@ -183,7 +183,7 @@ O agente primário (Claude Code/Antigravity) delega subtarefas sem julgamento a 
 
 **Exemplo de uso no terminal:**
 ```powershell
-python "...\insight-assistant\scripts\nvidia_cli.py" --model nemotron -n 512 "Resuma este log em 5 bullets: ..."
+python "...\insight-assistant\scripts\nvidia_cli.py" --model nemotron -n 512 "Resuma este artigo público em 5 bullets: ..."
 ```
 *Mais detalhes em [router.md](./model-router/router.md).*
 
@@ -247,4 +247,4 @@ pequeno (medido: `app` deu 2.8x), 90%+ em codebase grande. Rode `graphify benchm
 6. **Graphify sempre primeiro** — Ler código só depois de consultar o graph (economia escala com o codebase).
 7. **Obsidian para sessões relevantes** — Knowledge base persistente entre sessões.
 8. **Nativo antes de improviso** — Plan Mode, task tracking, subagentes e `/code-review` são recursos nativos do Claude Code; use-os em vez de improvisar com Bash/arquivos soltos.
-9. **Delegar o braçal** — Subtarefa sem julgamento (resumo, extração, boilerplate, tradução) vai para o pool NIM gratuito; o primário guarda o julgamento.
+9. **Delegar o braçal** — Subtarefa sem julgamento (resumo, extração, boilerplate, tradução) vai para o pool NIM gratuito se o texto for público, ou para o `haiku-worker`; o primário guarda o julgamento.

@@ -34,9 +34,10 @@ Se o guard bloquear algo, **não contorne** — explique ao usuário e peça dec
 ## Economia de tokens
 - **Graphify antes de Read** (TS/JS e Python): `graphify update .` na raiz e `graphify explain "Componente"`.
   Docs: `insight-harness/global/GRAPHIFY.md`.
-- **Delegação NIM** para tarefas mecânicas (resumo, boilerplate, copy, tradução):
+- **Delegação NIM** só para texto público sem julgamento (resumo de artigo, copy, tradução):
   `python "{{NVIDIA_CLI_PATH}}" --model nemotron -n 2000 "<prompt>"`.
-  Nunca delegar arquitetura, segurança ou código de produção. Roteamento: `insight-harness/model-router/router.md`.
+  A NVIDIA guarda o que recebe: nunca mande código de repositório privado, dado do dono, de cliente ou lead, e-mail, conta, chave ou estudo próprio.
+  Log, código e o resto mecânico: subagente barato. Arquitetura e segurança ficam no principal. Roteamento: `insight-harness/model-router/router.md`.
 - **Contexto:** perto do limite, o executor resume a conversa e segue sozinho. Grave na hora, em arquivo do projeto, decisão do
   dono, etapa concluída e próximo passo.
 

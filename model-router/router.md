@@ -20,7 +20,7 @@ O harness suporta múltiplos executores de IA. A escolha do modelo certo para ca
 - **Custo**: Baixo/zero (NIM é gratuito nesta conta)
 - **Quando usar**: 
   - Tasks simples (< 30% complexidade)
-  - Delegação sem julgamento: resumo de logs, extração/normalização de dados, boilerplate, tradução, rascunho de copy.
+  - Delegação sem julgamento: resumo, extração/normalização de dados, boilerplate, tradução, rascunho de copy. No NIM, só texto público; log e código vão para o `haiku-worker`.
   - Edições únicas em arquivos e formatações pesadas de conteúdo.
 
 ### Tier 3 — Modelo Pesado
@@ -78,10 +78,12 @@ modelo no meio da conversa relê tudo sem cache, então escolha no começo.
 
 ## Delegação Autônoma (NVIDIA NIM — gratuito)
 
-O primário delega subtarefas sem julgamento via CLI (`insight-assistant/scripts/nvidia_cli.py`). Chave em `insight-assistant/.env` (gitignored).
+O primário delega subtarefas sem julgamento sobre **texto público** via CLI (`insight-assistant/scripts/nvidia_cli.py`). Chave em `insight-assistant/.env` (gitignored).
+
+> **A NVIDIA guarda o que recebe: nunca mande código de repositório privado, dado do dono, de cliente ou lead, e-mail, conta, chave ou estudo próprio.** O resto vai para o agente `haiku-worker`.
 
 ```
-python scripts/nvidia_cli.py --model nemotron -n 512 "resuma este log em 5 bullets: ..."
+python scripts/nvidia_cli.py --model nemotron -n 512 "resuma este artigo público em 5 bullets: ..."
 ```
 
 **Revalidado AO VIVO contra `/v1/models` + ping de chat (2026-09-18):**
