@@ -59,6 +59,7 @@ export const BUILTIN = [
   prompt('p-experiment', 'experimento / causalidade', /teste a\/?b|a\/b test|grupo de controle|holdout|incrementalidade|causal|diff.?in.?diff|uplift|tamanho de amostra/, { skills: ['dados-experimentation'] }),
   prompt('p-analysis-review', 'revisao de analise ou apresentacao', /\b(revis|review)\w*\b.{0,40}(analise|apresentac|deck|notebook|readout|dashboard)/, { agents: ['analytics-reviewer'] }),
   prompt('p-model-review', 'revisao de modelo', /\b(revis|review)\w*\b.{0,40}\bmodel/, { agents: ['mle-reviewer'] }),
+  prompt('p-ui-critique', 'critica visual de tela', /\b(critic|avali|melhor|revis)\w*\b.{0,30}\b(visual|layout|telas?|landing|design)\b|\b(tela|site|pagina|layout|landing)\b.{0,20}\b(fei[oa]|estranh[oa])\b/, { skills: ['design-critica-tela'] }),
   // Recursos nativos do Claude Code e skills oficiais da Anthropic
   prompt('c-code-review', 'revisao de codigo', /\b(revis|review)\w*\b.{0,30}\b(codigo|diff|prs?|pull request|branch|mudancas?)\b/, { commands: ['/code-review'] }),
   prompt('c-security', 'revisao de seguranca do que mudou', /\b(revis|audit|analis|verific|confer)\w*\b.{0,40}\b(seguranca|vulnerab)/, { commands: ['/security-review'] }),

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { runDoctor, unknownTools } from '../lib/doctor.mjs';
+import { runDoctor, similarity, unknownTools } from '../lib/doctor.mjs';
 import { readFrontmatter, sha256 } from '../lib/fsutil.mjs';
 import { GITIGNORE_ENTRIES, syncManaged } from '../lib/scaffold.mjs';
 import { tempDir } from './helpers/temp.mjs';
@@ -116,4 +116,31 @@ test('agentes: nenhum do harness pede ferramenta inexistente, e o doctor saberia
   }
   assert.deepEqual(unknownTools('Read, Search, Bash(git log:*, ls), mcp__x__y'), ['Search']);
   assert.deepEqual(unknownTools(undefined), []);
+});
+
+test('avisa regras longas, description longa e descriptions parecidas', () => {
+  const skill = (name, d) => `---\nname: ${name}\ndescription: ${d}\n---\ncorpo\n`;
+  const deploy = 'Publica o serviço no Cloud Run com smoke test antes e depois. Use em deploy ou rollback';
+  const files = { 'AGENTS.md': 'regra\n'.repeat(201) };
+  for (const [n, d] of [['a', deploy], ['b', `${deploy} de produção`], ['c', `>-\n  ${'palavra '.repeat(150)}`]]) {
+    files[`.agents/skills/${n}/SKILL.md`] = skill(n, d);
+    files[`.claude/skills/${n}/SKILL.md`] = skill(n, d);
+  }
+  const found = runDoctor(project({ ...healthy(), ...files }), HARNESS).filter((f) => ['tamanho', 'description'].includes(f.check));
+  assert.deepEqual(found.map((f) => f.level), ['warn', 'warn', 'warn']);
+  assert.match(found[0].message, /AGENTS\.md tem 201 linhas/);
+  assert.match(found[1].message, /skills\/c: description/);
+  assert.match(found[2].message, /^a e b têm/);
+});
+
+test('AGENTS.md com exatamente 200 linhas não gera aviso', () => {
+  assert.ok(!checks(project({ ...healthy(), 'AGENTS.md': 'regra\n'.repeat(200) })).includes('tamanho'));
+});
+
+test('skills do harness: description dentro do limite e sem par parecido', () => {
+  const dir = path.join(HARNESS, 'skills');
+  const skills = fs.readdirSync(dir).filter((n) => fs.existsSync(path.join(dir, n, 'SKILL.md')))
+    .map((n) => [n, readFrontmatter(path.join(dir, n, 'SKILL.md')).description]);
+  for (const [n, d] of skills) assert.ok(d.length <= 1024, n);
+  for (const [i, [a, x]] of skills.entries()) for (const [b, y] of skills.slice(i + 1)) assert.ok(similarity(x, y) < 0.4, `${a} e ${b}`);
 });

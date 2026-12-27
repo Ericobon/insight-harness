@@ -183,8 +183,8 @@ bundles:
     agents: [voz-natural, mle-reviewer]
 
   design:
-    description: UI, design system e ilustrações técnicas.
-    skills: [design-system, design-anatomy]
+    description: UI, design system, crítica de tela e ilustrações técnicas.
+    skills: [design-system, design-critica-tela, design-anatomy]
     # design-anatomy — wheresryan22/anatomy @689dcf9 (MIT), copiada sem os HTML gerados dos exemplos
     # (recrie com `node examples/<nome>/build.mjs`). Scripts abrem Chrome headless local, sem rede externa.
 

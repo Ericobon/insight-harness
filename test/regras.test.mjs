@@ -31,3 +31,10 @@ test('NVIDIA: todo arquivo que ensina a chamar proíbe dado privado', () => {
     assert.doesNotMatch(texto, /(nvidia_cli|nemotron)[^`]{0,80}"resuma este log/i, f);
   }
 });
+
+test('AGENTS.md universal: menos de 200 linhas e de acordo com o CLAUDE.md', () => {
+  const agents = read('global/AGENTS.md');
+  assert.ok(agents.split('\n').length < 200);
+  assert.doesNotMatch(agents, /delegar por padrão|Agent-First|\*\*sugerido\*\*/i);
+  assert.match(agents, /antagonist-reviewer`, sem esperar/);
+});

@@ -1,6 +1,6 @@
 ---
 name: seg-security-review
-description: Skill de revisão de segurança completa. Executa checklist de OWASP, LGPD, secrets e multi-tenancy para o ecossistema InsightEsfera.
+description: Auditoria de segurança de código que já existe — chave ou senha exposta, OWASP, LGPD, isolamento entre clientes (multi-tenant) e regras do Firestore. Use sempre que pedirem para revisar, auditar, conferir ou dar parecer de segurança ou privacidade, ou antes de publicar em produção, mesmo que o pedido cite um ponto só. Para escrever ou corrigir o código, use seg-secure-code.
 metadata:
   bundle: core
   tags: "seguranca, owasp, lgpd, secrets, multi-tenant"

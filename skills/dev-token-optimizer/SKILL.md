@@ -1,6 +1,6 @@
 ---
 name: dev-token-optimizer
-description: Otimiza o consumo de tokens e a gestão de contexto para Claude, Gemini, Codex e outros agentes. Use em sessões longas, antes de explorar código desconhecido, antes de comandos com saída longa e ao escrever CLAUDE.md/AGENTS.md. Prioriza consultas via Graphify, filtra saídas de terminal e delega tarefas mecânicas (subagente Haiku ou NVIDIA NIM).
+description: Como gastar menos tokens e cuidar do contexto em Claude Code, Codex e Gemini. Use sempre que perguntarem sobre gasto de tokens, sessão longa, agente que esquece o combinado, CLAUDE.md ou AGENTS.md grande, log enorme, exploração barata de repositório grande, Graphify ou o que delegar ao Haiku, mesmo que a pergunta pareça simples.
 metadata:
   origin: saas_ambiente
   bundle: core

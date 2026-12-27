@@ -22,7 +22,7 @@
 
 ## Princípios Core
 
-1. **Agent-First** — Delegue a agentes especializados para tarefas de domínio
+1. **Delegar o que compensa** — Agente para leitura grande, frente independente ou segunda opinião; o que cabe direto, faça direto
 2. **Test-Driven** — Escreva testes antes da implementação, cobertura 80%+
 3. **Security-First** — Nunca comprometa segurança; valide todos os inputs
 4. **Imutabilidade** — Sempre crie novos objetos, nunca mute existentes
@@ -41,12 +41,14 @@
 | `security-sentinel` | Detecção de vulnerabilidades + LGPD | Antes de commits, código sensível |
 | `code-reviewer` | Qualidade e manutenibilidade | Após escrever/modificar código |
 | `deploy-engineer` | Deploy GCP Cloud Run | Deploys, rollbacks |
-| `antagonist-reviewer` | Parecer independente e cético (approach + riscos + segurança) | Sob demanda; **sugerido** para tarefas complexas. Não bloqueia. |
+| `antagonist-reviewer` | Parecer independente e cético (approach + riscos + segurança) | **Obrigatório** em arquitetura, segurança/LGPD, preço ou produto e função nova em produção. Não bloqueia. |
+| `haiku-worker` | Trabalho mecânico em modelo barato | Varrer arquivos, resumir log, rodar teste demorado, converter formato |
+| `harness-refiner` | Novidades oficiais da Anthropic e melhoria do harness | "O que há de novo", "vale instalar X" |
 | `market-researcher` | Pesquisa de mercado e ICP | Validação de oportunidade, análise competitiva |
 | `campaign-manager` | Orquestração de campanhas outbound | Planejar/executar campanhas B2B |
 | `copywriter` | Copy de marketing e landing pages | Geração de copy, mensagens outbound |
 
-> Os `model:` dos agentes usam **aliases** (`sonnet`, `opus`), não ids fixos — assim não quebram quando o modelo evolui. Antagonista roda em `opus`; os demais em `sonnet`.
+> Os `model:` dos agentes usam **aliases** (`sonnet`, `opus`), não ids fixos — assim não quebram quando o modelo evolui. O antagonista roda em `opus`, o `haiku-worker` em `haiku` e os demais em `sonnet`.
 
 ### Agentes Locais do Projeto (em `.claude/agents/`)
 
@@ -56,41 +58,29 @@ Consulte `.claude/README.md` do projeto para agentes específicos.
 
 ## Orquestração de Agentes
 
-### Regra: delegar por padrão (não esperar o usuário pedir)
+### Regra: delegar quando compensa
 
-**Sempre que uma tarefa puder ser feita por um agente especializado, delegue — e prefira rodar em paralelo.** Não é "sob demanda": é o padrão. O executor principal orquestra; os agentes fazem o trabalho pesado. Só resolva inline quando a tarefa é trivial ou já está no contexto aberto.
+Cada agente começa do zero, com contexto próprio, e devolve só a conclusão. Isso economiza quando há muita leitura e custa mais quando a tarefa é
+pequena. Não espere o usuário pedir, mas delegue só nestes casos:
+- **Leitura grande** (muitos arquivos, "onde está X", log longo): agente de busca ou `haiku-worker`. Onde houver mapa, `graphify` vem antes.
+- **Frentes independentes:** vários agentes numa só mensagem, em paralelo.
+- **Segunda opinião ou especialidade:** o agente da tabela acima, quando o escopo for maior que o diff atual. Para o diff, `/code-review`.
 
-Mapa de acionamento automático (sem esperar pedido):
-- Request de feature complexa → **planner**
-- Código recém escrito/modificado → **code-reviewer**
-- Decisão arquitetural ou refactor multi-arquivo → **tech-lead**
-- Código sensível ou antes de commit → **security-sentinel**
-- Deploy / rollback → **deploy-engineer**
-- Pesquisa de mercado / ICP / concorrência → **market-researcher**
-- Copy de marketing / landing / outbound → **copywriter**
-- Planejar/executar campanha B2B → **campaign-manager**
+O resto, faça direto: tarefa pequena, arquivo já conhecido ou assunto que já está no contexto.
 
-### Por que delegar = economia de tokens (não é só velocidade)
-
-Cada agente roda com **contexto próprio** e devolve só a conclusão — o output barulhento de ferramentas (greps, reads de arquivos inteiros, logs, builds) **fica fora da janela principal**. Isso é economia de token de primeira ordem, no mesmo espírito do `graphify` (ver GRAPHIFY.md). Regras práticas:
-- Varredura ampla (muitos arquivos/dirs, "onde está X") → **agente de busca** (Explore/general-purpose), não dezenas de reads no thread principal.
-- Frentes independentes → **lance vários agentes numa só mensagem** (execução paralela).
-- Sempre que possível, **graphify ANTES de Read**; **agente ANTES de varredura manual**. Os dois juntos são a espinha de economia de tokens do harness.
-- Não delegue o que cabe inline — spawn frio custa; o ganho vem de tarefas com muito I/O ou muitas frentes.
 - **Salve o contexto na hora.** Perto do limite, o executor resume a conversa e segue sozinho, às vezes no meio da tarefa. Decisão do dono, etapa concluída e próximo passo vão logo para um arquivo do projeto. No Claude Code o limite é 200 mil tokens (`global/settings.json`).
 - **Modelo e esforço pela tarefa**, não pelo máximo: ver `model-router/router.md`.
 
-### Gatilho do Antagonista (tarefas complexas)
+### Gatilho do Antagonista
 
-Para tarefas **complexas ou de alto impacto**, **sugira** um parecer do `antagonist-reviewer` antes de executar — é um segundo ponto de vista cético, **não um bloqueio**. A decisão final é sempre do usuário. Sugira quando a tarefa envolver:
-- Decisão de arquitetura ou troca de tecnologia
-- Refactor multi-arquivo / mudança em bounded contexts
-- Segurança, dados de usuários/leads (LGPD) ou multi-tenancy
-- Deploy em produção, migração de dados ou qualquer ação irreversível
+Peça o parecer do `antagonist-reviewer`, sem esperar o usuário pedir, quando a sessão envolver:
+- decisão de arquitetura (serviço, rota, contrato, tenancy) ou ação difícil de desfazer, como migração de dados;
+- segurança, LGPD ou dado sensível;
+- preço ou mudança de produto;
+- publicação de função nova em produção (antes, ou logo depois).
 
-Para tarefas simples, **não** acione o antagonista — seria ruído.
-
-Use execução paralela para operações independentes — lance múltiplos agentes simultaneamente.
+O parecer não bloqueia, mas a sessão só fecha depois de responder aos pontos de severidade alta: corrigir ou justificar por escrito.
+Tarefa simples não precisa.
 
 ### Mecânica de acionamento (Claude Code)
 
@@ -98,7 +88,7 @@ Os agentes do pool são acionados via **`Agent` tool com `subagent_type`**:
 - **`fork`** — herda todo o contexto da sessão; roda em background e mantém output pesado fora da janela principal.
 - **fresh agent** (qualquer outro tipo) — parte do zero; use quando a subtarefa não precisa do histórico.
 - **`isolation: "worktree"`** — cópia git isolada (auto-limpa se nada mudar); para experimentos que não podem tocar a árvore principal.
-- Continue um agente existente via **`SendMessage`** (mantém contexto) em vez de recriar. Não delegue a subagente o que cabe inline — spawn é o caminho caro.
+- Continue um agente existente via **`SendMessage`** (mantém contexto) em vez de recriar.
 
 ---
 

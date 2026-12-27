@@ -4,6 +4,25 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
 
 ## Não lançado
 
+### Skills que disparam na hora certa e guia universal alinhado
+
+- **Descriptions novas** em `dev-git-workflow`, `seg-security-review`, `seg-secure-code` e `dev-token-optimizer`, que quase não eram chamadas.
+  Cada uma diz o que faz, quando usar e quando usar a vizinha. Acerto nos pedidos do
+  teste: 75, 63, 4 e 58% antes, 100% nas quatro depois, sem disparo indevido. Com pedidos inéditos (4 por skill, 2 vezes): 100, 88, 100 e 63%.
+  A `dev-token-optimizer` ainda fica abaixo da meta de 80% quando o pedido é vago ("vale usar um modelo mais barato?").
+- **`global/AGENTS.md`** deixou de contradizer o `global/CLAUDE.md`: delegar só o que compensa (antes, "delegar por padrão") e antagonista
+  obrigatório em arquitetura, segurança/LGPD, preço ou produto e função nova em produção (antes, "sugerido"). O agente diz o mesmo.
+- **`harness doctor`** avisa `AGENTS.md` ou `CLAUDE.md` com mais de 200 linhas, description com mais de 1.024 caracteres e par de skills com
+  descriptions parecidas (40% ou mais de palavras em comum; o par mais próximo do harness tem 19%).
+- **Skill nova `design-critica-tela`** (bundle `design`): crítica visual a partir de print real em três larguras, com correção e conferência.
+  Gatilho novo sugere a skill quando o pedido é avaliar ou melhorar o visual.
+
+### Agente refinador e dica na hora
+
+- **Agente `harness-refiner`**: compara as novidades oficiais da Anthropic com o harness e recomenda o que adotar. Não instala nada sozinho.
+- **`triggers.mjs`** também sugere recursos nativos (`/code-review`, `/security-review`, `/simplify`, Plan Mode, `/loop`) e funciona como hook da
+  máquina, além do projeto.
+
 ### Regras globais mais curtas
 
 - **`global/CLAUDE.md`** caiu de 269 para 130 linhas, em tom calmo: menos regra absoluta, mais motivo. O que é proibição de verdade
@@ -24,7 +43,7 @@ Todas as mudanças notáveis neste harness serão documentadas aqui.
   - Passo a passo do workflow (ler, planejar, implementar, revisar, commitar): repetia outras seções; o formato do commit ficou.
 - **Teste novo** (`test/regras.test.mjs`): limite de 200 linhas, títulos que a VPS usa para separar o que só existe no PC e a proibição da NVIDIA
   em todo arquivo que ensina a chamá-la.
-- **Para valer:** no PC, copiar `global/CLAUDE.md` para `~/.claude/CLAUDE.md`. A VPS se atualiza sozinha.
+- **Para valer:** a VPS se atualiza sozinha. No PC com o sync do esfera-ops, também; sem ele, copiar `global/CLAUDE.md` para `~/.claude/CLAUDE.md`.
 
 ---
 
