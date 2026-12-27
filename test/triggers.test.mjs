@@ -120,14 +120,15 @@ test('gatilhos: como hook da maquina, guarda estado no home e cala se o projeto 
   const script = path.join(maquina, 'triggers.mjs');
   fs.copyFileSync(fonte, script);
   fs.mkdirSync(path.join(home, '.claude'));
-  const rodar = (session) => {
+  const rodar = (session, extra = {}) => {
     const feito = spawnSync('node', [script], {
-      input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: session, prompt: 'revisa o código do PR' }),
+      input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: session, prompt: 'revisa o código do PR', ...extra }),
       env: { ...process.env, HOME: home, USERPROFILE: home, CLAUDE_PROJECT_DIR: projeto }, encoding: 'utf8',
     });
     assert.equal(feito.status, 0, feito.stderr);
     return feito.stdout;
   };
+  assert.equal(rodar('a', { permission_mode: 'dontAsk' }), '', 'rotina automatica nao recebe dica');
   assert.ok(rodar('a').includes('/code-review'));
   assert.equal(rodar('a'), '', 'uma vez por sessao');
   assert.deepEqual(fs.readdirSync(maquina), ['triggers.mjs'], 'nada gravado ao lado do script');

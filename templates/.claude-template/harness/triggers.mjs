@@ -159,6 +159,7 @@ function main() {
   if (FROM_MACHINE && fs.existsSync(PROJECT_HOOK)) return 0; // o gatilho do projeto ja avisa
   let payload;
   try { payload = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { return 0; }
+  if (payload.permission_mode === 'dontAsk') return 0; // rotina automatica: nao ha a quem sugerir, e a dica sujaria a saida
   const sessionId = payload.session_id ?? 'default';
   const state = loadState();
   const result = evaluate(payload, { alreadyFired: state.sessions?.[sessionId] ?? [] });
