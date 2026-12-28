@@ -19,8 +19,9 @@ Recomendação: oficial para perguntar sobre fontes; o `notebooklm` só para ger
 ## MCP oficial — configuração
 
 > Máquina Boni: configurado em 26/12/2026 como `notebooklm-google` (escopo user) e testado com `list_notebooks`.
-> App publicado ("In production") no mesmo dia; autorização feita antes da publicação ainda pode vencer em 7 dias,
-> então refaça o login uma vez depois de publicar. Se pedir login de novo, o usuário roda `claude mcp login notebooklm-google` num
+> App publicado ("In production") no mesmo dia e login refeito depois disso (autorização feita em modo de teste ainda pode
+> vencer em 7 dias). Logo após publicar, a tela de consentimento deu erro 500 e o servidor ficou em "Needs authentication";
+> rodar o login de novo, com link novo, resolveu. Se pedir login de novo, o usuário roda `claude mcp login notebooklm-google` num
 > terminal interativo (não funciona pelo Bash do agente).
 
 Ferramentas (10): `ask_notebook`, `create_notebook`, `get_notebook`, `list_notebooks`,
